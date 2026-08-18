@@ -1,10 +1,9 @@
 from flask import Flask, jsonify
-import datetime
 import requests
 
 app = Flask(__name__)
 
-SOFASCORE_URL = "https://www.sofascore.com/api/v1/sport/football/scheduled-events/{date}"
+SOFASCORE_URL = "https://www.sofascore.com/api/v1/country/alpha2"
 
 @app.get("/")
 def home():
@@ -16,27 +15,23 @@ def home():
 
 @app.get("/test-sofascore")
 def test_sofascore():
-    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-    url = SOFASCORE_URL.format(date=today)
     headers = {
         "Accept": "application/json",
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
         "Referer": "https://www.sofascore.com/",
     }
     try:
-        response = requests.get(url, headers=headers, timeout=20)
+        response = requests.get(SOFASCORE_URL, headers=headers, timeout=20)
         body_preview = response.text[:500]
         return jsonify({
-            "date": today,
-            "url": url,
+            "url": SOFASCORE_URL,
             "http_status": response.status_code,
             "success": response.status_code == 200,
             "body_preview": body_preview,
         }), 200
     except Exception as exc:
         return jsonify({
-            "date": today,
-            "url": url,
+            "url": SOFASCORE_URL,
             "success": False,
             "error": str(exc),
         }), 200
