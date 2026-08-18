@@ -17,7 +17,7 @@ for i,p in enumerate(targets,1):
             failed.append((pid,sid,f'fetch {ir.status_code}')); continue
         ctype=ir.headers.get('content-type','image/png').split(';')[0]
         ext='webp' if 'webp' in ctype else ('jpg' if 'jpeg' in ctype or 'jpg' in ctype else 'png')
-        ur=requests.post(f'{base}/storage/v1/object/football-player-images/{pid}.{ext}',headers={**headers,'Content-Type':ctype,'x-upsert':'true'},data=ir.content,timeout=30)
+        ur=requests.post(f'{base}/storage/v1/object/football-player-images/{pid}.{ext}',headers={**headers,'Content-Type':ctype},data=ir.content,timeout=30)
         if ur.status_code not in (200,201):
             failed.append((pid,sid,f'upload {ur.status_code}: {ur.text[:100]}')); continue
         ok+=1
