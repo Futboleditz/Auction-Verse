@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --canvas: #07090B;
+    --primary-bg: #0A0D10;
+    --main-surface: #0E1216;
+    --secondary-surface: #12171C;
+    --raised-surface: #161B20;
+    --border: #222930;
+    --text-primary: #F4F5F6;
+    --text-secondary: #9AA1AA;
+    --text-muted: #656D77;
+    --accent: #B6F31F;
+    --accent-hover: #9FDB17;
+    --warning: #F5A623;
+    --critical: #FF4D3D;
+  }
+  
+  body {
+    background-color: var(--canvas);
+    color: var(--text-primary);
+  }
+}

@@ -1,0 +1,186 @@
+import React, { useState, useEffect } from 'react';
+import { User as SupabaseUser } from '@supabase/supabase-js';
+import { AppShell } from './components/layout/AppShell';
+import { Dashboard } from './components/Dashboard';
+import { AuctionRoom } from './components/AuctionRoom';
+import { DraftRoom } from './components/DraftRoom';
+import { PlayerCatalog } from './components/PlayerCatalog';
+import { TeamRoster } from './components/TeamRoster';
+import { AuctionSummary } from './components/AuctionSummary';
+import { FootballFantasyView } from './components/FootballFantasyView';
+import { CricketFantasyView } from './components/CricketFantasyView';
+import { BgmiFantasyView } from './components/BgmiFantasyView';
+import { FreeFireFantasyView } from './components/FreeFireFantasyView';
+import { LeagueHub } from './components/LeagueHub';
+import { LeagueLobby } from './components/LeagueLobby';
+import { CommissionerSettings } from './components/CommissionerSettings';
+import { CreateLeagueModal } from './components/CreateLeagueModal';
+import { JoinLeagueModal } from './components/JoinLeagueModal';
+import { UserAuthModal } from './components/UserAuthModal';
+import { League, Player, Team } from './types';
+import { supabase, ensureUserProfile, Profile } from './lib/supabase';
+import { fetchLeaguesFromDb, createLeagueInDb, recordAuctionBidInDb, DbLeague, DbTeam } from './lib/db';
+
+export default function App() {
+  const [currentTab, setCurrentTab] = useState<string>('dashboard');
+  const [leagues, setLeagues] = useState<League[]>([]);
+  const [activeLeagueId, setActiveLeagueId] = useState<string | null>(null);
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [players, setPlayers] = useState<Player[]>([]);
+  const [isCreateLeagueOpen, setIsCreateLeagueOpen] = useState<boolean>(false);
+  const [isJoinLeagueOpen, setIsJoinLeagueOpen] = useState<boolean>(false);
+  const [joinInviteCode, setJoinInviteCode] = useState<string>('');
+  const [user, setUser] = useState<SupabaseUser | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        ensureUserProfile(session.user).then((p) => {
+          if (p) setProfile(p);
+        });
+      }
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+      if (currentUser) {
+        const p = await ensureUserProfile(currentUser);
+        if (p) setProfile(p);
+      } else {
+        setProfile(null);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const refreshLeaguesList = async () => {
+    try {
+      const dbLeagues = await fetchLeaguesFromDb();
+      if (dbLeagues && dbLeagues.length > 0) {
+        const mappedLeagues: League[] = dbLeagues.map((dl) => ({
+          id: dl.id,
+          name: dl.name,
+          sport: dl.sport === 'FOOTBALL' ? 'Football' : dl.sport === 'BGMI' ? 'BGMI' : dl.sport === 'FREE_FIRE' ? 'Free Fire' : 'Cricket',
+          inviteCode: dl.invite_code,
+          status: dl.status,
+          mode: dl.mode,
+          auctionMode: dl.auction_mode || 'LIVE',
+          commissionerId: dl.commissioner_id,
+          totalBudgetPerTeam: Number(dl.total_budget_per_team),
+          maxSquadSize: dl.max_squad_size,
+          minBidIncrement: Number(dl.min_bid_increment),
+          teamsCount: dl.joined_teams_count || 0,
+          maxTeams: dl.max_teams,
+          createdAt: dl.created_at,
+          footballCompetitionId: dl.football_competition_id,
+          tradesEnabled: dl.trades_enabled !== undefined ? dl.trades_enabled : true,
+        }));
+        setLeagues(mappedLeagues);
+        return mappedLeagues;
+      }
+    } catch (err) {
+      console.error('[App] Error refreshing leagues list:', err);
+    }
+    return [];
+  };
+
+  useEffect(() => {
+    refreshLeaguesList().then((loadedLeagues) => {
+      if (loadedLeagues && loadedLeagues.length > 0) {
+        setActiveLeagueId(loadedLeagues[0].id);
+      }
+    });
+  }, []);
+
+  const handleOpenJoinLeague = (code?: string) => {
+    setJoinInviteCode(code || '');
+    setIsJoinLeagueOpen(true);
+  };
+
+  const handleSuccessJoined = async () => {
+    await refreshLeaguesList();
+    setCurrentTab('leagues');
+  };
+
+  const activeLeague = leagues.find((l) => l.id === activeLeagueId) || null;
+  const myTeam = teams.find((t) => t.id === 'team-1') || null;
+
+  const handleCreateLeague = async (newLeague: League) => {
+    const sportDbMap: Record<string, 'FOOTBALL' | 'CRICKET' | 'BGMI' | 'FREE_FIRE'> = {
+      Football: 'FOOTBALL',
+      Cricket: 'CRICKET',
+      BGMI: 'BGMI',
+      'Free Fire': 'FREE_FIRE',
+    };
+    const dbSport = sportDbMap[newLeague.sport] || 'CRICKET';
+    const savedDbLeague = await createLeagueInDb({
+      name: newLeague.name,
+      sport: dbSport,
+      invite_code: newLeague.inviteCode,
+      status: 'LIVE_AUCTION',
+      mode: newLeague.mode || 'AUCTION',
+      auction_mode: newLeague.auctionMode || 'LIVE',
+      total_budget_per_team: newLeague.totalBudgetPerTeam || 100,
+      base_player_price: 1.00,
+      min_bid_increment: newLeague.minBidIncrement || 0.5,
+      max_squad_size: newLeague.maxSquadSize || 15,
+      max_teams: newLeague.maxTeams || 8,
+      reauction_enabled: true,
+      scoring_roster_type: 'TOP_11',
+      trades_enabled: newLeague.tradesEnabled !== undefined ? newLeague.tradesEnabled : true,
+      esports_active_count: 5,
+      default_waiver_budget: 100.00,
+      weekly_waiver_limit: 4,
+      waiver_lock_hours: 24,
+      football_competition_id: newLeague.footballCompetitionId,
+    });
+    if (!savedDbLeague) throw new Error('Failed to create league.');
+    const createdLeagueObj: League = {
+      ...newLeague,
+      id: savedDbLeague.id,
+      commissionerId: savedDbLeague.commissioner_id,
+    };
+    setLeagues((prev) => [createdLeagueObj, ...prev]);
+    setActiveLeagueId(createdLeagueObj.id);
+    setCurrentTab('lobby');
+  };
+
+  return (
+    <AppShell
+      activeTab={currentTab}
+      setCurrentTab={setCurrentTab}
+      activeLeague={activeLeague}
+      leagues={leagues}
+      setActiveLeagueId={setActiveLeagueId}
+      myTeam={myTeam}
+      onOpenCreateLeague={() => setIsCreateLeagueOpen(true)}
+      onOpenJoinLeague={handleOpenJoinLeague}
+      user={user}
+      profile={profile}
+      onOpenAuthModal={() => setIsAuthModalOpen(true)}
+    >
+      {currentTab === 'dashboard' && <Dashboard activeLeague={activeLeague} teams={teams} myTeam={myTeam} players={players} setCurrentTab={setCurrentTab} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} user={user} profile={profile} setActiveLeagueId={setActiveLeagueId} />}
+      {currentTab === 'lobby' && <LeagueLobby activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
+      {currentTab === 'settings' && <CommissionerSettings activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
+      {currentTab === 'auction' && <AuctionRoom activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
+      {currentTab === 'draft' && <DraftRoom activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
+      {currentTab === 'catalog' && <PlayerCatalog players={players} onNominatePlayer={() => {}} setCurrentTab={setCurrentTab} />}
+      {currentTab === 'roster' && <TeamRoster activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />}
+      {currentTab === 'summary' && <AuctionSummary activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />}
+      {currentTab === 'fantasy' && (
+        (activeLeague?.sport || '').toUpperCase().includes('CRICKET') ? <CricketFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} /> :
+        (activeLeague?.sport || '').toUpperCase().includes('BGMI') ? <BgmiFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} /> :
+        (activeLeague?.sport || '').toUpperCase().replace('_', ' ').includes('FREE FIRE') ? <FreeFireFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} /> :
+        <FootballFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />
+      )}
+      {currentTab === 'leagues' && <LeagueHub leagues={leagues} activeLeagueId={activeLeagueId || ''} setActiveLeagueId={setActiveLeagueId} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} setCurrentTab={setCurrentTab} />}
+
+      <CreateLeagueModal isOpen={isCreateLeagueOpen} onClose={() => setIsCreateLeagueOpen(false)} onCreateLeague={handleCreateLeague} />
+      <JoinLeagueModal isOpen={isJoinLeagueOpen} onClose={() => setIsJoinLeagueOpen(false)} user={user} onOpenAuthModal={() => setIsAuthModalOpen(true)} onSuccessJoined={handleSuccessJoined} initialInviteCode={joinInviteCode} />
+      <UserAuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} user={user} profile={profile} onProfileUpdated={(updatedProfile) => setProfile(updatedProfile)} />
+    </AppShell>
+  );
+}
