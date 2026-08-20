@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Gavel, ListOrdered } from 'lucide-react';
+import { BookOpen, Gavel, ListOrdered, ShieldCheck } from 'lucide-react';
 import { League } from '../types';
 
 interface RulesViewProps {
@@ -10,6 +10,50 @@ type RuleSection = {
   title: string;
   items: React.ReactNode[];
 };
+
+const generalRuleSections: RuleSection[] = [
+  {
+    title: 'Team Ownership',
+    items: [
+      'Each participant controls one team within a league. The host may also own and manage a team.',
+      'A participant cannot control multiple teams in the same league.',
+      'Players can belong to only one team within the same league at a time.',
+      'Squad limits and lineup requirements are determined by the settings chosen for that league.',
+      'Team owners are responsible for managing their own squad, Starting XI, Captain, and Vice-Captain selections where those features apply.',
+    ],
+  },
+  {
+    title: 'Scoring & Points',
+    items: [
+      'Fantasy points are calculated based on real match performance using the in-app scoring system. View the full breakdown under Scoring System in your profile menu.',
+      'Points update automatically after each match is processed.',
+      'Only players in the Starting XI count towards a team\'s leaderboard total. Substitutes accumulate points but these are not counted unless the Starting XI is not configured.',
+      'Captain (2×) and Vice-Captain (1.5×) multipliers are applied after the base points are calculated.',
+      'Negative points are possible depending on the sport, including events such as disciplinary cards, goals conceded, or ducks.',
+      'Where a league uses a configurable scoring system, the scoring rules selected for that league are the rules used for its leaderboard.',
+    ],
+  },
+  {
+    title: 'Fair Play',
+    items: [
+      'All verbal bids during an auction must be made clearly and in good faith. The host\'s decision on who wins a bid is final.',
+      'A team cannot intentionally let their budget run to zero to block other teams. The host may intervene at their discretion.',
+      'Collusion between teams, including secret pre-agreements on bidding or picks, is against the spirit of the game.',
+      'The host should remain neutral if they own a team. Using host controls to unfairly advantage their own squad is not permitted.',
+      'Participants should not exploit technical issues, duplicate sessions, or obvious interface errors to gain an unfair advantage.',
+    ],
+  },
+  {
+    title: 'Technical Notes',
+    items: [
+      'All auction state is synced in real time via Supabase. If a participant\'s screen falls out of sync, refreshing the page will re-sync their state.',
+      'If the host disconnects mid-auction, the auction pauses. Any participant can notify the host to reconnect and continue.',
+      'The undo function is available to the host for the most recent assignment only. It cannot be used to undo multiple steps.',
+      'Temporary connection problems do not change confirmed assignments or completed draft picks already saved by the system.',
+      'If a disagreement is caused by a visible technical issue, the host should resolve it before play continues.',
+    ],
+  },
+];
 
 const auctionRuleSections: RuleSection[] = [
   {
@@ -22,6 +66,7 @@ const auctionRuleSections: RuleSection[] = [
       'Each participant can use the Draft Preparation panel to star (highlight) players they want to target. This is visible only to them.',
       'The auction cannot begin until at least two teams have joined.',
       'Only the host can start the auction. All participants see a live lobby while waiting.',
+      'Before starting, the host should confirm that the tournament, budgets, squad limits, and eligible player pool are correct.',
     ],
   },
   {
@@ -43,6 +88,7 @@ const auctionRuleSections: RuleSection[] = [
       "A team cannot bid above its remaining budget. The host can see each team's remaining budget during the auction.",
       'The host can undo the last player assignment if a mistake was made. This removes the player from the team and returns the budget.',
       "The 'Last 4 Sold' panel updates in real-time showing the most recently sold players, which team bought them, and the price paid.",
+      'A player is considered assigned only after the host confirms the winning team and final sale price.',
     ],
   },
   {
@@ -123,9 +169,10 @@ const draftRuleSections: RuleSection[] = [
 ];
 
 export const RulesView: React.FC<RulesViewProps> = ({ activeLeague }) => {
-  const [mode, setMode] = useState<'auction' | 'draft'>('auction');
-  const sections = mode === 'auction' ? auctionRuleSections : draftRuleSections;
-  const ModeIcon = mode === 'auction' ? Gavel : ListOrdered;
+  const [mode, setMode] = useState<'general' | 'auction' | 'draft'>('general');
+  const sections = mode === 'general' ? generalRuleSections : mode === 'auction' ? auctionRuleSections : draftRuleSections;
+  const ModeIcon = mode === 'general' ? ShieldCheck : mode === 'auction' ? Gavel : ListOrdered;
+  const modeLabel = mode === 'general' ? 'General' : mode === 'auction' ? 'Auction' : 'Draft';
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
@@ -138,12 +185,18 @@ export const RulesView: React.FC<RulesViewProps> = ({ activeLeague }) => {
             <div className="min-w-0">
               <h1 className="text-2xl font-bold text-[var(--text-primary)]">Rules</h1>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                {activeLeague ? `${activeLeague.name} · ${mode === 'auction' ? 'Auction' : 'Draft'} rules` : `${mode === 'auction' ? 'Auction' : 'Draft'} rules`}
+                {activeLeague ? `${activeLeague.name} · ${modeLabel} rules` : `${modeLabel} rules`}
               </p>
             </div>
           </div>
 
           <div className="inline-flex w-fit border border-[var(--border)] bg-[var(--main-surface)] p-1">
+            <button
+              onClick={() => setMode('general')}
+              className={`px-4 py-2 text-xs font-semibold transition ${mode === 'general' ? 'bg-[var(--text-primary)] text-[var(--canvas)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+            >
+              General
+            </button>
             <button
               onClick={() => setMode('auction')}
               className={`px-4 py-2 text-xs font-semibold transition ${mode === 'auction' ? 'bg-[var(--text-primary)] text-[var(--canvas)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
@@ -164,7 +217,10 @@ export const RulesView: React.FC<RulesViewProps> = ({ activeLeague }) => {
         <div className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-4">
           <ModeIcon className="h-4 w-4 text-[var(--accent)]" />
           <div>
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">{mode === 'auction' ? 'Auction Mode' : 'Draft Mode'}</h2>
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+              {mode === 'general' ? 'General Rules' : mode === 'auction' ? 'Auction Mode' : 'Draft Mode'}
+            </h2>
+            {mode === 'general' && <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">Applies to all modes</p>}
             {mode === 'draft' && <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">Snake draft · pick in turns</p>}
           </div>
         </div>
