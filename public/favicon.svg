@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="AuctionVerse logo">
+  <rect width="100" height="100" rx="22" fill="#0A0A0E"/>
+  <path d="M33 79a34 34 0 1 1 34 0" fill="none" stroke="#FAFAF8" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="67" cy="79" r="10" fill="#10B981"/>
+</svg>
