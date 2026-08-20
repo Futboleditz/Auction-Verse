@@ -1,38 +1,27 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import {
-  Gavel,
-  Play,
-  Pause,
-  RotateCcw,
-  CheckCircle2,
-  DollarSign,
-  Clock,
-  Users,
-  Shield,
-  AlertTriangle,
-  ArrowUp,
-  X,
-  Search,
-  SlidersHorizontal,
-  ChevronLeft,
-  Sparkles,
-  Trophy,
   AlertCircle,
-  PlusCircle,
-  UserCheck,
-  Zap,
+  CheckCircle2,
+  ChevronLeft,
+  Clock,
+  Gavel,
+  Pause,
+  Play,
+  RotateCcw,
+  Shield,
+  Users,
+  Wallet,
+  X,
 } from 'lucide-react';
 import { Button } from './ui/Button';
-import { FlatPanel } from './ui/FlatPanel';
-import { League, Team } from '../types';
+import { League } from '../types';
 import { getSportTerminology } from '../lib/utils';
 import { Profile, supabase } from '../lib/supabase';
 import {
   DbLeague,
   DbTeam,
   DbAuctionSession,
-  DbAuctionBid,
   DbMasterPlayer,
   JoinedTeamWithManager,
   DetailedAuctionBid,
@@ -52,7 +41,6 @@ import {
   finalizePlayerSaleInDb,
   markPlayerUnsoldInDb,
   completeAuctionInDb,
-  updateTeamReadinessInDb,
   fetchFootballPlayerByIdFromDb,
   countTotalPlayersInCompetition,
   countRemainingPlayersInLeague,
@@ -75,9 +63,7 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
   onLeagueUpdated,
 }) => {
   const leagueId = activeLeague.id;
-  console.log('AuctionRoom: leagueId =', leagueId);
 
-  // DB Data States
   const [dbLeague, setDbLeague] = useState<DbLeague | null>(null);
   const [teams, setTeams] = useState<JoinedTeamWithManager[]>([]);
   const [myTeam, setMyTeam] = useState<DbTeam | null>(null);
@@ -90,40 +76,29 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
   const [playerPool, setPlayerPool] = useState<{ total: number; remaining: number }>({ total: 0, remaining: 0 });
   const [processedCount, setProcessedCount] = useState<number>(0);
 
-  // UI / Interaction States
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [customBidInput, setCustomBidInput] = useState<string>('');
-
-  // Countdown timer local tick state
   const [remainingSeconds, setRemainingSeconds] = useState<number>(15);
-
-  // Manual Mode Form State
   const [manualWinnerTeamId, setManualWinnerTeamId] = useState<string>('');
   const [manualPriceInput, setManualPriceInput] = useState<string>('');
-
-  // Complete Auction Modal State
   const [showCompleteModal, setShowCompleteModal] = useState<boolean>(false);
   const [completeValidationErr, setCompleteValidationErr] = useState<string | null>(null);
 
-  // Load all auction room data
   const loadRoomData = useCallback(async () => {
     if (!leagueId) return;
     setIsLoading(true);
     setErrorMsg(null);
 
     try {
-      // 1. Fetch League
       const l = await fetchLeagueByIdFromDb(leagueId);
       setDbLeague(l);
 
-      // 2. Fetch Joined Teams with Managers
       const joinedTeams = await fetchTeamsWithManagersFromDb(leagueId);
       setTeams(joinedTeams);
 
-      // 3. Fetch User's Team in this league
       if (user) {
         const userT = await fetchUserTeamInLeagueFromDb(leagueId, user.id);
         setMyTeam(userT);
@@ -133,35 +108,27 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
         }
       }
 
-      // 4. Fetch Master Players for this sport
       const sportName = l?.sport || (activeLeague.sport as any) || 'CRICKET';
       const players = await fetchMasterPlayersFromDb(sportName, l?.football_competition_id || undefined);
       setMasterPlayers(players);
 
-      // 5. Fetch Sold Player IDs
       const soldIds = await fetchSoldPlayerIdsInLeagueFromDb(leagueId);
       setSoldPlayerIds(soldIds);
 
-      // 6. Fetch Auction Session
       const sess = await fetchAuctionSessionFromDb(leagueId);
       setSession(sess);
 
-      // 7. Fetch Recent Bids
       const bids = await fetchRecentBidsForLeagueFromDb(leagueId, 10);
       setRecentBids(bids);
 
-      // 8. Fetch Player Pool stats if Football
-      console.log('[DEBUG] loadRoomData: sport=', l?.sport, 'competition_id=', l?.football_competition_id);
       if (l?.sport === 'FOOTBALL' && l.football_competition_id) {
         const total = await countTotalPlayersInCompetition(l.football_competition_id);
-        console.log('[DEBUG] loadRoomData: total=', total, 'sess.id=', sess?.id);
         const res = await countRemainingPlayersInLeague(leagueId, l.football_competition_id, sess?.id || '');
-        console.log('[DEBUG] loadRoomData: res=', res);
-        setPlayerPool({ total: total, remaining: res.remaining });
+        setPlayerPool({ total, remaining: res.remaining });
         setProcessedCount(res.processed);
-        setErrorMsg(res.error);
+        if (res.error) setErrorMsg(res.error);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error loading auction room data:', err);
       setErrorMsg('Failed to sync auction room data from database.');
     } finally {
@@ -177,36 +144,28 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
     }
   }, [session?.current_player_id, dbLeague?.sport, activeLeague.sport]);
 
-  // Initial Data Load & Realtime Subscription Setup
   useEffect(() => {
     loadRoomData();
 
-    // Setup Supabase Realtime subscription
     const unsubscribe = subscribeToLiveAuction(
       leagueId,
       (updatedSession) => {
         setSession(updatedSession);
-        // Refresh recent bids & sold state on session updates
         fetchRecentBidsForLeagueFromDb(leagueId, 10).then(setRecentBids);
         fetchSoldPlayerIdsInLeagueFromDb(leagueId).then(setSoldPlayerIds);
         fetchTeamsWithManagersFromDb(leagueId).then(setTeams);
       },
-      (newBid) => {
-        // Refresh recent bids when a new bid is inserted
+      () => {
         fetchRecentBidsForLeagueFromDb(leagueId, 10).then(setRecentBids);
       }
     );
 
-    // NEW: Realtime subscription for auction_player_results
     const resultChannel = supabase
       .channel('auction_player_results_channel')
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'auction_player_results', filter: `league_id=eq.${leagueId}` },
-        (payload) => {
-          console.log('[REALTIME] auction_player_results INSERT detected, refetching pool...', payload);
-          loadRoomData();
-        }
+        () => loadRoomData()
       )
       .subscribe();
 
@@ -216,41 +175,22 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
     };
   }, [leagueId, loadRoomData]);
 
-  // Server-Anchored Countdown Timer Effect
   useEffect(() => {
-    if (
-      !session?.timer_expires_at ||
-      session?.is_paused ||
-      session?.player_status !== 'ON_BLOCK'
-    ) {
-      return;
-    }
+    if (!session?.timer_expires_at || session?.is_paused || session?.player_status !== 'ON_BLOCK') return;
 
     const updateTimer = () => {
       const expiresAt = new Date(session.timer_expires_at!).getTime();
       const diffMs = expiresAt - Date.now();
-      const seconds = Math.max(0, Math.ceil(diffMs / 1000));
-
-      setRemainingSeconds(seconds);
+      setRemainingSeconds(Math.max(0, Math.ceil(diffMs / 1000)));
     };
 
-    // Immediately synchronize with the server expiry timestamp.
     updateTimer();
-
     const intervalId = setInterval(updateTimer, 1000);
-
     return () => clearInterval(intervalId);
-  }, [
-    session?.timer_expires_at,
-    session?.is_paused,
-    session?.player_status,
-  ]);
+  }, [session?.timer_expires_at, session?.is_paused, session?.player_status]);
 
-  // Derive Commissioner & Security check
   const commissionerId = dbLeague?.commissioner_id || (activeLeague as any).commissionerId;
   const isCommissioner = Boolean(user && commissionerId && user.id === commissionerId);
-
-  // Expiration Handler Effect
   const hasProcessedExpiryRef = React.useRef(false);
 
   useEffect(() => {
@@ -259,44 +199,32 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
       return;
     }
 
-    // Only process if timer reached 0 and not yet processed
     if (remainingSeconds === 0 && !hasProcessedExpiryRef.current) {
       hasProcessedExpiryRef.current = true;
-
-      // Only commissioner triggers automatic expiration
       if (!isCommissioner) return;
 
       const processExpiration = async () => {
         setIsSubmitting(true);
         setErrorMsg(null);
-
         try {
           if (session?.highest_bidder_team_id === null) {
-            // No bid case: Mark UNSOLD
             const result = await markPlayerUnsoldInDb(
               leagueId,
               user?.id || '',
               session?.current_player_id || undefined
             );
-            if (!result.success) {
-              setErrorMsg(result.error || 'Failed to auto-mark player UNSOLD.');
-            } else {
-              await loadRoomData();
-            }
+            if (!result.success) setErrorMsg(result.error || 'Failed to auto-mark player UNSOLD.');
+            else await loadRoomData();
           } else {
-            // Bid exists case: Finalize Sale
             const result = await finalizePlayerSaleInDb({
               leagueId,
               userId: user?.id || '',
               expectedPlayerId: session?.current_player_id || undefined,
             });
-            if (!result.success) {
-              setErrorMsg(result.error || 'Failed to auto-finalize sale.');
-            } else {
-              await loadRoomData();
-            }
+            if (!result.success) setErrorMsg(result.error || 'Failed to auto-finalize sale.');
+            else await loadRoomData();
           }
-        } catch (err: any) {
+        } catch {
           setErrorMsg('Error processing timer expiration.');
         } finally {
           setIsSubmitting(false);
@@ -305,38 +233,29 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
 
       processExpiration();
     }
-  }, [remainingSeconds, isCommissioner, session, leagueId, user]);
+  }, [remainingSeconds, isCommissioner, session, leagueId, user, loadRoomData]);
 
-  // Derive Current Active Player on the block
   const currentPlayer = useMemo(() => {
     if (!session?.current_player_id) return null;
-    if (dbLeague?.sport === 'FOOTBALL' || activeLeague.sport === 'FOOTBALL') {
-      return footballPlayer || null;
-    }
+    if (dbLeague?.sport === 'FOOTBALL' || activeLeague.sport === 'FOOTBALL') return footballPlayer || null;
     return masterPlayers.find((p) => p.id === session.current_player_id) || null;
   }, [session?.current_player_id, masterPlayers, footballPlayer, dbLeague?.sport, activeLeague.sport]);
 
-  // Derive Highest Bidder Team details
   const highestBidderTeam = useMemo(() => {
     if (!session?.highest_bidder_team_id) return null;
     return teams.find((t) => t.id === session.highest_bidder_team_id) || null;
   }, [session?.highest_bidder_team_id, teams]);
 
   const isMyBidHighest = Boolean(myTeam && highestBidderTeam && myTeam.id === highestBidderTeam.id);
-
-  // League Parameters
   const minIncrement = Number(dbLeague?.min_bid_increment || (activeLeague as any).minBidIncrement || 1.0);
   const maxSquadSize = Number(dbLeague?.max_squad_size || (activeLeague as any).maxSquadSize || 12);
   const auctionMode = dbLeague?.auction_mode || (activeLeague as any).auctionMode || 'LIVE';
   const sportName = (dbLeague?.sport || (activeLeague as any).sport || 'CRICKET').toUpperCase();
   const terms = getSportTerminology(dbLeague?.sport || (activeLeague as any).sport || 'CRICKET');
-
-  // Next minimum bid amount
   const currentBid = Number(session?.current_bid || 0);
   const basePrice = Number(currentPlayer?.base_price || dbLeague?.base_player_price || 1.0);
   const minNextBid = currentBid > 0 ? currentBid + minIncrement : basePrice;
 
-  // Validation Flags for Current User's Team
   const userHasTeam = Boolean(myTeam);
   const userBudgetOk = Boolean(myTeam && myTeam.remaining_budget >= minNextBid);
   const userSquadSpaceOk = Boolean(myTeam && myTeam.players_count < maxSquadSize);
@@ -349,23 +268,15 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
     !session?.is_paused &&
     !isSubmitting;
 
-  // Commissioner Action: Pause / Resume
   const handleTogglePause = async () => {
     if (!isCommissioner || !user) return;
-
     setIsSubmitting(true);
-    const nextPause = !session?.is_paused;
-    const result = await updateAuctionPauseStateInDb(leagueId, nextPause, user.id);
-
-    if (!result.success) {
-      setErrorMsg(result.error || 'Failed to toggle pause state.');
-    } else {
-      await loadRoomData();
-    }
+    const result = await updateAuctionPauseStateInDb(leagueId, !session?.is_paused, user.id);
+    if (!result.success) setErrorMsg(result.error || 'Failed to toggle pause state.');
+    else await loadRoomData();
     setIsSubmitting(false);
   };
 
-  // Action: Place Bid (Quick or Custom)
   const handlePlaceBidSubmit = async (bidAmount: number) => {
     if (!myTeam || !currentPlayer || !session) return;
 
@@ -386,9 +297,9 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
     });
 
     if (result.success) {
-      setSuccessMsg(`Bid of ${bidAmount} CR placed successfully!`);
+      setSuccessMsg(`Bid of ${bidAmount} CR placed.`);
       setCustomBidInput('');
-      await loadRoomData(); // Force refresh to ensure latest state is displayed
+      await loadRoomData();
       setTimeout(() => setSuccessMsg(null), 3000);
     } else {
       setErrorMsg(result.error || 'Failed to place bid.');
@@ -406,22 +317,15 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
     handlePlaceBidSubmit(parsed);
   };
 
-  // Commissioner Action: Restart Timer
   const handleRestartTimer = async () => {
     if (!isCommissioner || !user) return;
-
     setIsSubmitting(true);
     const result = await restartAuctionTimerInDb(leagueId, user.id, 15);
-
-    if (!result.success) {
-      setErrorMsg(result.error || 'Failed to restart timer.');
-    } else {
-      await loadRoomData();
-    }
+    if (!result.success) setErrorMsg(result.error || 'Failed to restart timer.');
+    else await loadRoomData();
     setIsSubmitting(false);
   };
 
-  // Commissioner Action: Hammer Down / SOLD
   const handleFinalizeSale = async () => {
     if (!isCommissioner || !user) return;
 
@@ -438,9 +342,7 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
         return;
       }
       manualTeam = manualWinnerTeamId;
-      if (manualPriceInput) {
-        manualPrice = parseFloat(manualPriceInput);
-      }
+      if (manualPriceInput) manualPrice = parseFloat(manualPriceInput);
     }
 
     const result = await finalizePlayerSaleInDb({
@@ -462,76 +364,57 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
             winningTeamId: manualTeam || session.highest_bidder_team_id,
             soldPrice: result.finalPrice,
           });
-        } catch (err: any) {
+        } catch (err) {
           console.error('[AUCTION_RESULT] INSERT FAILED', err);
-          setErrorMsg('Sale successful, but failed to record result. Please refetch/refresh.');
+          setErrorMsg('Sale succeeded, but the result log could not be recorded. Refresh the room.');
         }
       }
-      
-      setSuccessMsg(`HAMMER DOWN! Player sold to ${result.winningTeamName} for ${result.finalPrice} CR!`);
-      setTimeout(() => setSuccessMsg(null), 4000);
+
+      setSuccessMsg(`Sold to ${result.winningTeamName} for ${result.finalPrice} CR.`);
       setManualWinnerTeamId('');
       setManualPriceInput('');
       await loadRoomData();
       if (onLeagueUpdated) onLeagueUpdated();
+      setTimeout(() => setSuccessMsg(null), 4000);
     } else {
       setErrorMsg(result.error || 'Failed to finalize sale.');
     }
     setIsSubmitting(false);
   };
 
-  // Commissioner Action: Mark UNSOLD
   const handleMarkUnsold = async () => {
     if (!isCommissioner || !user || !session?.id || !currentPlayer) return;
-
-    console.log('[AUCTION_RESULT] UNSOLD button clicked');
-    console.log('[AUCTION_RESULT] session id:', session.id);
-    console.log('[AUCTION_RESULT] league id:', leagueId);
-    console.log('[AUCTION_RESULT] player id:', currentPlayer.id);
 
     setIsSubmitting(true);
     setErrorMsg(null);
 
     try {
-      console.log('[AUCTION_RESULT] inserting UNSOLD...');
       await recordAuctionPlayerResult({
         leagueId,
         playerId: currentPlayer.id,
         auctionSessionId: session.id,
         status: 'UNSOLD',
       });
-      
-      const result = await markPlayerUnsoldInDb(leagueId, user.id, session?.current_player_id || undefined);
 
-      if (result.success) {
-        setSuccessMsg('Player marked as UNSOLD.');
-        setTimeout(() => setSuccessMsg(null), 3000);
-        await loadRoomData();
-      } else {
-        throw new Error(result.error || 'Failed to mark player unsold.');
-      }
+      const result = await markPlayerUnsoldInDb(leagueId, user.id, session.current_player_id || undefined);
+      if (!result.success) throw new Error(result.error || 'Failed to mark player unsold.');
+
+      setSuccessMsg('Player skipped and marked unsold.');
+      await loadRoomData();
+      setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: any) {
-      console.error('[AUCTION_RESULT] error:', err);
       setErrorMsg(err.message || 'Failed to mark player unsold.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Commissioner Action: Open Complete Auction Modal & Validate
-  const handleOpenCompleteModal = () => {
-    setCompleteValidationErr(null);
-    setShowCompleteModal(true);
-  };
-
-  // Commissioner Action: Confirm Complete Auction
   const handleConfirmCompleteAuction = async () => {
     if (!isCommissioner || !user || !leagueId) return;
 
     setIsSubmitting(true);
     setErrorMsg(null);
     setCompleteValidationErr(null);
-
     const result = await completeAuctionInDb(leagueId, user.id);
     setIsSubmitting(false);
 
@@ -539,407 +422,372 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
       setCompleteValidationErr(result.error || 'Failed to complete auction.');
     } else {
       setShowCompleteModal(false);
-      setSuccessMsg('AUCTION COMPLETED! Transitioning league to SEASON ACTIVE...');
+      setSuccessMsg('Auction completed. League is now season active.');
       await loadRoomData();
       if (onLeagueUpdated) onLeagueUpdated();
-      setTimeout(() => {
-        setCurrentTab('roster');
-      }, 1200);
     }
   };
 
-  // Filter Master Players for Nomination Modal
-  // Commissioner Action: Open Complete Auction Modal & Validate
+  const playerInitials = currentPlayer?.name
+    ? currentPlayer.name.split(' ').slice(0, 2).map((part: string) => part[0]).join('')
+    : '--';
+  const poolTotal = playerPool.total || masterPlayers.length;
+  const poolRemaining = playerPool.total ? playerPool.remaining : Math.max(masterPlayers.length - soldPlayerIds.length, 0);
+  const auctionProgress = poolTotal > 0 ? Math.min(100, Math.round((processedCount / poolTotal) * 100)) : 0;
 
+  if (isLoading && !dbLeague && !session) {
+    return (
+      <div className="mx-auto max-w-[1480px] border border-[var(--border)] bg-[var(--primary-bg)] p-10 text-center text-sm text-[var(--text-secondary)]">
+        Syncing auction room…
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6 text-slate-100">
-        {/* 1. TOP HEADER BAR */}
-        <div className="bg-[var(--primary-bg)] border border-[var(--border)] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={() => setCurrentTab('lobby')}>
-              <ChevronLeft className="w-5 h-5" />
-            </Button>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[var(--accent)]">{sportName}</span>
-                <span className={`text-[10px] font-black uppercase tracking-wider ${session?.is_paused ? 'text-[var(--warning)]' : 'text-[var(--critical)]'}`}>
-                  {session?.is_paused ? 'AUCTION PAUSED' : `${auctionMode} AUCTION LIVE`}
+    <div className="mx-auto max-w-[1480px] space-y-4 text-[var(--text-primary)]">
+      <header className="border border-[var(--border)] bg-[var(--primary-bg)]">
+        <div className="flex flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              onClick={() => setCurrentTab('dashboard')}
+              className="grid h-9 w-9 shrink-0 place-items-center border border-[var(--border)] text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-white"
+              aria-label="Back to dashboard"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
+                <span className="text-[var(--text-muted)]">{sportName}</span>
+                <span className="text-[var(--text-muted)]">•</span>
+                <span className={session?.is_paused ? 'text-[var(--warning)]' : 'text-[var(--text-secondary)]'}>
+                  {session?.is_paused ? 'Paused' : `${auctionMode} auction`}
                 </span>
+                {dbLeague?.status === 'LIVE_AUCTION' && !session?.is_paused && (
+                  <span className="inline-flex items-center gap-1.5 text-[var(--critical)]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--critical)]" /> Live
+                  </span>
+                )}
               </div>
-              <h1 className="text-xl font-black text-[var(--text-primary)] tracking-tight mt-1 uppercase">
+              <h1 className="mt-1 truncate text-lg font-semibold tracking-[-0.02em] sm:text-xl">
                 {dbLeague?.name || activeLeague.name}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 self-end md:self-auto">
-            <div className="bg-[var(--secondary-surface)] px-4 py-2 border border-[var(--border)]">
-              <div className="text-[9px] text-[var(--text-muted)] uppercase font-semibold">Player Pool</div>
-              <div className="font-extrabold text-[var(--text-primary)]">{playerPool.remaining} / {playerPool.total} left</div>
-              <div className="text-[8px] text-[var(--text-muted)] mt-1 font-mono">
-                {JSON.stringify(playerPool)} proc:{processedCount} sess:{session?.id?.slice(0, 8)}
-              </div>
+          <div className="grid grid-cols-3 border border-[var(--border)] bg-[var(--canvas)] sm:flex sm:items-stretch">
+            <div className="min-w-[108px] px-3 py-2.5 sm:min-w-[128px] sm:border-r sm:border-[var(--border)]">
+              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Pool left</div>
+              <div className="mt-1 text-sm font-semibold tabular-nums">{poolRemaining} / {poolTotal}</div>
             </div>
-            <div className="bg-[var(--secondary-surface)] px-4 py-2 border border-[var(--border)]">
-              <div className="text-[9px] text-[var(--text-muted)] uppercase font-semibold">Franchises</div>
-              <div className="font-extrabold text-[var(--text-primary)]">{teams.length} Joined</div>
+            <div className="min-w-[108px] border-x border-[var(--border)] px-3 py-2.5 sm:min-w-[128px] sm:border-l-0">
+              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Teams</div>
+              <div className="mt-1 text-sm font-semibold tabular-nums">{teams.length}</div>
             </div>
-            <Button variant="secondary" onClick={() => setCurrentTab('lobby')}>Exit Room</Button>
+            <div className="min-w-[108px] px-3 py-2.5 sm:min-w-[128px]">
+              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Progress</div>
+              <div className="mt-1 text-sm font-semibold tabular-nums">{auctionProgress}%</div>
+            </div>
           </div>
         </div>
+        <div className="h-px bg-[var(--border)]">
+          <div className="h-px bg-[var(--accent)]" style={{ width: `${auctionProgress}%` }} />
+        </div>
+      </header>
 
-      {/* SEASON ACTIVE / COMPLETED BANNER */}
       {dbLeague?.status === 'SEASON_ACTIVE' && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-teal-500/10 to-slate-900 border border-emerald-500/40 text-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-              <CheckCircle2 className="w-6 h-6" />
-            </div>
+        <section className="flex flex-col gap-3 border border-emerald-500/25 bg-emerald-500/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
             <div>
-              <h3 className="text-base font-black text-emerald-300">AUCTION COMPLETED • SEASON ACTIVE</h3>
-              <p className="text-xs text-slate-300">
-                All team squads have been finalized. Bidding and SOLD/UNSOLD controls are locked.
-              </p>
+              <div className="text-sm font-semibold">Auction completed</div>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">Squads are finalised and the league is season active.</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => setCurrentTab('roster')}
-              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs shadow-lg transition-all cursor-pointer min-h-[40px]"
-            >
-              View My Roster
-            </button>
-            <button
-              onClick={() => setCurrentTab('summary')}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2.5 rounded-xl text-xs border border-slate-700 transition-colors cursor-pointer min-h-[40px]"
-            >
-              Auction Summary
-            </button>
+          <div className="flex gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setCurrentTab('roster')}>My Squad</Button>
+            <Button variant="secondary" size="sm" onClick={() => setCurrentTab('summary')}>Standings</Button>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Global Toast Messages */}
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-start gap-3 animate-fadeIn">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-          <div className="flex-1 space-y-0.5">
-            <span className="font-bold block">Auction Notice</span>
-            <span>{errorMsg}</span>
-          </div>
-          <button onClick={() => setErrorMsg(null)} className="p-1 hover:text-slate-100">
-            <X className="w-4 h-4" />
-          </button>
+        <div className="flex items-start gap-3 border border-red-500/25 bg-red-500/[0.05] p-3 text-xs text-red-300">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span className="flex-1">{errorMsg}</span>
+          <button onClick={() => setErrorMsg(null)} className="text-red-300/70 hover:text-red-200"><X className="h-4 w-4" /></button>
         </div>
       )}
 
       {successMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs flex items-start gap-3 animate-fadeIn">
-          <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
-          <div className="flex-1 space-y-0.5">
-            <span className="font-bold block">Auction Update</span>
-            <span>{successMsg}</span>
-          </div>
-          <button onClick={() => setSuccessMsg(null)} className="p-1 hover:text-slate-100">
-            <X className="w-4 h-4" />
-          </button>
+        <div className="flex items-start gap-3 border border-emerald-500/25 bg-emerald-500/[0.05] p-3 text-xs text-emerald-300">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <span className="flex-1">{successMsg}</span>
+          <button onClick={() => setSuccessMsg(null)} className="text-emerald-300/70 hover:text-emerald-200"><X className="h-4 w-4" /></button>
         </div>
       )}
 
-      {/* COMPLETE AUCTION MODAL */}
       {showCompleteModal && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <FlatPanel className="max-w-md w-full space-y-4">
-            <h3 className="text-lg font-black text-slate-100 uppercase">Confirm End Auction</h3>
-            <p className="text-sm text-slate-400">
-              Are you sure you want to end the auction? This will set the league status to <span className="font-bold text-emerald-400">SEASON_ACTIVE</span>. This action cannot be undone, but will not change any squad, budget, or bidding data.
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md border border-[var(--border-strong)] bg-[var(--primary-bg)] p-5 shadow-2xl">
+            <h3 className="text-base font-semibold">End auction?</h3>
+            <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
+              This moves the league to Season Active. Existing squads, budgets and auction records stay unchanged.
             </p>
-            {completeValidationErr && (
-              <p className="text-xs text-red-400 font-bold">{completeValidationErr}</p>
-            )}
-            <div className="flex gap-3 pt-2">
-              <Button variant="secondary" onClick={() => setShowCompleteModal(false)} className="w-full">
-                Cancel
-              </Button>
-              <Button variant="primary" onClick={handleConfirmCompleteAuction} disabled={isSubmitting} className="w-full bg-[var(--accent)] text-[var(--canvas)] hover:bg-[var(--accent-hover)] font-black">
-                {isSubmitting ? 'Processing...' : 'Confirm'}
-              </Button>
+            {completeValidationErr && <p className="mt-3 text-xs text-red-400">{completeValidationErr}</p>}
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setShowCompleteModal(false)}>Cancel</Button>
+              <Button onClick={handleConfirmCompleteAuction} disabled={isSubmitting}>End Auction</Button>
             </div>
-          </FlatPanel>
+          </div>
         </div>
       )}
 
-      {/* MAIN AUCTION GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* LEFT 2 COLS: PLAYER ON BLOCK & BIDDING ARENA */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* PLAYER ON THE BLOCK PANEL */}
-          <FlatPanel className="p-6 relative">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[var(--accent)]/10 to-transparent pointer-events-none" />
-
-            {/* Countdown & Status Header */}
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-4 mb-6">
+      <main className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
+        <div className="space-y-4">
+          <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+            <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
               <div className="flex items-center gap-2">
-                <Gavel className="w-5 h-5 text-[var(--accent)]" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-[var(--text-primary)]">
-                  On The Block
-                </span>
+                <Gavel className="h-4 w-4 text-[var(--text-secondary)]" />
+                <span className="text-xs font-semibold">Current player</span>
               </div>
-
-              {/* Timer */}
               {session?.is_paused ? (
-                <div className="px-3 py-1 bg-[var(--secondary-surface)] border border-[var(--warning)] text-[var(--warning)] text-[10px] font-black uppercase tracking-widest">
-                  Auction Paused
-                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--warning)]">Paused</span>
               ) : (
-                <div className="flex items-center gap-3 px-4 py-2 bg-[var(--canvas)] border border-[var(--border)]">
-                  <Clock
-                    className={`w-5 h-5 ${
-                      remainingSeconds <= 3 ? 'text-[var(--critical)] animate-bounce' : 'text-[var(--accent)]'
-                    }`}
-                  />
-                  <div>
-                    <span className="text-[9px] text-[var(--text-muted)] uppercase font-bold block">Time Left</span>
-                    <span
-                      className={`text-lg font-mono font-black ${
-                        remainingSeconds <= 3 ? 'text-[var(--critical)]' : 'text-[var(--text-primary)]'
-                      }`}
-                    >
-                      {remainingSeconds < 10 ? `0${remainingSeconds}` : remainingSeconds}s
-                    </span>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <Clock className={`h-4 w-4 ${remainingSeconds <= 3 ? 'text-[var(--critical)]' : 'text-[var(--text-muted)]'}`} />
+                  <span className={`font-mono text-lg font-semibold tabular-nums ${remainingSeconds <= 3 ? 'text-[var(--critical)]' : 'text-white'}`}>
+                    {String(remainingSeconds).padStart(2, '0')}s
+                  </span>
                 </div>
               )}
             </div>
 
             {!currentPlayer ? (
-              <div className="py-12 text-center">No player on block</div>
+              <div className="px-5 py-16 text-center text-sm text-[var(--text-muted)]">No player is currently on the block.</div>
             ) : (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-                  {/* Player Stage */}
-                  <div className="bg-[var(--canvas)] border border-[var(--border)] p-5 text-center space-y-3">
-                    <div className="w-24 h-24 mx-auto rounded-full bg-[var(--secondary-surface)] flex items-center justify-center font-black text-2xl text-[var(--accent)] uppercase border border-[var(--border)] overflow-hidden">
-                      {currentPlayer.photo_url ? (
-                        <img src={currentPlayer.photo_url} alt={currentPlayer.name} className="w-full h-full object-cover" />
-                      ) : (
-                        currentPlayer.name.split(' ').map((n) => n[0]).join('')
-                      )}
-                    </div>
-                    <div>
-                      <span className="inline-block text-[9px] font-black uppercase tracking-widest px-2 py-0.5 bg-[var(--secondary-surface)] text-[var(--accent)] border border-[var(--border)]">
-                        {currentPlayer.role}
-                      </span>
-                      <h2 className="text-xl font-black text-[var(--text-primary)] mt-1 uppercase">{currentPlayer.name}</h2>
-                      <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                        {currentPlayer.football_teams?.name || ''}
-                      </p>
-                    </div>
+              <div className="grid gap-0 lg:grid-cols-[260px_minmax(0,1fr)]">
+                <div className="border-b border-[var(--border)] p-5 lg:border-b-0 lg:border-r">
+                  <div className="mx-auto aspect-square w-full max-w-[185px] overflow-hidden border border-[var(--border)] bg-[var(--canvas)]">
+                    {currentPlayer.photo_url ? (
+                      <img src={currentPlayer.photo_url} alt={currentPlayer.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="grid h-full w-full place-items-center text-4xl font-semibold text-[var(--text-muted)]">{playerInitials}</div>
+                    )}
                   </div>
-
-                  {/* Price Area */}
-                  <div className="md:col-span-2 space-y-4">
-                    <div className="bg-[var(--canvas)] border border-[var(--border)] p-4">
-                      <span className="text-[10px] uppercase font-bold text-[var(--text-muted)] block">Current Bid</span>
-                      <span className="text-4xl font-black text-[var(--text-primary)]">{currentBid} {terms.currencyUnit}</span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs border-t border-[var(--border)] pt-3">
-                      <span className="text-[var(--text-muted)]">Highest Bidder:</span>
-                      {highestBidderTeam ? (
-                        <span className={`font-black ${isMyBidHighest ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}>
-                          {highestBidderTeam.team_name} {isMyBidHighest && '(YOU)'}
-                        </span>
-                      ) : (
-                        <span className="text-[var(--text-muted)] italic">No bids</span>
-                      )}
-                    </div>
+                  <div className="mt-4 text-center lg:text-left">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{currentPlayer.role}</div>
+                    <h2 className="mt-1 text-xl font-semibold tracking-[-0.025em]">{currentPlayer.name}</h2>
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">{currentPlayer.football_teams?.name || currentPlayer.real_team || 'Tournament player'}</p>
                   </div>
                 </div>
 
-            {/* Bidding Actions */}
-            {auctionMode === 'LIVE' && (
-              <div className="pt-6 border-t border-[var(--border)] space-y-6">
-                
-                {/* QUICK BID ROW */}
-                <div className="space-y-2">
-                  <span className="text-[10px] font-black text-[var(--text-muted)] uppercase block">Quick Bid</span>
-                  <div className="grid grid-cols-4 gap-2">
-                    {[1, 2, 3, 4].map((i) => {
-                       const amount = minNextBid + (i - 1) * minIncrement;
-                       return (
-                         <Button key={i} variant="secondary" size="sm" onClick={() => handlePlaceBidSubmit(amount)} disabled={!canPlaceBid || !userBudgetOk}>
-                           {amount} {terms.currencyUnit}
-                         </Button>
-                       );
-                    })}
+                <div className="p-5 sm:p-6">
+                  <div className="grid grid-cols-2 gap-px border border-[var(--border)] bg-[var(--border)]">
+                    <div className="bg-[var(--canvas)] p-4">
+                      <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Current bid</div>
+                      <div className="mt-1 text-3xl font-semibold tracking-[-0.03em] tabular-nums">{currentBid} {terms.currencyUnit}</div>
+                    </div>
+                    <div className="bg-[var(--canvas)] p-4">
+                      <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Leading team</div>
+                      <div className={`mt-1 truncate text-sm font-semibold ${isMyBidHighest ? 'text-[var(--accent)]' : ''}`}>
+                        {highestBidderTeam ? `${highestBidderTeam.team_name}${isMyBidHighest ? ' · You' : ''}` : 'No bids yet'}
+                      </div>
+                    </div>
                   </div>
-                </div>
 
-                {/* CUSTOM BID ROW */}
-                <div className="space-y-2">
-                  <span className="text-[10px] font-black text-[var(--text-muted)] uppercase block">Custom Bid</span>
-                  <form onSubmit={handleCustomBidForm} className="flex gap-2">
-                    <Button variant="secondary" size="sm" onClick={() => setCustomBidInput(Math.max(minNextBid, parseFloat(customBidInput || String(minNextBid)) - minIncrement).toString())}>-</Button>
-                    <input
-                      type="number"
-                      step={minIncrement}
-                      value={customBidInput || minNextBid}
-                      onChange={(e) => setCustomBidInput(e.target.value)}
-                      className="w-full bg-[var(--canvas)] border border-[var(--border)] px-3 text-center text-sm font-bold text-[var(--text-primary)]"
-                    />
-                    <Button variant="secondary" size="sm" onClick={() => setCustomBidInput((parseFloat(customBidInput || String(minNextBid)) + minIncrement).toString())}>+</Button>
-                    <Button type="submit" variant="primary" size="sm" disabled={!canPlaceBid}>Place Bid</Button>
-                  </form>
-                </div>
+                  {auctionMode === 'LIVE' && (
+                    <div className="mt-5 space-y-4">
+                      <div>
+                        <div className="mb-2 flex items-center justify-between">
+                          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Quick bid</span>
+                          <span className="text-[10px] text-[var(--text-muted)]">Min +{minIncrement} {terms.currencyUnit}</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                          {[0, 1, 2, 3].map((offset) => {
+                            const amount = minNextBid + offset * minIncrement;
+                            return (
+                              <Button key={amount} variant="secondary" size="sm" onClick={() => handlePlaceBidSubmit(amount)} disabled={!canPlaceBid}>
+                                {amount} {terms.currencyUnit}
+                              </Button>
+                            );
+                          })}
+                        </div>
+                      </div>
 
-                {/* Skip removed from here */}
+                      <form onSubmit={handleCustomBidForm} className="grid grid-cols-[40px_minmax(0,1fr)_40px_auto] gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setCustomBidInput(Math.max(minNextBid, parseFloat(customBidInput || String(minNextBid)) - minIncrement).toString())}
+                          className="border border-[var(--border)] bg-[var(--canvas)] text-sm text-[var(--text-secondary)] hover:text-white"
+                        >−</button>
+                        <input
+                          type="number"
+                          step={minIncrement}
+                          value={customBidInput || minNextBid}
+                          onChange={(e) => setCustomBidInput(e.target.value)}
+                          className="min-w-0 border border-[var(--border)] bg-[var(--canvas)] px-3 text-center text-sm font-semibold text-white outline-none focus:border-[var(--border-strong)]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setCustomBidInput((parseFloat(customBidInput || String(minNextBid)) + minIncrement).toString())}
+                          className="border border-[var(--border)] bg-[var(--canvas)] text-sm text-[var(--text-secondary)] hover:text-white"
+                        >+</button>
+                        <Button type="submit" size="sm" disabled={!canPlaceBid}>Place Bid</Button>
+                      </form>
+
+                      {!userHasTeam && <p className="text-xs text-[var(--text-muted)]">Join with a team to place bids.</p>}
+                      {userHasTeam && !userBudgetOk && <p className="text-xs text-[var(--critical)]">Your remaining budget is below the next valid bid.</p>}
+                      {userHasTeam && !userSquadSpaceOk && <p className="text-xs text-[var(--critical)]">Your squad is full.</p>}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
-              </div>
-            )}
-          </FlatPanel>
+          </section>
 
-          {/* COMMISSIONER CONTROLS PANEL */}
           {isCommissioner && (
-            <FlatPanel className="border-[var(--accent)] p-6 space-y-4">
-              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-                <span className="text-[10px] font-black text-[var(--accent)] uppercase tracking-wider flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[var(--accent)]" />
-                  Commissioner Controls
-                </span>
-              </div>
-
-              {/* Manual Mode Form Inputs */}
-              {auctionMode === 'MANUAL' && currentPlayer && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-[var(--canvas)] border border-[var(--border)] text-xs">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-[var(--text-secondary)] block">Winning Franchise</label>
-                    <select
-                      value={manualWinnerTeamId}
-                      onChange={(e) => setManualWinnerTeamId(e.target.value)}
-                      className="w-full bg-[var(--primary-bg)] border border-[var(--border)] px-3 py-2 text-xs font-bold text-[var(--text-primary)]"
-                    >
-                      <option value="">-- Select --</option>
-                      {teams.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.team_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-[var(--text-secondary)] block">Price</label>
-                    <input
-                      type="number"
-                      step="0.5"
-                      placeholder="Price"
-                      value={manualPriceInput}
-                      onChange={(e) => setManualPriceInput(e.target.value)}
-                      className="w-full bg-[var(--primary-bg)] border border-[var(--border)] px-3 py-2 text-xs font-bold text-[var(--text-primary)]"
-                    />
-                  </div>
+            <section className="border border-[var(--border-strong)] bg-[var(--primary-bg)]">
+              <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
+                <div className="flex items-center gap-2">
+                  <Shield className="h-4 w-4 text-[var(--text-secondary)]" />
+                  <span className="text-xs font-semibold">Host controls</span>
                 </div>
-              )}
-
-              {/* Action Buttons */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                <Button variant="secondary" onClick={handleTogglePause} disabled={isSubmitting || !session}>
-                  {session?.is_paused ? 'Resume' : 'Pause'}
-                </Button>
-                <Button variant="secondary" onClick={handleRestartTimer} disabled={isSubmitting || !session || session.is_paused}>
-                  Restart
-                </Button>
-                <Button variant="secondary" onClick={handleMarkUnsold} disabled={isSubmitting || !currentPlayer} className="text-[var(--critical)]">
-                  SKIP
-                </Button>
-                <Button onClick={handleFinalizeSale} disabled={isSubmitting || !currentPlayer} className="bg-[var(--accent)] text-[var(--canvas)] hover:bg-[var(--accent-hover)] font-black">
-                  SOLD!
-                </Button>
-                <Button variant="secondary" onClick={handleOpenCompleteModal} disabled={isSubmitting} className="text-[var(--critical)]">
-                  END AUCTION
-                </Button>
+                <span className="text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Commissioner only</span>
               </div>
-            </FlatPanel>
+
+              <div className="p-4 sm:p-5">
+                {auctionMode === 'MANUAL' && currentPlayer && (
+                  <div className="mb-4 grid gap-3 border border-[var(--border)] bg-[var(--canvas)] p-3 sm:grid-cols-2">
+                    <label className="text-xs text-[var(--text-secondary)]">
+                      <span className="mb-1.5 block">Winning team</span>
+                      <select
+                        value={manualWinnerTeamId}
+                        onChange={(e) => setManualWinnerTeamId(e.target.value)}
+                        className="w-full border border-[var(--border)] bg-[var(--primary-bg)] px-3 py-2.5 text-xs text-white outline-none"
+                      >
+                        <option value="">Select team</option>
+                        {teams.map((team) => <option key={team.id} value={team.id}>{team.team_name}</option>)}
+                      </select>
+                    </label>
+                    <label className="text-xs text-[var(--text-secondary)]">
+                      <span className="mb-1.5 block">Final price</span>
+                      <input
+                        type="number"
+                        step="0.5"
+                        value={manualPriceInput}
+                        onChange={(e) => setManualPriceInput(e.target.value)}
+                        placeholder="0.0"
+                        className="w-full border border-[var(--border)] bg-[var(--primary-bg)] px-3 py-2.5 text-xs text-white outline-none"
+                      />
+                    </label>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                  <Button variant="secondary" onClick={handleTogglePause} disabled={isSubmitting || !session}>
+                    {session?.is_paused ? <><Play className="h-3.5 w-3.5" /> Resume</> : <><Pause className="h-3.5 w-3.5" /> Pause</>}
+                  </Button>
+                  <Button variant="secondary" onClick={handleRestartTimer} disabled={isSubmitting || !session || session.is_paused}>
+                    <RotateCcw className="h-3.5 w-3.5" /> Restart
+                  </Button>
+                  <Button variant="secondary" onClick={handleMarkUnsold} disabled={isSubmitting || !currentPlayer} className="text-[var(--critical)]">
+                    Skip
+                  </Button>
+                  <Button onClick={handleFinalizeSale} disabled={isSubmitting || !currentPlayer}>Assign</Button>
+                  <Button variant="secondary" onClick={() => { setCompleteValidationErr(null); setShowCompleteModal(true); }} disabled={isSubmitting} className="text-[var(--critical)]">
+                    End Auction
+                  </Button>
+                </div>
+              </div>
+            </section>
           )}
+
+          <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+            <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 text-[var(--text-secondary)]" />
+                <span className="text-xs font-semibold">Team budgets</span>
+              </div>
+              <span className="text-[10px] text-[var(--text-muted)]">Live room state</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[620px] text-left text-xs">
+                <thead className="border-b border-[var(--border)] text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                  <tr>
+                    <th className="px-4 py-3 font-medium sm:px-5">Team</th>
+                    <th className="px-4 py-3 font-medium">Manager</th>
+                    <th className="px-4 py-3 text-right font-medium">Players</th>
+                    <th className="px-4 py-3 text-right font-medium sm:px-5">Budget</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)]">
+                  {teams.map((team) => (
+                    <tr key={team.id} className="hover:bg-white/[0.015]">
+                      <td className="px-4 py-3 font-medium text-white sm:px-5">{team.team_name}</td>
+                      <td className="px-4 py-3 text-[var(--text-secondary)]">{(team as any).manager_username || (team as any).username || 'Manager'}</td>
+                      <td className="px-4 py-3 text-right tabular-nums text-[var(--text-secondary)]">{(team as any).players_count ?? 0}/{maxSquadSize}</td>
+                      <td className="px-4 py-3 text-right font-medium tabular-nums sm:px-5">{Number((team as any).remaining_budget ?? 0).toFixed(1)} CR</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
 
-          {/* RIGHT COL: MY TEAM PANEL & LIVE BID ACTIVITY FEED */}
-          <div className="space-y-6">
-            {/* MY TEAM SIDEBAR PANEL */}
-            {myTeam && (
-              <FlatPanel className="p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[var(--accent)]">
-                    Franchise Summary
-                  </span>
-                  <span className="text-[10px] font-bold text-[var(--text-muted)]">
-                    {myTeam.players_count} / {maxSquadSize} Slots
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  <div>
-                    <h3 className="text-sm font-black text-[var(--text-primary)] uppercase">{myTeam.team_name}</h3>
-                    <p className="text-[10px] text-[var(--text-secondary)]">
-                      Manager: {profile?.username || `@${user?.email?.split('@')[0]}`}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 bg-[var(--canvas)] p-3 border border-[var(--border)] text-xs">
-                    <div>
-                      <span className="text-[9px] text-[var(--text-muted)] block">Remaining Purse</span>
-                      <span className="font-extrabold text-[var(--accent)] text-sm">{myTeam.remaining_budget} CR</span>
-                    </div>
-                    <div>
-                      <span className="text-[9px] text-[var(--text-muted)] block">Open Slots</span>
-                      <span className="font-extrabold text-[var(--text-primary)] text-sm">{maxSquadSize - myTeam.players_count}</span>
-                    </div>
-                  </div>
-                </div>
-              </FlatPanel>
-            )}
-
-            {/* LIVE BID ACTIVITY FEED */}
-            <FlatPanel className="p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[var(--text-primary)]">
-                  Live Bid Feed
-                </span>
-                <span className="text-[10px] font-bold text-[var(--text-muted)]">{recentBids.length} Bids</span>
+        <aside className="space-y-4">
+          {myTeam && (
+            <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+              <div className="border-b border-[var(--border)] px-4 py-3.5">
+                <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Your team</div>
+                <div className="mt-1 truncate text-sm font-semibold">{myTeam.team_name}</div>
+                <div className="mt-0.5 text-[10px] text-[var(--text-muted)]">@{profile?.username || user?.email?.split('@')[0] || 'manager'}</div>
               </div>
-
-              {recentBids.length === 0 ? (
-                <div className="text-center py-10 text-[var(--text-muted)] text-xs">
-                  No bids recorded yet.
+              <div className="grid grid-cols-2 divide-x divide-[var(--border)]">
+                <div className="p-4">
+                  <Wallet className="mb-2 h-4 w-4 text-[var(--text-muted)]" />
+                  <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Budget</div>
+                  <div className="mt-1 text-lg font-semibold tabular-nums">{myTeam.remaining_budget} CR</div>
                 </div>
-              ) : (
-                <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
-                  {recentBids.map((bid) => (
-                    <div
-                      key={bid.id}
-                      className="p-3 bg-[var(--canvas)] border border-[var(--border)] flex items-center justify-between text-xs"
-                    >
-                      <div className="space-y-0.5">
-                        <span className="font-bold text-[var(--text-primary)] block">{bid.team_name}</span>
-                        <span className="text-[9px] text-[var(--text-muted)] font-mono">
-                          {new Date(bid.bid_timestamp).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                            second: '2-digit',
-                          })}
-                        </span>
-                      </div>
-                      <span className="font-black text-[var(--accent)]">{bid.bid_amount} CR</span>
-                    </div>
-                  ))}
+                <div className="p-4">
+                  <Users className="mb-2 h-4 w-4 text-[var(--text-muted)]" />
+                  <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Squad</div>
+                  <div className="mt-1 text-lg font-semibold tabular-nums">{myTeam.players_count}/{maxSquadSize}</div>
+                </div>
+              </div>
+              {mySquad.length > 0 && (
+                <div className="border-t border-[var(--border)] px-4 py-3 text-[10px] text-[var(--text-muted)]">
+                  {mySquad.length} player{mySquad.length === 1 ? '' : 's'} assigned
                 </div>
               )}
-            </FlatPanel>
-          </div>
-      </div>
+            </section>
+          )}
+
+          <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+            <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
+              <span className="text-xs font-semibold">Recent bidding</span>
+              <span className="text-[10px] text-[var(--text-muted)]">{recentBids.length}</span>
+            </div>
+            {recentBids.length === 0 ? (
+              <div className="px-4 py-10 text-center text-xs text-[var(--text-muted)]">No bids recorded yet.</div>
+            ) : (
+              <div className="max-h-[430px] divide-y divide-[var(--border)] overflow-y-auto">
+                {recentBids.map((bid) => (
+                  <div key={bid.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-medium text-white">{bid.team_name}</div>
+                      <div className="mt-1 font-mono text-[9px] text-[var(--text-muted)]">
+                        {new Date(bid.bid_timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-xs font-semibold tabular-nums">{bid.bid_amount} CR</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </aside>
+      </main>
     </div>
   );
 };
-
