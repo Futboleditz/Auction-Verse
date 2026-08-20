@@ -4,6 +4,7 @@ import { AppShell } from './components/layout/AppShell';
 import { Dashboard } from './components/Dashboard';
 import { AuctionRoom } from './components/AuctionRoom';
 import { AuctionPreviousButton } from './components/AuctionPreviousButton';
+import { AuctionRecentBidding } from './components/AuctionRecentBidding';
 import { CaptainViceCaptainSelection } from './components/CaptainViceCaptainSelection';
 import { DraftRoom } from './components/DraftRoom';
 import { RulesView } from './components/RulesView';
@@ -189,6 +190,7 @@ export default function App() {
         <>
           <AuctionPreviousButton activeLeague={activeLeague} user={user} />
           <AuctionRoom activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />
+          {activeLeague?.id && <AuctionRecentBidding leagueId={activeLeague.id} />}
         </>
       )}
       {currentTab === 'leadership' && <CaptainViceCaptainSelection activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
