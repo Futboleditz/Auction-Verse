@@ -4,6 +4,7 @@ import { AppShell } from './components/layout/AppShell';
 import { Dashboard } from './components/Dashboard';
 import { AuctionRoom } from './components/AuctionRoom';
 import { AuctionPreviousButton } from './components/AuctionPreviousButton';
+import { CaptainViceCaptainSelection } from './components/CaptainViceCaptainSelection';
 import { DraftRoom } from './components/DraftRoom';
 import { RulesView } from './components/RulesView';
 import { PlayerCatalog } from './components/PlayerCatalog';
@@ -79,7 +80,8 @@ export default function App() {
           createdAt: dl.created_at,
           footballCompetitionId: dl.football_competition_id,
           tradesEnabled: dl.trades_enabled !== undefined ? dl.trades_enabled : true,
-        }));
+          leadershipSelectionOpen: (dl as any).leadership_selection_open || false,
+        } as any));
         setLeagues(mappedLeagues);
         return mappedLeagues;
       }
@@ -180,6 +182,7 @@ export default function App() {
           <AuctionRoom activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />
         </>
       )}
+      {currentTab === 'leadership' && <CaptainViceCaptainSelection activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
       {currentTab === 'draft' && <DraftRoom activeLeague={activeLeagueForDraft} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
       {currentTab === 'rules' && <RulesView activeLeague={activeLeague} />}
       {currentTab === 'catalog' && <PlayerCatalog players={players} onNominatePlayer={() => {}} setCurrentTab={setCurrentTab} />}
