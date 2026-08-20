@@ -81,7 +81,7 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [customBidInput, setCustomBidInput] = useState<string>('');
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(15);
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(30);
   const [manualWinnerTeamId, setManualWinnerTeamId] = useState<string>('');
   const [manualPriceInput, setManualPriceInput] = useState<string>('');
   const [showCompleteModal, setShowCompleteModal] = useState<boolean>(false);
@@ -320,7 +320,7 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
   const handleRestartTimer = async () => {
     if (!isCommissioner || !user) return;
     setIsSubmitting(true);
-    const result = await restartAuctionTimerInDb(leagueId, user.id, 15);
+    const result = await restartAuctionTimerInDb(leagueId, user.id, 30);
     if (!result.success) setErrorMsg(result.error || 'Failed to restart timer.');
     else await loadRoomData();
     setIsSubmitting(false);
@@ -693,7 +693,9 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                   <Button variant="secondary" onClick={handleMarkUnsold} disabled={isSubmitting || !currentPlayer} className="text-[var(--critical)]">
                     Skip
                   </Button>
-                  <Button onClick={handleFinalizeSale} disabled={isSubmitting || !currentPlayer}>Assign</Button>
+                  {auctionMode === 'MANUAL' && (
+                    <Button onClick={handleFinalizeSale} disabled={isSubmitting || !currentPlayer}>Assign</Button>
+                  )}
                   <Button variant="secondary" onClick={() => { setCompleteValidationErr(null); setShowCompleteModal(true); }} disabled={isSubmitting} className="text-[var(--critical)]">
                     End Auction
                   </Button>
