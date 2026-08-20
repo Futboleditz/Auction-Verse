@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, ChevronRight, Pause, Play, Search, Shield, SkipForward, User } from 'lucide-react';
+import { AlertCircle, ChevronRight, Clock, Pause, Play, Search, Shield, SkipForward, User, Users } from 'lucide-react';
 import {
   DbDraftPick,
   DbDraftSession,
@@ -43,7 +43,7 @@ const PlayerAvatar: React.FC<{ player?: DraftPlayer; className: string; textClas
     : '';
 
   return (
-    <div className={`${className} ${textClassName} flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-700 bg-slate-800 font-black uppercase text-amber-500`}>
+    <div className={`${className} ${textClassName} flex shrink-0 items-center justify-center overflow-hidden border border-[var(--border)] bg-[var(--canvas)] font-semibold uppercase text-[var(--text-secondary)]`}>
       {player?.photo_url ? (
         <img src={player.photo_url} alt={player.name} className="h-full w-full object-cover" />
       ) : initials ? (
@@ -57,7 +57,7 @@ const PlayerAvatar: React.FC<{ player?: DraftPlayer; className: string; textClas
 
 export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCurrentTab, onLeagueUpdated }) => {
   if (!activeLeague) {
-    return <div className="p-8 text-center font-bold text-slate-400">No league selected.</div>;
+    return <div className="p-8 text-center text-sm text-[var(--text-muted)]">No league selected.</div>;
   }
 
   const [session, setSession] = useState<DraftSessionView | null>(null);
@@ -166,7 +166,6 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
     );
   }, [activeLeague.id, session?.id, onLeagueUpdated]);
 
-  // Realtime is primary. This fallback stops the UI from getting stuck if a Realtime event is missed.
   useEffect(() => {
     if (!session?.id) return;
     const id = window.setInterval(() => refreshDraftState().catch(() => undefined), 3000);
@@ -263,160 +262,231 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
     || p.role.toLowerCase().includes(searchTerm.toLowerCase())
     || (p.club_name || '').toLowerCase().includes(searchTerm.toLowerCase()));
   const selectedPlayer = players.find((p) => p.id === selectedPlayerId);
+  const totalPicks = teams.length * activeLeague.max_squad_size;
+  const progressPct = totalPicks > 0 ? Math.min(100, Math.round((picks.length / totalPicks) * 100)) : 0;
 
   if (isLoading) {
-    return <div className="p-10 text-center font-bold text-slate-400">Loading Draft Room...</div>;
+    return <div className="p-10 text-center text-sm text-[var(--text-muted)]">Loading Draft Room...</div>;
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl md:flex-row md:items-center">
-        <div>
-          <h2 className="flex items-center gap-3 text-2xl font-black uppercase tracking-tight text-slate-100">
-            <Shield className="h-6 w-6 text-amber-500" />
-            {activeLeague.name} <span className="text-amber-500">Snake Draft</span>
-          </h2>
-          <div className="mt-2 flex gap-3 text-sm font-bold text-slate-400">
-            <span>{teams.length} Teams</span><span>•</span><span>{activeLeague.max_squad_size} Rounds</span><span>•</span>
-            <span>{session?.status === 'COMPLETED' ? 'COMPLETED' : session?.status === 'IN_PROGRESS' ? 'IN PROGRESS' : 'UPCOMING'}</span>
+    <div className="mx-auto max-w-[1480px] space-y-4 text-[var(--text-primary)]">
+      <header className="border border-[var(--border)] bg-[var(--primary-bg)]">
+        <div className="flex flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              <Shield className="h-3.5 w-3.5" />
+              Snake draft
+              <span>•</span>
+              <span>{session?.status === 'COMPLETED' ? 'Completed' : session?.status === 'IN_PROGRESS' ? 'In progress' : 'Upcoming'}</span>
+            </div>
+            <h1 className="mt-1 truncate text-xl font-semibold tracking-[-0.025em] sm:text-2xl">{activeLeague.name}</h1>
+          </div>
+
+          <div className="grid grid-cols-3 border border-[var(--border)] bg-[var(--canvas)] sm:flex sm:items-stretch">
+            <div className="px-3 py-2.5 sm:min-w-[120px] sm:border-r sm:border-[var(--border)]">
+              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Teams</div>
+              <div className="mt-1 text-sm font-semibold tabular-nums">{teams.length}</div>
+            </div>
+            <div className="border-x border-[var(--border)] px-3 py-2.5 sm:min-w-[120px] sm:border-l-0">
+              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Rounds</div>
+              <div className="mt-1 text-sm font-semibold tabular-nums">{activeLeague.max_squad_size}</div>
+            </div>
+            <div className="px-3 py-2.5 sm:min-w-[120px]">
+              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Progress</div>
+              <div className="mt-1 text-sm font-semibold tabular-nums">{progressPct}%</div>
+            </div>
           </div>
         </div>
-        {!session && isCommissioner && (
-          <button onClick={startDraft} disabled={isSubmitting || teams.length < 2} className="flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 font-black text-slate-950 disabled:opacity-50">
-            <Play className="h-5 w-5" /> START DRAFT
-          </button>
-        )}
-      </div>
+        <div className="h-px bg-[var(--border)]"><div className="h-px bg-[var(--accent)]" style={{ width: `${progressPct}%` }} /></div>
+      </header>
 
-      {error && <div className="flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 font-bold text-red-400"><AlertCircle className="h-5 w-5" />{error}</div>}
-
-      {!session && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
-          <h3 className="mb-3 text-2xl font-black uppercase text-slate-100">Draft Lobby</h3>
-          <p className="font-bold text-slate-400">{isCommissioner ? 'Start the draft when all managers are ready.' : 'Waiting for the commissioner to start the draft.'}</p>
+      {error && (
+        <div className="flex items-start gap-3 border border-red-500/25 bg-red-500/[0.05] p-3 text-xs text-red-300">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
+      {!session && (
+        <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+          <div className="grid gap-px bg-[var(--border)] lg:grid-cols-[1fr_320px]">
+            <div className="bg-[var(--primary-bg)] p-6 sm:p-8">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">Draft lobby</div>
+              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">Ready for the snake draft</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+                {isCommissioner ? 'Start when every manager is ready. The existing draft order, timer and automatic timeout logic will run as configured.' : 'Waiting for the commissioner to start the draft.'}
+              </p>
+            </div>
+            <div className="flex items-center justify-center bg-[var(--canvas)] p-6">
+              {isCommissioner ? (
+                <button onClick={startDraft} disabled={isSubmitting || teams.length < 2} className="inline-flex w-full items-center justify-center gap-2 bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-black transition disabled:opacity-50">
+                  <Play className="h-4 w-4" /> Start Draft
+                </button>
+              ) : (
+                <div className="text-center text-xs text-[var(--text-muted)]">Commissioner controls the start.</div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
       {session?.status === 'COMPLETED' && (
-        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-8 text-center text-emerald-400">
-          <h3 className="mb-2 text-3xl font-black uppercase">Draft Complete!</h3>
-          <button onClick={() => setCurrentTab('roster')} className="mt-4 rounded-xl bg-emerald-500 px-8 py-3 font-black text-slate-950">VIEW ROSTERS</button>
-        </div>
+        <section className="flex flex-col gap-4 border border-emerald-500/25 bg-emerald-500/[0.05] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="text-sm font-semibold text-emerald-300">Draft complete</div>
+            <div className="mt-1 text-xs text-[var(--text-secondary)]">All picks are finalised.</div>
+          </div>
+          <button onClick={() => setCurrentTab('roster')} className="border border-[var(--border-strong)] px-4 py-2 text-xs font-semibold text-white hover:bg-white/[0.03]">View Rosters</button>
+        </section>
       )}
 
       {session?.status === 'IN_PROGRESS' && (
         <>
-          {isCommissioner && (
-            <div className="flex flex-wrap justify-end gap-3">
-              <button onClick={() => controlDraft(session.is_paused ? 'resume_draft_session' : 'pause_draft_session')} disabled={isSubmitting} className="flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 font-black text-slate-100 disabled:opacity-50">
-                {session.is_paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-                {session.is_paused ? 'RESUME DRAFT' : 'PAUSE DRAFT'}
-              </button>
-              <button onClick={() => controlDraft('skip_draft_pick')} disabled={isSubmitting || !!session.is_paused} className="flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 font-black text-slate-950 disabled:opacity-50">
-                <SkipForward className="h-4 w-4" /> SKIP PICK
-              </button>
+          <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+            <div className="grid gap-px bg-[var(--border)] lg:grid-cols-[1fr_250px]">
+              <div className="bg-[var(--primary-bg)] p-5 sm:p-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">Round {session.current_round} · Pick {session.current_pick_number}</div>
+                    <div className="mt-1 truncate text-2xl font-semibold tracking-[-0.03em]">{currentTeam?.team_name || 'Loading...'}</div>
+                    <div className={`mt-2 text-xs font-medium ${isMyTurn ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`}>
+                      {session.is_paused ? 'Draft paused' : isMyTurn ? 'Your turn to pick' : 'Waiting for this manager to pick'}
+                    </div>
+                  </div>
+                  <div className="grid h-11 w-11 shrink-0 place-items-center border border-[var(--border)] bg-[var(--canvas)] font-mono text-sm font-semibold text-[var(--text-secondary)]">#{session.current_pick_number}</div>
+                </div>
+              </div>
+              <div className="flex items-center justify-between bg-[var(--canvas)] px-5 py-4 lg:flex-col lg:justify-center lg:text-center">
+                <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]"><Clock className="h-3.5 w-3.5" /> Remaining</div>
+                <div className={`font-mono text-4xl font-semibold tabular-nums ${remainingSeconds <= 10 ? 'text-[var(--critical)]' : 'text-white'}`}>{remainingSeconds}s</div>
+              </div>
             </div>
+          </section>
+
+          {isCommissioner && (
+            <section className="flex flex-col gap-3 border border-[var(--border)] bg-[var(--primary-bg)] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2 text-xs font-semibold"><Shield className="h-4 w-4 text-[var(--text-secondary)]" /> Host controls</div>
+              <div className="grid grid-cols-2 gap-2 sm:flex">
+                <button onClick={() => controlDraft(session.is_paused ? 'resume_draft_session' : 'pause_draft_session')} disabled={isSubmitting} className="inline-flex items-center justify-center gap-2 border border-[var(--border)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                  {session.is_paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                  {session.is_paused ? 'Resume Draft' : 'Pause Draft'}
+                </button>
+                <button onClick={() => controlDraft('skip_draft_pick')} disabled={isSubmitting || !!session.is_paused} className="inline-flex items-center justify-center gap-2 border border-[var(--border)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                  <SkipForward className="h-3.5 w-3.5" /> Skip Pick
+                </button>
+              </div>
+            </section>
           )}
 
-          {session.is_paused && <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-center font-bold text-amber-300">Draft paused — timer is frozen.</div>}
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="space-y-6 lg:col-span-2">
-              <div className={`flex flex-col items-center justify-between gap-6 rounded-2xl border p-6 shadow-2xl sm:flex-row ${isMyTurn ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 bg-slate-900'}`}>
-                <div className="flex items-center gap-4">
-                  <div className={`flex h-16 w-16 items-center justify-center rounded-full text-2xl font-black ${isMyTurn ? 'bg-slate-950 text-amber-500' : 'bg-slate-800 text-slate-300'}`}>{session.current_pick_number}</div>
-                  <div>
-                    <div className="text-xs font-black uppercase tracking-wider opacity-80">Round {session.current_round} • Pick {session.current_pick_number}</div>
-                    <h3 className={`mt-1 text-2xl font-black ${isMyTurn ? 'text-slate-950' : 'text-amber-400'}`}>{currentTeam?.team_name || 'Loading...'}</h3>
-                    {isMyTurn && <div className="mt-1 text-sm font-bold uppercase">Your turn to pick!</div>}
-                  </div>
+          <main className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_350px]">
+            <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+              <div className="flex flex-col gap-3 border-b border-[var(--border)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div>
+                  <div className="text-xs font-semibold">Available players</div>
+                  <div className="mt-1 text-[10px] text-[var(--text-muted)]">{filteredPlayers.length} available</div>
                 </div>
-                <div className="text-center"><div className={`font-mono text-5xl font-black ${remainingSeconds <= 10 ? 'text-red-500' : ''}`}>{remainingSeconds}s</div><div className="text-xs font-bold uppercase opacity-80">Remaining</div></div>
+                <div className="relative w-full sm:w-[320px]">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search player, role or club" className="w-full border border-[var(--border)] bg-[var(--canvas)] py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-[var(--border-strong)]" />
+                </div>
               </div>
 
-              <div className="flex h-[600px] flex-col rounded-2xl border border-slate-800 bg-slate-900 p-6">
-                <div className="mb-6 flex items-center gap-4">
-                  <h3 className="font-black text-slate-200">AVAILABLE PLAYERS</h3>
-                  <div className="relative flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" /><input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search player or club..." className="w-full rounded-xl border border-slate-800 bg-slate-950 py-2 pl-9 pr-4 text-sm font-bold text-slate-200 outline-none focus:border-amber-500" /></div>
-                </div>
-                <div className="flex-1 space-y-2 overflow-y-auto pr-2">
-                  {filteredPlayers.map((player) => (
-                    <div key={player.id} className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-4 transition-colors hover:border-slate-600">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <PlayerAvatar player={player} className="h-12 w-12" />
-                        <div className="min-w-0">
-                          <div className="truncate font-bold text-slate-200">{player.name}</div>
-                          <div className="mt-1 flex flex-wrap gap-2 text-xs font-bold text-slate-500">
-                            <span className="rounded-md bg-slate-900 px-2 py-0.5">{player.role}</span>
-                            <span className="rounded-md bg-slate-900 px-2 py-0.5">{player.club_name || player.real_team}</span>
-                          </div>
+              <div className="max-h-[640px] overflow-y-auto">
+                {filteredPlayers.map((player) => (
+                  <div key={player.id} className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3 last:border-b-0 sm:px-5">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <PlayerAvatar player={player} className="h-11 w-11" />
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-medium text-white">{player.name}</div>
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-[var(--text-muted)]">
+                          <span>{player.role}</span><span>•</span><span>{player.club_name || player.real_team}</span>
                         </div>
                       </div>
-                      {isMyTurn && <button onClick={() => setSelectedPlayerId(player.id)} className="ml-3 rounded-lg bg-slate-800 px-4 py-2 text-sm font-bold text-slate-300 hover:bg-amber-500 hover:text-slate-950">SELECT</button>}
                     </div>
-                  ))}
-                  {!filteredPlayers.length && <div className="py-8 text-center font-bold text-slate-500">No players found.</div>}
-                </div>
+                    {isMyTurn ? (
+                      <button onClick={() => setSelectedPlayerId(player.id)} className="shrink-0 border border-[var(--border-strong)] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-white hover:bg-white/[0.03]">Select</button>
+                    ) : (
+                      <span className="shrink-0 text-[10px] text-[var(--text-muted)]">Unavailable now</span>
+                    )}
+                  </div>
+                ))}
+                {!filteredPlayers.length && <div className="px-5 py-12 text-center text-xs text-[var(--text-muted)]">No players found.</div>}
               </div>
-            </div>
+            </section>
 
-            <div className="space-y-6">
-              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-                <h3 className="mb-4 text-sm font-black uppercase tracking-widest text-slate-400">Round {session.current_round} Order</h3>
-                <div className="space-y-2">
+            <aside className="space-y-4">
+              <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+                <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
+                  <div className="text-xs font-semibold">Round order</div>
+                  <div className="text-[10px] text-[var(--text-muted)]">Round {session.current_round}</div>
+                </div>
+                <div>
                   {session.draft_order.map((_, idx) => {
                     const reverse = session.current_round % 2 === 0;
                     const effectiveIdx = reverse ? session.draft_order.length - 1 - idx : idx;
                     const teamId = session.draft_order[effectiveIdx];
                     const team = teams.find((t) => t.id === teamId);
                     const isCurrent = teamId === session.current_team_id;
-                    return <div key={teamId} className={`flex items-center gap-3 rounded-xl border p-3 ${isCurrent ? 'border-amber-500/50 bg-amber-500/10 text-amber-400' : 'border-slate-800 bg-slate-950 text-slate-400'}`}><div className="w-6 text-center text-xs font-black">{idx + 1}</div><div className="flex-1 truncate text-sm font-bold">{team?.team_name}</div>{isCurrent && <ChevronRight className="h-4 w-4" />}</div>;
+                    return (
+                      <div key={teamId} className={`flex items-center gap-3 border-b border-[var(--border)] px-4 py-3 last:border-b-0 ${isCurrent ? 'bg-white/[0.025]' : ''}`}>
+                        <div className="w-5 text-right font-mono text-[9px] text-[var(--text-muted)]">{idx + 1}</div>
+                        <div className={`min-w-0 flex-1 truncate text-xs ${isCurrent ? 'font-semibold text-white' : 'text-[var(--text-secondary)]'}`}>{team?.team_name}</div>
+                        {isCurrent && <ChevronRight className="h-4 w-4 text-[var(--accent)]" />}
+                      </div>
+                    );
                   })}
                 </div>
-              </div>
+              </section>
 
-              <div className="flex h-[350px] flex-col rounded-2xl border border-slate-800 bg-slate-900 p-6">
-                <h3 className="mb-4 text-sm font-black uppercase tracking-widest text-slate-400">Recent Picks</h3>
-                <div className="flex-1 space-y-3 overflow-y-auto pr-2">
+              <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+                <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
+                  <div className="text-xs font-semibold">Recent picks</div>
+                  <div className="text-[10px] text-[var(--text-muted)]">{picks.length}</div>
+                </div>
+                <div className="max-h-[390px] overflow-y-auto">
                   {[...picks].reverse().slice(0, 10).map((pick) => {
                     const player = players.find((p) => p.id === pick.player_id);
                     const team = teams.find((t) => t.id === pick.team_id);
                     return (
-                      <div key={pick.id} className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950 p-3">
-                        <PlayerAvatar player={player} className="h-10 w-10" textClassName="text-xs" />
+                      <div key={pick.id} className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3 last:border-b-0">
+                        <PlayerAvatar player={player} className="h-9 w-9" textClassName="text-xs" />
                         <div className="min-w-0 flex-1">
-                          <div className="flex justify-between gap-2 text-[10px] font-black uppercase text-slate-500">
-                            <span className="truncate">#{pick.pick_number} • {team?.team_name}</span>
-                            {pick.selection_method === 'AUTO_TIMEOUT' && <span className="text-red-400">AUTO</span>}
+                          <div className="flex items-center justify-between gap-2 text-[9px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                            <span className="truncate">#{pick.pick_number} · {team?.team_name}</span>
+                            {pick.selection_method === 'AUTO_TIMEOUT' && <span className="text-[var(--critical)]">Auto</span>}
                           </div>
-                          <div className="mt-1 truncate text-sm font-bold text-slate-200">{player?.name || 'Player'}</div>
-                          <div className="truncate text-xs font-bold text-slate-500">{player?.club_name || player?.real_team || ''}</div>
+                          <div className="mt-1 truncate text-xs font-medium text-white">{player?.name || 'Player'}</div>
+                          <div className="mt-0.5 truncate text-[9px] text-[var(--text-muted)]">{player?.club_name || player?.real_team || ''}</div>
                         </div>
                       </div>
                     );
                   })}
-                  {!picks.length && <div className="py-4 text-center text-xs font-bold text-slate-500">No picks yet.</div>}
+                  {!picks.length && <div className="px-4 py-10 text-center text-xs text-[var(--text-muted)]">No picks yet.</div>}
                 </div>
-              </div>
-            </div>
-          </div>
+              </section>
+            </aside>
+          </main>
         </>
       )}
 
       {selectedPlayerId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl border border-slate-700 bg-slate-900 p-8 shadow-2xl">
-            <h2 className="text-2xl font-black uppercase text-slate-100">Confirm Pick</h2>
-            <p className="mt-2 text-sm font-bold text-slate-400">Are you sure you want to draft this player?</p>
-            <div className="my-6 flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-950 p-4">
-              <PlayerAvatar player={selectedPlayer} className="h-16 w-16" textClassName="text-lg" />
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md border border-[var(--border-strong)] bg-[var(--primary-bg)] p-5">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">Confirm pick</div>
+            <h2 className="mt-1 text-xl font-semibold tracking-[-0.02em]">Draft this player?</h2>
+            <div className="my-5 flex items-center gap-4 border border-[var(--border)] bg-[var(--canvas)] p-4">
+              <PlayerAvatar player={selectedPlayer} className="h-14 w-14" textClassName="text-base" />
               <div className="min-w-0">
-                <div className="truncate text-xl font-black text-amber-400">{selectedPlayer?.name}</div>
-                <div className="mt-1 text-sm font-bold text-slate-500">{selectedPlayer?.club_name || selectedPlayer?.real_team}</div>
-                <div className="mt-1 text-xs font-black uppercase tracking-wider text-slate-400">{selectedPlayer?.role}</div>
+                <div className="truncate text-base font-semibold text-white">{selectedPlayer?.name}</div>
+                <div className="mt-1 text-xs text-[var(--text-secondary)]">{selectedPlayer?.club_name || selectedPlayer?.real_team}</div>
+                <div className="mt-1 text-[10px] uppercase tracking-[0.1em] text-[var(--text-muted)]">{selectedPlayer?.role}</div>
               </div>
             </div>
-            <div className="flex gap-4"><button onClick={() => setSelectedPlayerId(null)} disabled={isSubmitting} className="flex-1 rounded-xl bg-slate-800 px-4 py-3 font-bold text-slate-300">CANCEL</button><button onClick={confirmPick} disabled={isSubmitting} className="flex-1 rounded-xl bg-amber-500 px-4 py-3 font-black text-slate-950">{isSubmitting ? 'PICKING...' : 'CONFIRM PICK'}</button></div>
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => setSelectedPlayerId(null)} disabled={isSubmitting} className="border border-[var(--border)] bg-[var(--canvas)] px-4 py-3 text-xs font-semibold text-white disabled:opacity-50">Cancel</button>
+              <button onClick={confirmPick} disabled={isSubmitting} className="bg-[var(--accent)] px-4 py-3 text-xs font-semibold text-black disabled:opacity-50">{isSubmitting ? 'Picking...' : 'Confirm Pick'}</button>
+            </div>
           </div>
         </div>
       )}
