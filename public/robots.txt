@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://auctionverse.in/sitemap.xml
