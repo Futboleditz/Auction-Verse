@@ -1,5 +1,5 @@
-import React from 'react';
-import { BookOpen, Gavel } from 'lucide-react';
+import React, { useState } from 'react';
+import { BookOpen, Gavel, ListOrdered } from 'lucide-react';
 import { League } from '../types';
 
 interface RulesViewProps {
@@ -78,31 +78,99 @@ const auctionRuleSections: RuleSection[] = [
   },
 ];
 
+const draftRuleSections: RuleSection[] = [
+  {
+    title: 'Before the Draft',
+    items: [
+      'The host creates a draft league by selecting the tournament and setting the maximum squad size.',
+      'Participants join using the invite link or league code shared by the host. Each participant controls one team, and the host may also participate.',
+      'The draft uses the tournament player pool, and only eligible players can be selected.',
+      'The draft cannot begin until at least two teams have joined.',
+      'Before the first pick, the draft order is established for all joined teams. That order becomes the basis of the snake draft.',
+      'Only the host can start the draft. Until then, participants remain in the live lobby and can review the available player pool.',
+    ],
+  },
+  {
+    title: 'During the Draft',
+    items: [
+      <div key="snake-format">
+        <p>The draft follows a snake format: teams pick in order (1→N) in odd rounds, and reverse order (N→1) in even rounds.</p>
+        <ul className="mt-2 space-y-1.5 pl-5 text-[13px] text-[var(--text-secondary)] list-disc">
+          <li>Round 1: Team 1 picks first, Team N picks last.</li>
+          <li>Round 2: Team N picks first, Team 1 picks last.</li>
+          <li>This continues until all picks are complete.</li>
+        </ul>
+      </div>,
+      'Only the team whose turn it is can make a pick. All other participants watch the draft update in real time.',
+      'The active team can search and filter the player pool by name, role/position, or team to find their desired pick.',
+      'Once a player is picked, they are removed from the available pool and cannot be selected by another team.',
+      'There is no time limit per pick by default. The host manages the pace verbally.',
+      'The draft board shows all picks made so far, organised by round and team.',
+      'The draft continues until every team reaches the configured squad size or all required picks have been completed.',
+    ],
+  },
+  {
+    title: 'After the Draft',
+    items: [
+      'Once all picks are complete, the draft is locked and squads are finalised.',
+      'Scoring, leaderboard, and Captain/Vice-Captain selection work identically to Auction Mode.',
+      'Each team owner selects one Captain (C) and one Vice-Captain (VC). Captain scores 2× and Vice-Captain scores 1.5× their actual fantasy points when the selected player is part of the scoring lineup.',
+      'Draft squads appear in the Results page with full player breakdowns and match-by-match scores.',
+      'Fantasy points accumulate automatically as real tournament matches are played, using the scoring system selected for the league.',
+      'All participants can view final squads, standings, and scoring breakdowns after the draft is complete.',
+    ],
+  },
+];
+
 export const RulesView: React.FC<RulesViewProps> = ({ activeLeague }) => {
+  const [mode, setMode] = useState<'auction' | 'draft'>('auction');
+  const sections = mode === 'auction' ? auctionRuleSections : draftRuleSections;
+  const ModeIcon = mode === 'auction' ? Gavel : ListOrdered;
+
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <section className="border border-[var(--border)] bg-[var(--primary-bg)] p-5 sm:p-7">
-        <div className="flex items-start gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[var(--border)] bg-[var(--main-surface)] text-[var(--accent)]">
-            <BookOpen className="h-5 w-5" />
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[var(--border)] bg-[var(--main-surface)] text-[var(--accent)]">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold text-[var(--text-primary)]">Rules</h1>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                {activeLeague ? `${activeLeague.name} · ${mode === 'auction' ? 'Auction' : 'Draft'} rules` : `${mode === 'auction' ? 'Auction' : 'Draft'} rules`}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">Rules</h1>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {activeLeague ? `${activeLeague.name} · Auction rules` : 'Auction rules'}
-            </p>
+
+          <div className="inline-flex w-fit border border-[var(--border)] bg-[var(--main-surface)] p-1">
+            <button
+              onClick={() => setMode('auction')}
+              className={`px-4 py-2 text-xs font-semibold transition ${mode === 'auction' ? 'bg-[var(--text-primary)] text-[var(--canvas)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+            >
+              Auction
+            </button>
+            <button
+              onClick={() => setMode('draft')}
+              className={`px-4 py-2 text-xs font-semibold transition ${mode === 'draft' ? 'bg-[var(--text-primary)] text-[var(--canvas)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+            >
+              Draft
+            </button>
           </div>
         </div>
       </section>
 
       <section className="border border-[var(--border)] bg-[var(--main-surface)]">
         <div className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-4">
-          <Gavel className="h-4 w-4 text-[var(--accent)]" />
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Auction</h2>
+          <ModeIcon className="h-4 w-4 text-[var(--accent)]" />
+          <div>
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">{mode === 'auction' ? 'Auction Mode' : 'Draft Mode'}</h2>
+            {mode === 'draft' && <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">Snake draft · pick in turns</p>}
+          </div>
         </div>
 
         <div className="divide-y divide-[var(--border)]">
-          {auctionRuleSections.map((section, sectionIndex) => (
+          {sections.map((section, sectionIndex) => (
             <article key={section.title} className="p-5 sm:p-6">
               <div className="flex items-baseline gap-3">
                 <span className="font-mono text-[10px] text-[var(--text-muted)]">{String(sectionIndex + 1).padStart(2, '0')}</span>
