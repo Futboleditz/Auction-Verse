@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   Clock,
   Gavel,
+  MoreVertical,
   Pause,
   Play,
   RotateCcw,
@@ -43,6 +44,12 @@ import {
   countRemainingPlayersInLeague,
   recordAuctionPlayerResult,
 } from '../lib/db';
+import {
+  UpcomingAuctionPlayer,
+  fetchUpcomingAuctionPlayers,
+  updateAuctionTeamPurse,
+  revertAuctionPurchaseToUnsold,
+} from '../lib/auctionAdmin';
 
 interface AuctionRoomProps {
   activeLeague: League | DbLeague;
@@ -68,6 +75,7 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
   const [masterPlayers, setMasterPlayers] = useState<DbMasterPlayer[]>([]);
   const [soldPlayerIds, setSoldPlayerIds] = useState<string[]>([]);
   const [footballPlayer, setFootballPlayer] = useState<any | null>(null);
+  const [upcomingPlayers, setUpcomingPlayers] = useState<UpcomingAuctionPlayer[]>([]);
   const [playerPool, setPlayerPool] = useState<{ total: number; remaining: number }>({ total: 0, remaining: 0 });
   const [processedCount, setProcessedCount] = useState<number>(0);
 
@@ -81,6 +89,11 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
   const [manualPriceInput, setManualPriceInput] = useState<string>('');
   const [showCompleteModal, setShowCompleteModal] = useState<boolean>(false);
   const [completeValidationErr, setCompleteValidationErr] = useState<string | null>(null);
+
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [editingTeam, setEditingTeam] = useState<JoinedTeamWithManager | null>(null);
+  const [purseInput, setPurseInput] = useState<string>('');
+  const [revertingMember, setRevertingMember] = useState<DetailedSquadMember | null>(null);
 
   const loadRoomData = useCallback(async () => {
     if (!leagueId) return;
@@ -116,6 +129,7 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
 
       const sess = await fetchAuctionSessionFromDb(leagueId);
       setSession(sess);
+      setUpcomingPlayers(sess?.id ? await fetchUpcomingAuctionPlayers(leagueId, sess.id, 4) : []);
 
       if (l?.sport === 'FOOTBALL' && l.football_competition_id) {
         const total = await countTotalPlayersInCompetition(l.football_competition_id);
@@ -149,22 +163,22 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
         setSession(updatedSession);
         fetchSoldPlayerIdsInLeagueFromDb(leagueId).then(setSoldPlayerIds);
         fetchTeamsWithManagersFromDb(leagueId).then(setTeams);
+        fetchUpcomingAuctionPlayers(leagueId, updatedSession.id, 4).then(setUpcomingPlayers);
       },
       () => {}
     );
 
-    const resultChannel = supabase
-      .channel('auction_player_results_channel')
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'auction_player_results', filter: `league_id=eq.${leagueId}` },
-        () => loadRoomData()
-      )
+    const roomChannel = supabase
+      .channel(`auction-room-data-${leagueId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'auction_player_results', filter: `league_id=eq.${leagueId}` }, () => loadRoomData())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'auction_player_queue', filter: `league_id=eq.${leagueId}` }, () => loadRoomData())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'teams', filter: `league_id=eq.${leagueId}` }, () => loadRoomData())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'squad_members', filter: `league_id=eq.${leagueId}` }, () => loadRoomData())
       .subscribe();
 
     return () => {
       unsubscribe();
-      supabase.removeChannel(resultChannel);
+      supabase.removeChannel(roomChannel);
     };
   }, [leagueId, loadRoomData]);
 
@@ -201,11 +215,7 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
         setErrorMsg(null);
         try {
           if (session?.highest_bidder_team_id === null) {
-            const result = await markPlayerUnsoldInDb(
-              leagueId,
-              user?.id || '',
-              session?.current_player_id || undefined
-            );
+            const result = await markPlayerUnsoldInDb(leagueId, user?.id || '', session?.current_player_id || undefined);
             if (!result.success) setErrorMsg(result.error || 'Failed to auto-mark player UNSOLD.');
             else await loadRoomData();
           } else {
@@ -272,7 +282,6 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
 
   const handlePlaceBidSubmit = async (bidAmount: number) => {
     if (!myTeam || !currentPlayer || !session) return;
-
     setIsSubmitting(true);
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -321,7 +330,6 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
 
   const handleFinalizeSale = async () => {
     if (!isCommissioner || !user) return;
-
     setIsSubmitting(true);
     setErrorMsg(null);
 
@@ -377,7 +385,6 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
 
   const handleMarkUnsold = async () => {
     if (!isCommissioner || !user || !session?.id || !currentPlayer) return;
-
     setIsSubmitting(true);
     setErrorMsg(null);
 
@@ -404,7 +411,6 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
 
   const handleConfirmCompleteAuction = async () => {
     if (!isCommissioner || !user || !leagueId) return;
-
     setIsSubmitting(true);
     setErrorMsg(null);
     setCompleteValidationErr(null);
@@ -415,10 +421,48 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
       setCompleteValidationErr(result.error || 'Failed to complete auction.');
     } else {
       setShowCompleteModal(false);
-      setSuccessMsg('Auction completed. League is now season active.');
+      setSuccessMsg('Auction ended. Captain & Vice-Captain selection is now open.');
       await loadRoomData();
       if (onLeagueUpdated) onLeagueUpdated();
+      setCurrentTab('leadership');
     }
+  };
+
+  const handleSavePurse = async () => {
+    if (!editingTeam || !isCommissioner) return;
+    const amount = Number(purseInput);
+    if (!Number.isFinite(amount) || amount < 0) {
+      setErrorMsg('Enter a valid non-negative purse amount.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    const result = await updateAuctionTeamPurse(leagueId, editingTeam.id, amount);
+    setIsSubmitting(false);
+    if (!result.success) {
+      setErrorMsg(result.error || 'Failed to update purse.');
+      return;
+    }
+
+    setEditingTeam(null);
+    setSuccessMsg(`${editingTeam.team_name} purse updated to ${amount} CR.`);
+    await loadRoomData();
+  };
+
+  const handleConfirmRevert = async () => {
+    if (!revertingMember || !isCommissioner) return;
+    setIsSubmitting(true);
+    const result = await revertAuctionPurchaseToUnsold(leagueId, revertingMember.id);
+    setIsSubmitting(false);
+    if (!result.success) {
+      setErrorMsg(result.error || 'Failed to revert player to unsold.');
+      return;
+    }
+
+    const playerName = revertingMember.player_name || 'Player';
+    setRevertingMember(null);
+    setSuccessMsg(`${playerName} returned to UNSOLD. ${Number(result.refunded || 0).toFixed(1)} CR refunded.`);
+    await loadRoomData();
   };
 
   const playerInitials = currentPlayer?.name
@@ -487,22 +531,6 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
         </div>
       </header>
 
-      {dbLeague?.status === 'SEASON_ACTIVE' && (
-        <section className="flex flex-col gap-3 border border-emerald-500/25 bg-emerald-500/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-            <div>
-              <div className="text-sm font-semibold">Auction completed</div>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">Squads are finalised and the league is season active.</p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setCurrentTab('roster')}>My Squad</Button>
-            <Button variant="secondary" size="sm" onClick={() => setCurrentTab('summary')}>Standings</Button>
-          </div>
-        </section>
-      )}
-
       {errorMsg && (
         <div className="flex items-start gap-3 border border-red-500/25 bg-red-500/[0.05] p-3 text-xs text-red-300">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -530,6 +558,46 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
             <div className="mt-5 flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setShowCompleteModal(false)}>Cancel</Button>
               <Button onClick={handleConfirmCompleteAuction} disabled={isSubmitting}>End Auction</Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editingTeam && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm border border-[var(--border-strong)] bg-[var(--primary-bg)] p-5 shadow-2xl">
+            <h3 className="text-base font-semibold">Edit team purse</h3>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">{editingTeam.team_name}</p>
+            <label className="mt-4 block text-xs text-[var(--text-secondary)]">
+              Remaining purse (CR)
+              <input
+                autoFocus
+                type="number"
+                min="0"
+                step="0.5"
+                value={purseInput}
+                onChange={(e) => setPurseInput(e.target.value)}
+                className="mt-2 w-full border border-[var(--border)] bg-[var(--canvas)] px-3 py-2.5 text-sm text-white outline-none focus:border-[var(--border-strong)]"
+              />
+            </label>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setEditingTeam(null)}>Cancel</Button>
+              <Button onClick={handleSavePurse} disabled={isSubmitting}>Save Purse</Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {revertingMember && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm border border-[var(--border-strong)] bg-[var(--primary-bg)] p-5 shadow-2xl">
+            <h3 className="text-base font-semibold">Revert to unsold?</h3>
+            <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
+              {revertingMember.player_name || 'This player'} will be removed from the team and {Number(revertingMember.acquired_price || 0).toFixed(1)} CR will be refunded.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setRevertingMember(null)}>Cancel</Button>
+              <Button onClick={handleConfirmRevert} disabled={isSubmitting}>Revert to Unsold</Button>
             </div>
           </div>
         </div>
@@ -607,23 +675,9 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                     </div>
 
                     <form onSubmit={handleCustomBidForm} className="grid grid-cols-[40px_minmax(0,1fr)_40px_auto] gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setCustomBidInput(Math.max(minNextBid, parseFloat(customBidInput || String(minNextBid)) - minIncrement).toString())}
-                        className="border border-[var(--border)] bg-[var(--canvas)] text-sm text-[var(--text-secondary)] hover:text-white"
-                      >−</button>
-                      <input
-                        type="number"
-                        step={minIncrement}
-                        value={customBidInput || minNextBid}
-                        onChange={(e) => setCustomBidInput(e.target.value)}
-                        className="min-w-0 border border-[var(--border)] bg-[var(--canvas)] px-3 text-center text-sm font-semibold text-white outline-none focus:border-[var(--border-strong)]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setCustomBidInput((parseFloat(customBidInput || String(minNextBid)) + minIncrement).toString())}
-                        className="border border-[var(--border)] bg-[var(--canvas)] text-sm text-[var(--text-secondary)] hover:text-white"
-                      >+</button>
+                      <button type="button" onClick={() => setCustomBidInput(Math.max(minNextBid, parseFloat(customBidInput || String(minNextBid)) - minIncrement).toString())} className="border border-[var(--border)] bg-[var(--canvas)] text-sm text-[var(--text-secondary)] hover:text-white">−</button>
+                      <input type="number" step={minIncrement} value={customBidInput || minNextBid} onChange={(e) => setCustomBidInput(e.target.value)} className="min-w-0 border border-[var(--border)] bg-[var(--canvas)] px-3 text-center text-sm font-semibold text-white outline-none focus:border-[var(--border-strong)]" />
+                      <button type="button" onClick={() => setCustomBidInput((parseFloat(customBidInput || String(minNextBid)) + minIncrement).toString())} className="border border-[var(--border)] bg-[var(--canvas)] text-sm text-[var(--text-secondary)] hover:text-white">+</button>
                       <Button type="submit" size="sm" disabled={!canPlaceBid}>Place Bid</Button>
                     </form>
 
@@ -633,6 +687,35 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                   </div>
                 )}
               </div>
+            </div>
+          )}
+        </section>
+
+        <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+          <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
+            <div>
+              <div className="text-xs font-semibold">Upcoming 4 Players</div>
+              <div className="mt-0.5 text-[10px] text-[var(--text-muted)]">Persisted auction queue</div>
+            </div>
+            <span className="text-[10px] text-[var(--text-muted)]">{upcomingPlayers.length}/4</span>
+          </div>
+          {upcomingPlayers.length === 0 ? (
+            <div className="px-4 py-8 text-center text-xs text-[var(--text-muted)]">No upcoming players in the queue.</div>
+          ) : (
+            <div className="grid grid-cols-1 gap-px bg-[var(--border)] sm:grid-cols-2 xl:grid-cols-4">
+              {upcomingPlayers.map((player, index) => (
+                <div key={player.id} className="flex min-w-0 items-center gap-3 bg-[var(--primary-bg)] p-3">
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden border border-[var(--border)] bg-[var(--canvas)]">
+                    {player.photo_url ? <img src={player.photo_url} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center text-xs font-semibold text-[var(--text-muted)]">{player.name.slice(0, 2).toUpperCase()}</div>}
+                    <span className="absolute left-0 top-0 bg-black/75 px-1 text-[8px] text-white">{index + 1}</span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-xs font-semibold text-white">{player.name}</div>
+                    <div className="mt-0.5 truncate text-[9px] text-[var(--text-muted)]">{player.role} · {player.real_team}</div>
+                  </div>
+                  <span className="shrink-0 text-[10px] font-semibold text-[var(--accent)]">{player.base_price} CR</span>
+                </div>
+              ))}
             </div>
           )}
         </section>
@@ -652,45 +735,24 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                 <div className="mb-4 grid gap-3 border border-[var(--border)] bg-[var(--canvas)] p-3 sm:grid-cols-2">
                   <label className="text-xs text-[var(--text-secondary)]">
                     <span className="mb-1.5 block">Winning team</span>
-                    <select
-                      value={manualWinnerTeamId}
-                      onChange={(e) => setManualWinnerTeamId(e.target.value)}
-                      className="w-full border border-[var(--border)] bg-[var(--primary-bg)] px-3 py-2.5 text-xs text-white outline-none"
-                    >
+                    <select value={manualWinnerTeamId} onChange={(e) => setManualWinnerTeamId(e.target.value)} className="w-full border border-[var(--border)] bg-[var(--primary-bg)] px-3 py-2.5 text-xs text-white outline-none">
                       <option value="">Select team</option>
                       {teams.map((team) => <option key={team.id} value={team.id}>{team.team_name}</option>)}
                     </select>
                   </label>
                   <label className="text-xs text-[var(--text-secondary)]">
                     <span className="mb-1.5 block">Final price</span>
-                    <input
-                      type="number"
-                      step="0.5"
-                      value={manualPriceInput}
-                      onChange={(e) => setManualPriceInput(e.target.value)}
-                      placeholder="0.0"
-                      className="w-full border border-[var(--border)] bg-[var(--primary-bg)] px-3 py-2.5 text-xs text-white outline-none"
-                    />
+                    <input type="number" step="0.5" value={manualPriceInput} onChange={(e) => setManualPriceInput(e.target.value)} placeholder="0.0" className="w-full border border-[var(--border)] bg-[var(--primary-bg)] px-3 py-2.5 text-xs text-white outline-none" />
                   </label>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-                <Button variant="secondary" onClick={handleTogglePause} disabled={isSubmitting || !session}>
-                  {session?.is_paused ? <><Play className="h-3.5 w-3.5" /> Resume</> : <><Pause className="h-3.5 w-3.5" /> Pause</>}
-                </Button>
-                <Button variant="secondary" onClick={handleRestartTimer} disabled={isSubmitting || !session || session.is_paused}>
-                  <RotateCcw className="h-3.5 w-3.5" /> Restart
-                </Button>
-                <Button variant="secondary" onClick={handleMarkUnsold} disabled={isSubmitting || !currentPlayer} className="text-[var(--critical)]">
-                  Skip
-                </Button>
-                {auctionMode === 'MANUAL' && (
-                  <Button onClick={handleFinalizeSale} disabled={isSubmitting || !currentPlayer}>Assign</Button>
-                )}
-                <Button variant="secondary" onClick={() => { setCompleteValidationErr(null); setShowCompleteModal(true); }} disabled={isSubmitting} className="text-[var(--critical)]">
-                  End Auction
-                </Button>
+                <Button variant="secondary" onClick={handleTogglePause} disabled={isSubmitting || !session}>{session?.is_paused ? <><Play className="h-3.5 w-3.5" /> Resume</> : <><Pause className="h-3.5 w-3.5" /> Pause</>}</Button>
+                <Button variant="secondary" onClick={handleRestartTimer} disabled={isSubmitting || !session || session.is_paused}><RotateCcw className="h-3.5 w-3.5" /> Restart</Button>
+                <Button variant="secondary" onClick={handleMarkUnsold} disabled={isSubmitting || !currentPlayer} className="text-[var(--critical)]">Skip</Button>
+                {auctionMode === 'MANUAL' && <Button onClick={handleFinalizeSale} disabled={isSubmitting || !currentPlayer}>Assign</Button>}
+                <Button variant="secondary" onClick={() => { setCompleteValidationErr(null); setShowCompleteModal(true); }} disabled={isSubmitting} className="text-[var(--critical)]">End Auction</Button>
               </div>
             </div>
           </section>
@@ -716,9 +778,23 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                         <div className="truncate text-sm font-semibold text-white">{team.team_name}</div>
                         <div className="mt-1 truncate text-[10px] text-[var(--text-muted)]">@{team.manager_username || 'manager'}</div>
                       </div>
-                      <div className="shrink-0 text-right">
-                        <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Budget</div>
-                        <div className="mt-1 text-sm font-semibold tabular-nums">{Number(team.remaining_budget || 0).toFixed(1)} CR</div>
+                      <div className="flex shrink-0 items-start gap-2">
+                        <div className="text-right">
+                          <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Budget</div>
+                          <div className="mt-1 text-sm font-semibold tabular-nums">{Number(team.remaining_budget || 0).toFixed(1)} CR</div>
+                        </div>
+                        {isCommissioner && (
+                          <div className="relative">
+                            <button aria-label={`Actions for ${team.team_name}`} onClick={() => setOpenMenu(openMenu === `team-${team.id}` ? null : `team-${team.id}`)} className="grid h-8 w-8 place-items-center border border-transparent text-[var(--text-muted)] hover:border-[var(--border)] hover:text-white">
+                              <MoreVertical className="h-4 w-4" />
+                            </button>
+                            {openMenu === `team-${team.id}` && (
+                              <button className="absolute right-0 top-full z-30 mt-1 w-32 border border-[var(--border)] bg-[var(--primary-bg)] p-2 text-left text-xs font-semibold shadow-xl hover:text-[var(--accent)]" onClick={() => { setEditingTeam(team); setPurseInput(String(team.remaining_budget)); setOpenMenu(null); }}>
+                                Edit Purse
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div className="mt-3 flex items-center justify-between text-[10px] text-[var(--text-muted)]">
@@ -740,7 +816,21 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                               <div className="mt-0.5 truncate text-[9px] uppercase tracking-[0.08em] text-[var(--text-muted)]">{member.player_role || 'Player'}</div>
                             </div>
                           </div>
-                          <div className="shrink-0 text-xs font-semibold tabular-nums">{Number(member.acquired_price || 0).toFixed(1)} CR</div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <div className="text-xs font-semibold tabular-nums">{Number(member.acquired_price || 0).toFixed(1)} CR</div>
+                            {isCommissioner && (
+                              <div className="relative">
+                                <button aria-label={`Actions for ${member.player_name || 'player'}`} onClick={() => setOpenMenu(openMenu === `player-${member.id}` ? null : `player-${member.id}`)} className="grid h-7 w-7 place-items-center text-[var(--text-muted)] hover:text-white">
+                                  <MoreVertical className="h-4 w-4" />
+                                </button>
+                                {openMenu === `player-${member.id}` && (
+                                  <button className="absolute right-0 top-full z-30 mt-1 w-40 border border-[var(--border)] bg-[var(--primary-bg)] p-2 text-left text-xs font-semibold text-[var(--critical)] shadow-xl" onClick={() => { setRevertingMember(member); setOpenMenu(null); }}>
+                                    Revert to Unsold
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       ))}
                     </div>
