@@ -3,6 +3,7 @@ import { User as SupabaseUser } from '@supabase/supabase-js';
 import { AppShell } from './components/layout/AppShell';
 import { Dashboard } from './components/Dashboard';
 import { AuctionRoom } from './components/AuctionRoom';
+import { AuctionPreviousButton } from './components/AuctionPreviousButton';
 import { DraftRoom } from './components/DraftRoom';
 import { RulesView } from './components/RulesView';
 import { PlayerCatalog } from './components/PlayerCatalog';
@@ -173,7 +174,12 @@ export default function App() {
       {currentTab === 'dashboard' && <Dashboard activeLeague={activeLeague} teams={teams} myTeam={myTeam} players={players} setCurrentTab={setCurrentTab} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} user={user} profile={profile} setActiveLeagueId={setActiveLeagueId} />}
       {currentTab === 'lobby' && <LeagueLobby activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
       {currentTab === 'settings' && <CommissionerSettings activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
-      {currentTab === 'auction' && <AuctionRoom activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
+      {currentTab === 'auction' && (
+        <>
+          <AuctionPreviousButton activeLeague={activeLeague} user={user} />
+          <AuctionRoom activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />
+        </>
+      )}
       {currentTab === 'draft' && <DraftRoom activeLeague={activeLeagueForDraft} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
       {currentTab === 'rules' && <RulesView activeLeague={activeLeague} />}
       {currentTab === 'catalog' && <PlayerCatalog players={players} onNominatePlayer={() => {}} setCurrentTab={setCurrentTab} />}
