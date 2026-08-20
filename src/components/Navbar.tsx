@@ -110,7 +110,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               </button>
               {showNotifications && (
-                <div className="absolute right-0 mt-2 w-[320px] border border-[var(--border)] bg-[#0a0d10] p-3 shadow-2xl">
+                <div className="absolute right-0 mt-2 w-[min(320px,calc(100vw-24px))] border border-[var(--border)] bg-[#0a0d10] p-3 shadow-2xl">
                   <div className="mb-2 flex items-center justify-between border-b border-[var(--border)] pb-2">
                     <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white">Notifications</span>
                     <button onClick={() => setShowNotifications(false)} className="text-[var(--text-muted)] hover:text-white"><X className="h-4 w-4" /></button>
@@ -142,6 +142,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </button>
           </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 border-t border-[var(--border)] py-2 lg:hidden">
+          <button onClick={onOpenCreateLeague} className="flex h-10 items-center justify-center gap-2 border border-[var(--accent)] bg-[var(--accent)] px-3 text-[10px] font-black uppercase tracking-[0.08em] text-[#080a08] transition active:scale-[0.99]">
+            <Plus className="h-3.5 w-3.5" /> Create
+          </button>
+          <button onClick={() => onOpenJoinLeague()} className="flex h-10 items-center justify-center gap-2 border border-[var(--border)] bg-[var(--secondary-surface)] px-3 text-[10px] font-black uppercase tracking-[0.08em] text-white transition active:scale-[0.99]">
+            <LogIn className="h-3.5 w-3.5" /> Join
+          </button>
         </div>
 
         <div className="flex items-center gap-0 overflow-x-auto border-t border-[var(--border)] scrollbar-none">
