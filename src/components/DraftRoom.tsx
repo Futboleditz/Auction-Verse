@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, ChevronRight, Pause, Play, Search, Shield, SkipForward } from 'lucide-react';
+import { AlertCircle, ChevronRight, Pause, Play, Search, Shield, SkipForward, User } from 'lucide-react';
 import {
   DbDraftPick,
   DbDraftSession,
@@ -20,6 +20,11 @@ type DraftSessionView = DbDraftSession & {
   paused_remaining_seconds?: number | null;
 };
 
+type DraftPlayer = DbMasterPlayer & {
+  photo_url?: string | null;
+  club_name?: string | null;
+};
+
 interface DraftRoomProps {
   activeLeague: DbLeague | null;
   user: any;
@@ -27,6 +32,28 @@ interface DraftRoomProps {
   setCurrentTab: (tab: string) => void;
   onLeagueUpdated: () => void;
 }
+
+const PlayerAvatar: React.FC<{ player?: DraftPlayer; className: string; textClassName?: string }> = ({
+  player,
+  className,
+  textClassName = 'text-sm',
+}) => {
+  const initials = player?.name
+    ? player.name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('')
+    : '';
+
+  return (
+    <div className={`${className} ${textClassName} flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-700 bg-slate-800 font-black uppercase text-amber-500`}>
+      {player?.photo_url ? (
+        <img src={player.photo_url} alt={player.name} className="h-full w-full object-cover" />
+      ) : initials ? (
+        initials
+      ) : (
+        <User className="h-1/2 w-1/2" />
+      )}
+    </div>
+  );
+};
 
 export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCurrentTab, onLeagueUpdated }) => {
   if (!activeLeague) {
@@ -36,7 +63,7 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
   const [session, setSession] = useState<DraftSessionView | null>(null);
   const [picks, setPicks] = useState<DbDraftPick[]>([]);
   const [teams, setTeams] = useState<DbTeam[]>([]);
-  const [players, setPlayers] = useState<DbMasterPlayer[]>([]);
+  const [players, setPlayers] = useState<DraftPlayer[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [remainingSeconds, setRemainingSeconds] = useState(30);
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
@@ -75,10 +102,39 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
     setIsLoading(true);
     setError('');
     try {
-      const [teamData, playerData] = await Promise.all([
+      const [teamData, basePlayerData] = await Promise.all([
         fetchTeamsFromDb(activeLeague.id),
         fetchMasterPlayersFromDb(activeLeague.sport, activeLeague.football_competition_id || undefined),
       ]);
+
+      let playerData: DraftPlayer[] = basePlayerData as DraftPlayer[];
+
+      if (activeLeague.sport === 'FOOTBALL' && basePlayerData.length > 0) {
+        const playerIds = basePlayerData.map((player) => player.id);
+        const { data: identityData, error: identityError } = await supabase
+          .from('football_players')
+          .select('id, photo_url, football_teams(name)')
+          .in('id', playerIds);
+
+        if (!identityError && identityData) {
+          const identityMap = new Map(
+            identityData.map((row: any) => [
+              row.id,
+              {
+                photo_url: row.photo_url || null,
+                club_name: row.football_teams?.name || null,
+              },
+            ]),
+          );
+
+          playerData = basePlayerData.map((player) => ({
+            ...player,
+            photo_url: identityMap.get(player.id)?.photo_url || null,
+            club_name: identityMap.get(player.id)?.club_name || player.real_team || null,
+          }));
+        }
+      }
+
       setTeams(teamData);
       setPlayers(playerData);
       await refreshDraftState();
@@ -203,7 +259,10 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
   const availablePlayers = players.filter((p) =>
     p.availability === 'ACTIVE' && !picks.some((pick) => pick.player_id === p.id));
   const filteredPlayers = availablePlayers.filter((p) =>
-    p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.role.toLowerCase().includes(searchTerm.toLowerCase()));
+    p.name.toLowerCase().includes(searchTerm.toLowerCase())
+    || p.role.toLowerCase().includes(searchTerm.toLowerCase())
+    || (p.club_name || '').toLowerCase().includes(searchTerm.toLowerCase()));
+  const selectedPlayer = players.find((p) => p.id === selectedPlayerId);
 
   if (isLoading) {
     return <div className="p-10 text-center font-bold text-slate-400">Loading Draft Room...</div>;
@@ -278,13 +337,22 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
               <div className="flex h-[600px] flex-col rounded-2xl border border-slate-800 bg-slate-900 p-6">
                 <div className="mb-6 flex items-center gap-4">
                   <h3 className="font-black text-slate-200">AVAILABLE PLAYERS</h3>
-                  <div className="relative flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" /><input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search player..." className="w-full rounded-xl border border-slate-800 bg-slate-950 py-2 pl-9 pr-4 text-sm font-bold text-slate-200 outline-none focus:border-amber-500" /></div>
+                  <div className="relative flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" /><input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search player or club..." className="w-full rounded-xl border border-slate-800 bg-slate-950 py-2 pl-9 pr-4 text-sm font-bold text-slate-200 outline-none focus:border-amber-500" /></div>
                 </div>
                 <div className="flex-1 space-y-2 overflow-y-auto pr-2">
                   {filteredPlayers.map((player) => (
-                    <div key={player.id} className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-4">
-                      <div><div className="font-bold text-slate-200">{player.name}</div><div className="mt-1 text-xs font-bold text-slate-500">{player.role}</div></div>
-                      {isMyTurn && <button onClick={() => setSelectedPlayerId(player.id)} className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-bold text-slate-300 hover:bg-amber-500 hover:text-slate-950">SELECT</button>}
+                    <div key={player.id} className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-4 transition-colors hover:border-slate-600">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <PlayerAvatar player={player} className="h-12 w-12" />
+                        <div className="min-w-0">
+                          <div className="truncate font-bold text-slate-200">{player.name}</div>
+                          <div className="mt-1 flex flex-wrap gap-2 text-xs font-bold text-slate-500">
+                            <span className="rounded-md bg-slate-900 px-2 py-0.5">{player.role}</span>
+                            <span className="rounded-md bg-slate-900 px-2 py-0.5">{player.club_name || player.real_team}</span>
+                          </div>
+                        </div>
+                      </div>
+                      {isMyTurn && <button onClick={() => setSelectedPlayerId(player.id)} className="ml-3 rounded-lg bg-slate-800 px-4 py-2 text-sm font-bold text-slate-300 hover:bg-amber-500 hover:text-slate-950">SELECT</button>}
                     </div>
                   ))}
                   {!filteredPlayers.length && <div className="py-8 text-center font-bold text-slate-500">No players found.</div>}
@@ -313,7 +381,19 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
                   {[...picks].reverse().slice(0, 10).map((pick) => {
                     const player = players.find((p) => p.id === pick.player_id);
                     const team = teams.find((t) => t.id === pick.team_id);
-                    return <div key={pick.id} className="rounded-xl border border-slate-800 bg-slate-950 p-3"><div className="flex justify-between text-[10px] font-black uppercase text-slate-500"><span>#{pick.pick_number} • {team?.team_name}</span>{pick.selection_method === 'AUTO_TIMEOUT' && <span className="text-red-400">AUTO</span>}</div><div className="mt-1 text-sm font-bold text-slate-200">{player?.name || 'Player'}</div></div>;
+                    return (
+                      <div key={pick.id} className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950 p-3">
+                        <PlayerAvatar player={player} className="h-10 w-10" textClassName="text-xs" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex justify-between gap-2 text-[10px] font-black uppercase text-slate-500">
+                            <span className="truncate">#{pick.pick_number} • {team?.team_name}</span>
+                            {pick.selection_method === 'AUTO_TIMEOUT' && <span className="text-red-400">AUTO</span>}
+                          </div>
+                          <div className="mt-1 truncate text-sm font-bold text-slate-200">{player?.name || 'Player'}</div>
+                          <div className="truncate text-xs font-bold text-slate-500">{player?.club_name || player?.real_team || ''}</div>
+                        </div>
+                      </div>
+                    );
                   })}
                   {!picks.length && <div className="py-4 text-center text-xs font-bold text-slate-500">No picks yet.</div>}
                 </div>
@@ -327,7 +407,15 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-3xl border border-slate-700 bg-slate-900 p-8 shadow-2xl">
             <h2 className="text-2xl font-black uppercase text-slate-100">Confirm Pick</h2>
-            <div className="my-6 rounded-xl border border-slate-800 bg-slate-950 p-4"><div className="text-xl font-black text-amber-400">{players.find((p) => p.id === selectedPlayerId)?.name}</div></div>
+            <p className="mt-2 text-sm font-bold text-slate-400">Are you sure you want to draft this player?</p>
+            <div className="my-6 flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-950 p-4">
+              <PlayerAvatar player={selectedPlayer} className="h-16 w-16" textClassName="text-lg" />
+              <div className="min-w-0">
+                <div className="truncate text-xl font-black text-amber-400">{selectedPlayer?.name}</div>
+                <div className="mt-1 text-sm font-bold text-slate-500">{selectedPlayer?.club_name || selectedPlayer?.real_team}</div>
+                <div className="mt-1 text-xs font-black uppercase tracking-wider text-slate-400">{selectedPlayer?.role}</div>
+              </div>
+            </div>
             <div className="flex gap-4"><button onClick={() => setSelectedPlayerId(null)} disabled={isSubmitting} className="flex-1 rounded-xl bg-slate-800 px-4 py-3 font-bold text-slate-300">CANCEL</button><button onClick={confirmPick} disabled={isSubmitting} className="flex-1 rounded-xl bg-amber-500 px-4 py-3 font-black text-slate-950">{isSubmitting ? 'PICKING...' : 'CONFIRM PICK'}</button></div>
           </div>
         </div>
