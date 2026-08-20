@@ -31,6 +31,37 @@ interface NavbarProps {
   onOpenAuthModal: () => void;
 }
 
+const AuctionVerseBrand = () => (
+  <div className="flex min-w-0 items-center gap-3">
+    <svg
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      className="h-10 w-10 shrink-0 sm:h-11 sm:w-11"
+    >
+      <path
+        d="M33,79 A34,34 0 1 1 67,79"
+        fill="none"
+        stroke="#FAFAF8"
+        strokeWidth="8"
+        strokeLinecap="round"
+      />
+      <circle cx="67" cy="79" r="9" fill="#10B981" />
+    </svg>
+
+    <div className="min-w-0 leading-none">
+      <div
+        className="truncate text-[16px] font-extrabold tracking-[-0.025em] text-white sm:text-[18px]"
+        style={{ fontFamily: "'Unbounded', 'Inter', system-ui, sans-serif" }}
+      >
+        AuctionVerse
+      </div>
+      <div className="mt-1.5 hidden text-[8px] font-semibold uppercase tracking-[0.34em] text-[#878C94] sm:block">
+        Own The Game
+      </div>
+    </div>
+  </div>
+);
+
 export const Navbar: React.FC<NavbarProps> = ({
   currentTab,
   setCurrentTab,
@@ -89,24 +120,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex h-[68px] items-center justify-between gap-4">
           <button
             onClick={() => setCurrentTab('dashboard')}
-            className="group flex min-w-0 items-center gap-3 text-left"
+            className="group flex min-w-0 items-center text-left"
+            aria-label="Go to AuctionVerse dashboard"
           >
-            <div className="grid h-10 w-10 shrink-0 place-items-center border border-[var(--accent)]/45 bg-[var(--accent)] text-[#080a08] shadow-[0_0_30px_rgba(182,243,31,0.12)]">
-              <Gavel className="h-5 w-5 -rotate-12" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="truncate text-[17px] font-black uppercase tracking-[-0.02em] text-white sm:text-[19px]">
-                  Auction Verse
-                </span>
-                <span className="hidden border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.18em] text-[var(--accent)] sm:inline-block">
-                  Live
-                </span>
-              </div>
-              <p className="hidden text-[9px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)] sm:block">
-                Fantasy sports market
-              </p>
-            </div>
+            <AuctionVerseBrand />
           </button>
 
           <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 lg:flex">
