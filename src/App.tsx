@@ -110,6 +110,15 @@ export default function App() {
   };
 
   const activeLeague = leagues.find((l) => l.id === activeLeagueId) || null;
+
+  useEffect(() => {
+    if (!activeLeague) return;
+    const leadershipOpen = Boolean((activeLeague as any).leadershipSelectionOpen);
+    if (leadershipOpen && currentTab !== 'leadership') {
+      setCurrentTab('leadership');
+    }
+  }, [activeLeague, currentTab]);
+
   const activeLeagueForDraft: DbLeague | null = activeLeague ? ({
     ...activeLeague,
     commissioner_id: activeLeague.commissionerId,
