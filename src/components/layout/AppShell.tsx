@@ -19,9 +19,9 @@ interface AppShellProps {
   onOpenAuthModal: () => void;
 }
 
-export const AppShell = ({ 
-  children, 
-  activeTab, 
+export const AppShell = ({
+  children,
+  activeTab,
   setCurrentTab,
   activeLeague,
   leagues,
@@ -31,24 +31,25 @@ export const AppShell = ({
   onOpenJoinLeague,
   user,
   profile,
-  onOpenAuthModal
+  onOpenAuthModal,
 }: AppShellProps) => {
   return (
-    <div className="min-h-screen bg-[var(--canvas)] text-[var(--text-primary)] flex flex-col">
-      <Navbar 
-        currentTab={activeTab} 
-        setCurrentTab={setCurrentTab} 
-        activeLeague={activeLeague!} 
-        leagues={leagues} 
-        setActiveLeagueId={setActiveLeagueId} 
-        myTeam={myTeam!} 
-        onOpenCreateLeague={onOpenCreateLeague} 
-        onOpenJoinLeague={onOpenJoinLeague} 
-        user={user} 
-        profile={profile} 
-        onOpenAuthModal={onOpenAuthModal} 
+    <div className="min-h-screen bg-[var(--canvas)] text-[var(--text-primary)]">
+      <div className="pointer-events-none fixed inset-0 opacity-30 [background-image:linear-gradient(rgba(255,255,255,0.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.018)_1px,transparent_1px)] [background-size:48px_48px]" />
+      <Navbar
+        currentTab={activeTab}
+        setCurrentTab={setCurrentTab}
+        activeLeague={activeLeague!}
+        leagues={leagues}
+        setActiveLeagueId={setActiveLeagueId}
+        myTeam={myTeam!}
+        onOpenCreateLeague={onOpenCreateLeague}
+        onOpenJoinLeague={onOpenJoinLeague}
+        user={user}
+        profile={profile}
+        onOpenAuthModal={onOpenAuthModal}
       />
-      <main className="flex-1 overflow-y-auto p-6">
+      <main className="relative mx-auto w-full max-w-[1500px] px-3 py-4 sm:px-5 sm:py-5 lg:px-7 lg:py-6">
         {children}
       </main>
     </div>
