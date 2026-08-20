@@ -4,6 +4,7 @@ import { AppShell } from './components/layout/AppShell';
 import { Dashboard } from './components/Dashboard';
 import { AuctionRoom } from './components/AuctionRoom';
 import { DraftRoom } from './components/DraftRoom';
+import { RulesView } from './components/RulesView';
 import { PlayerCatalog } from './components/PlayerCatalog';
 import { TeamRoster } from './components/TeamRoster';
 import { AuctionSummary } from './components/AuctionSummary';
@@ -174,6 +175,7 @@ export default function App() {
       {currentTab === 'settings' && <CommissionerSettings activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
       {currentTab === 'auction' && <AuctionRoom activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
       {currentTab === 'draft' && <DraftRoom activeLeague={activeLeagueForDraft} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
+      {currentTab === 'rules' && <RulesView activeLeague={activeLeague} />}
       {currentTab === 'catalog' && <PlayerCatalog players={players} onNominatePlayer={() => {}} setCurrentTab={setCurrentTab} />}
       {currentTab === 'roster' && <TeamRoster activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />}
       {currentTab === 'summary' && <AuctionSummary activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />}
