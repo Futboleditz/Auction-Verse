@@ -106,6 +106,13 @@ export default function App() {
   };
 
   const activeLeague = leagues.find((l) => l.id === activeLeagueId) || null;
+  const activeLeagueForDraft: DbLeague | null = activeLeague ? ({
+    ...activeLeague,
+    commissioner_id: activeLeague.commissionerId,
+    football_competition_id: activeLeague.footballCompetitionId ?? null,
+    max_squad_size: activeLeague.maxSquadSize,
+    sport: activeLeague.sport === 'Football' ? 'FOOTBALL' : activeLeague.sport === 'BGMI' ? 'BGMI' : activeLeague.sport === 'Free Fire' ? 'FREE_FIRE' : 'CRICKET',
+  } as unknown as DbLeague) : null;
   const myTeam = teams.find((t) => t.id === 'team-1') || null;
 
   const handleCreateLeague = async (newLeague: League) => {
@@ -166,7 +173,7 @@ export default function App() {
       {currentTab === 'lobby' && <LeagueLobby activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
       {currentTab === 'settings' && <CommissionerSettings activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
       {currentTab === 'auction' && <AuctionRoom activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
-      {currentTab === 'draft' && <DraftRoom activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
+      {currentTab === 'draft' && <DraftRoom activeLeague={activeLeagueForDraft} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
       {currentTab === 'catalog' && <PlayerCatalog players={players} onNominatePlayer={() => {}} setCurrentTab={setCurrentTab} />}
       {currentTab === 'roster' && <TeamRoster activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />}
       {currentTab === 'summary' && <AuctionSummary activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />}
