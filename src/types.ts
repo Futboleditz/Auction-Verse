@@ -61,6 +61,8 @@ export interface League {
   reauctionEnabled?: boolean;
   scoringRosterType?: 'TOP_11' | 'ALL_PLAYERS';
   footballScoringRuleset?: 'CLASSIC_FPL' | 'AUCTIONROOM_CUSTOM';
+  leadershipChangePolicy?: 'UNLIMITED' | 'ONCE_PER_WEEK' | 'LIMITED';
+  leadershipChangeLimit?: number;
   tradesEnabled?: boolean;
   waiversEnabled?: boolean;
   esportsActiveCount?: number;
