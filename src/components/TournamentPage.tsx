@@ -79,11 +79,10 @@ export const TournamentPage: React.FC<TournamentPageProps> = ({
     [auctionLeagues],
   );
 
-  const openLeague = (league: DbLeague, destination: 'auction' | 'draft' | 'lobby' = 'lobby') => {
+  const openLeague = (league: DbLeague, destination: 'auction-league' | 'draft' = 'auction-league') => {
     setActiveLeagueId(league.id);
-    if (destination === 'auction' && league.status === 'LIVE_AUCTION') setCurrentTab('auction');
-    else if (destination === 'draft') setCurrentTab('draft');
-    else setCurrentTab('lobby');
+    if (destination === 'draft') setCurrentTab('draft');
+    else setCurrentTab('auction-league');
   };
 
   const actionsEnabled = tournament.status === 'LIVE' && tournament.isLaunchAvailable;
@@ -174,7 +173,7 @@ export const TournamentPage: React.FC<TournamentPageProps> = ({
             <LeagueList
               leagues={auctionSubTab === 'yours' ? auctionLeagues : activeAuctionLeagues}
               emptyText={auctionSubTab === 'yours' ? 'You have not joined an auction league in this tournament yet.' : 'You have no active auction leagues in this tournament.'}
-              onOpen={(league) => openLeague(league, 'lobby')}
+              onOpen={(league) => openLeague(league)}
             />
           )}
         </section>
