@@ -205,7 +205,7 @@ export default function App() {
       {currentTab === 'fantasy' && activeLeague && ((activeLeague.sport || '').toUpperCase().includes('CRICKET') ? <CricketFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /> : (activeLeague.sport || '').toUpperCase().includes('BGMI') ? <BgmiFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /> : (activeLeague.sport || '').toUpperCase().replace('_', ' ').includes('FREE FIRE') ? <FreeFireFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /> : <FootballFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} />)}
       {currentTab === 'leagues' && <LeagueHub leagues={leagues} activeLeagueId={activeLeagueId || ''} setActiveLeagueId={setActiveLeagueId} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} setCurrentTab={setTab} />}
 
-      <CreateLeagueModal isOpen={isCreateLeagueOpen} onClose={() => setIsCreateLeagueOpen(false)} onCreateLeague={handleCreateLeague} initialFootballCompetitionId={selectedTournament?.id || null} />
+      <CreateLeagueModal isOpen={isCreateLeagueOpen} onClose={() => setIsCreateLeagueOpen(false)} onCreateLeague={handleCreateLeague} />
       <JoinLeagueModal isOpen={isJoinLeagueOpen} onClose={() => setIsJoinLeagueOpen(false)} user={user} onOpenAuthModal={() => setIsAuthModalOpen(true)} onSuccessJoined={handleSuccessJoined} initialInviteCode={joinInviteCode} />
       <UserAuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} user={user} profile={profile} onProfileUpdated={(updatedProfile) => setProfile(updatedProfile)} />
     </AppShell>
