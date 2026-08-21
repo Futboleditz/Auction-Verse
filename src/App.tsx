@@ -45,21 +45,13 @@ export default function App() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
-      if (session?.user) {
-        ensureUserProfile(session.user).then((p) => {
-          if (p) setProfile(p);
-        });
-      }
+      if (session?.user) ensureUserProfile(session.user).then((p) => { if (p) setProfile(p); });
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
       const currentUser = session?.user ?? null;
       setUser(currentUser);
-      if (currentUser) {
-        const p = await ensureUserProfile(currentUser);
-        if (p) setProfile(p);
-      } else {
-        setProfile(null);
-      }
+      if (currentUser) { const p = await ensureUserProfile(currentUser); if (p) setProfile(p); }
+      else setProfile(null);
     });
     return () => subscription.unsubscribe();
   }, []);
@@ -97,33 +89,16 @@ export default function App() {
     return [];
   };
 
-  useEffect(() => {
-    refreshLeaguesList().then((loadedLeagues) => {
-      if (loadedLeagues && loadedLeagues.length > 0) {
-        setActiveLeagueId(loadedLeagues[0].id);
-      }
-    });
-  }, []);
+  useEffect(() => { refreshLeaguesList().then((loadedLeagues) => { if (loadedLeagues?.length) setActiveLeagueId(loadedLeagues[0].id); }); }, []);
 
-  const handleOpenJoinLeague = (code?: string) => {
-    setJoinInviteCode(code || '');
-    setIsJoinLeagueOpen(true);
-  };
-
-  const handleSuccessJoined = async () => {
-    await refreshLeaguesList();
-    if (selectedTournament) setCurrentTab('tournament');
-    else setCurrentTab('leagues');
-  };
-
+  const handleOpenJoinLeague = (code?: string) => { setJoinInviteCode(code || ''); setIsJoinLeagueOpen(true); };
+  const handleSuccessJoined = async () => { await refreshLeaguesList(); if (selectedTournament) setCurrentTab('tournament'); else setCurrentTab('leagues'); };
   const activeLeague = leagues.find((l) => l.id === activeLeagueId) || null;
 
   useEffect(() => {
     if (!activeLeague) return;
     const leadershipOpen = Boolean((activeLeague as any).leadershipSelectionOpen);
-    if (leadershipOpen && currentTab !== 'leadership') {
-      setCurrentTab('leadership');
-    }
+    if (leadershipOpen && currentTab !== 'leadership') setCurrentTab('leadership');
   }, [activeLeague, currentTab]);
 
   const activeLeagueForDraft: DbLeague | null = activeLeague ? ({
@@ -136,15 +111,13 @@ export default function App() {
   const myTeam = teams.find((t) => t.id === 'team-1') || null;
 
   const handleCreateLeague = async (newLeague: League) => {
-    const sportDbMap: Record<string, 'FOOTBALL' | 'CRICKET' | 'BGMI' | 'FREE_FIRE'> = {
-      Football: 'FOOTBALL', Cricket: 'CRICKET', BGMI: 'BGMI', 'Free Fire': 'FREE_FIRE',
-    };
+    const sportDbMap: Record<string, 'FOOTBALL' | 'CRICKET' | 'BGMI' | 'FREE_FIRE'> = { Football: 'FOOTBALL', Cricket: 'CRICKET', BGMI: 'BGMI', 'Free Fire': 'FREE_FIRE' };
     const dbSport = sportDbMap[newLeague.sport] || 'CRICKET';
     const savedDbLeague = await createLeagueInDb({
       name: newLeague.name,
       sport: dbSport,
       invite_code: newLeague.inviteCode,
-      status: 'LIVE_AUCTION',
+      status: 'UPCOMING',
       mode: newLeague.mode || 'AUCTION',
       auction_mode: newLeague.auctionMode || 'LIVE',
       total_budget_per_team: newLeague.totalBudgetPerTeam || 100,
@@ -163,42 +136,33 @@ export default function App() {
       football_competition_id: newLeague.footballCompetitionId,
     } as any);
     if (!savedDbLeague) throw new Error('Failed to create league.');
-    const createdLeagueObj: League = { ...newLeague, id: savedDbLeague.id, commissionerId: savedDbLeague.commissioner_id };
+
+    if (newLeague.sport === 'Football' && newLeague.mode === 'AUCTION') {
+      if (!newLeague.initialPlayerPoolIds?.length) throw new Error('Select at least one player for the auction pool.');
+      const { error: poolError } = await supabase.rpc('save_league_player_pool', {
+        p_league_id: savedDbLeague.id,
+        p_player_ids: newLeague.initialPlayerPoolIds,
+      });
+      if (poolError) throw poolError;
+    }
+
+    const createdLeagueObj: League = { ...newLeague, id: savedDbLeague.id, commissionerId: savedDbLeague.commissioner_id, status: 'UPCOMING' };
     setLeagues((prev) => [createdLeagueObj, ...prev]);
     setActiveLeagueId(createdLeagueObj.id);
     setCurrentTab('lobby');
   };
 
-  const openTournament = (tournament: TournamentSelection) => {
-    setSelectedTournament(tournament);
-    setCurrentTab('tournament');
-  };
-
-  const setTab = (tab: string) => {
-    if (tab === 'dashboard') setSelectedTournament(null);
-    setCurrentTab(tab);
-  };
+  const openTournament = (tournament: TournamentSelection) => { setSelectedTournament(tournament); setCurrentTab('tournament'); };
+  const setTab = (tab: string) => { if (tab === 'dashboard') setSelectedTournament(null); setCurrentTab(tab); };
 
   return (
-    <AppShell
-      activeTab={currentTab}
-      setCurrentTab={setTab}
-      activeLeague={activeLeague}
-      leagues={leagues}
-      setActiveLeagueId={setActiveLeagueId}
-      myTeam={myTeam}
-      onOpenCreateLeague={() => setIsCreateLeagueOpen(true)}
-      onOpenJoinLeague={handleOpenJoinLeague}
-      user={user}
-      profile={profile}
-      onOpenAuthModal={() => setIsAuthModalOpen(true)}
-    >
+    <AppShell activeTab={currentTab} setCurrentTab={setTab} activeLeague={activeLeague} leagues={leagues} setActiveLeagueId={setActiveLeagueId} myTeam={myTeam} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} user={user} profile={profile} onOpenAuthModal={() => setIsAuthModalOpen(true)}>
       {currentTab === 'dashboard' && <Dashboard activeLeague={activeLeague} teams={teams} myTeam={myTeam} players={players} setCurrentTab={setTab} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} user={user} profile={profile} setActiveLeagueId={setActiveLeagueId} onOpenTournament={openTournament} />}
       {currentTab === 'tournament' && selectedTournament && <TournamentPage tournament={selectedTournament} user={user} onBack={() => { setSelectedTournament(null); setCurrentTab('dashboard'); }} onCreateLeague={() => setIsCreateLeagueOpen(true)} onJoinLeague={() => handleOpenJoinLeague()} setCurrentTab={setTab} setActiveLeagueId={setActiveLeagueId} />}
       {currentTab === 'auction-league' && activeLeague && <AuctionLeaguePage activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} onBackToTournament={() => setCurrentTab(selectedTournament ? 'tournament' : 'dashboard')} />}
-      {currentTab === 'lobby' && <LeagueLobby activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
+      {currentTab === 'lobby' && activeLeague && <LeagueLobby activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} onUpdateLeagueInState={(updated) => setLeagues((prev) => prev.map((l) => l.id === updated.id ? { ...l, ...updated } : l))} />}
       {currentTab === 'settings' && <UserSettings user={user} profile={profile} activeLeague={activeLeague} leagues={leagues} onOpenAuthModal={() => setIsAuthModalOpen(true)} setCurrentTab={setTab} />}
-      {currentTab === 'league-settings' && activeLeague && <CommissionerSettings activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
+      {currentTab === 'league-settings' && activeLeague && <CommissionerSettings activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} onUpdateLeagueInState={(updated) => setLeagues((prev) => prev.map((l) => l.id === updated.id ? { ...l, ...updated } : l))} />}
       {currentTab === 'auction' && activeLeague && <><AuctionPreviousButton activeLeague={activeLeague} user={user} /><AuctionRoom activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} onLeagueUpdated={refreshLeaguesList} /><AuctionRecentBidding leagueId={activeLeague.id} /></>}
       {currentTab === 'leadership' && activeLeague && <CaptainViceCaptainSelection activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} onLeagueUpdated={refreshLeaguesList} />}
       {currentTab === 'draft' && activeLeagueForDraft && <DraftRoom activeLeague={activeLeagueForDraft} user={user} profile={profile} setCurrentTab={setTab} onLeagueUpdated={refreshLeaguesList} />}
