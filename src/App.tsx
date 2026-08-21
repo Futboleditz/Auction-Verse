@@ -3,6 +3,7 @@ import { User as SupabaseUser } from '@supabase/supabase-js';
 import { AppShell } from './components/layout/AppShell';
 import { Dashboard } from './components/Dashboard';
 import { TournamentPage, TournamentSelection } from './components/TournamentPage';
+import { AuctionLeaguePage } from './components/AuctionLeaguePage';
 import { AuctionRoom } from './components/AuctionRoom';
 import { AuctionPreviousButton } from './components/AuctionPreviousButton';
 import { AuctionRecentBidding } from './components/AuctionRecentBidding';
@@ -192,6 +193,7 @@ export default function App() {
     >
       {currentTab === 'dashboard' && <Dashboard activeLeague={activeLeague} teams={teams} myTeam={myTeam} players={players} setCurrentTab={setTab} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} user={user} profile={profile} setActiveLeagueId={setActiveLeagueId} onOpenTournament={openTournament} />}
       {currentTab === 'tournament' && selectedTournament && <TournamentPage tournament={selectedTournament} user={user} onBack={() => { setSelectedTournament(null); setCurrentTab('dashboard'); }} onCreateLeague={() => setIsCreateLeagueOpen(true)} onJoinLeague={() => handleOpenJoinLeague()} setCurrentTab={setTab} setActiveLeagueId={setActiveLeagueId} />}
+      {currentTab === 'auction-league' && activeLeague && <AuctionLeaguePage activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} onBackToTournament={() => setCurrentTab(selectedTournament ? 'tournament' : 'dashboard')} />}
       {currentTab === 'lobby' && <LeagueLobby activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
       {currentTab === 'settings' && <UserSettings user={user} profile={profile} activeLeague={activeLeague} leagues={leagues} onOpenAuthModal={() => setIsAuthModalOpen(true)} setCurrentTab={setTab} />}
       {currentTab === 'league-settings' && activeLeague && <CommissionerSettings activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
