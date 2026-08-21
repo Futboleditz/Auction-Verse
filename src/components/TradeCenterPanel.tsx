@@ -33,6 +33,9 @@ interface TradeCenterPanelProps {
   enabled: boolean;
 }
 
+const clubOf = (player: any) =>
+  player?.real_team || player?.realTeam || player?.team_name || player?.club || player?.player_team || 'Unknown Club';
+
 export const TradeCenterPanel: React.FC<TradeCenterPanelProps> = ({ leagueId, user, enabled }) => {
   const [teams, setTeams] = useState<JoinedTeamWithManager[]>([]);
   const [myTeam, setMyTeam] = useState<DbTeam | null>(null);
@@ -41,6 +44,8 @@ export const TradeCenterPanel: React.FC<TradeCenterPanelProps> = ({ leagueId, us
   const [targetSquad, setTargetSquad] = useState<DetailedSquadMember[]>([]);
   const [sendPlayerId, setSendPlayerId] = useState('');
   const [requestPlayerId, setRequestPlayerId] = useState('');
+  const [sendClub, setSendClub] = useState('');
+  const [requestClub, setRequestClub] = useState('');
   const [offers, setOffers] = useState<TradeOffer[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -97,9 +102,15 @@ export const TradeCenterPanel: React.FC<TradeCenterPanelProps> = ({ leagueId, us
     return offers.filter((offer) => offer.status === 'ACCEPTED' && new Date(offer.responded_at || offer.created_at).getTime() >= weekAgo).length;
   }, [offers]);
 
+  const sendClubs = useMemo(() => Array.from(new Set(mySquad.map(clubOf).filter(Boolean))).sort(), [mySquad]);
+  const requestClubs = useMemo(() => Array.from(new Set(targetSquad.map(clubOf).filter(Boolean))).sort(), [targetSquad]);
+  const filteredMySquad = useMemo(() => mySquad.filter((player) => !sendClub || clubOf(player) === sendClub), [mySquad, sendClub]);
+  const filteredTargetSquad = useMemo(() => targetSquad.filter((player) => !requestClub || clubOf(player) === requestClub), [targetSquad, requestClub]);
+
   const handleTargetChange = async (teamId: string) => {
     setTargetTeamId(teamId);
     setRequestPlayerId('');
+    setRequestClub('');
     setTargetSquad(teamId ? await fetchSquadMembersWithDetailsFromDb(teamId) : []);
   };
 
@@ -111,8 +122,8 @@ export const TradeCenterPanel: React.FC<TradeCenterPanelProps> = ({ leagueId, us
     if (!targetTeamId || !sendPlayerId || !requestPlayerId) return setError('Choose a team and both players.');
     if (acceptedThisWeek >= 3) return setError('Weekly trade limit reached: 3 accepted trades.');
 
-    const offered = mySquad.find((p) => p.player_id === sendPlayerId);
-    const requested = targetSquad.find((p) => p.player_id === requestPlayerId);
+    const offered = mySquad.find((player) => player.player_id === sendPlayerId);
+    const requested = targetSquad.find((player) => player.player_id === requestPlayerId);
     if (!offered || !requested) return setError('One of the selected players is no longer available.');
 
     setSubmitting(true);
@@ -133,6 +144,8 @@ export const TradeCenterPanel: React.FC<TradeCenterPanelProps> = ({ leagueId, us
     setTargetSquad([]);
     setSendPlayerId('');
     setRequestPlayerId('');
+    setSendClub('');
+    setRequestClub('');
     await load();
   };
 
@@ -145,31 +158,66 @@ export const TradeCenterPanel: React.FC<TradeCenterPanelProps> = ({ leagueId, us
     await load();
   };
 
-  if (!enabled) {
-    return <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)]">Trades are disabled for this auction league.</div>;
-  }
-  if (!user) {
-    return <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)]">Sign in to use the Trade Center.</div>;
-  }
-  if (loading) {
-    return <div className="h-48 animate-pulse border border-[var(--border)] bg-[var(--main-surface)]" />;
-  }
+  if (!enabled) return <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)]">Trades are disabled for this auction league.</div>;
+  if (!user) return <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)]">Sign in to use the Trade Center.</div>;
+  if (loading) return <div className="h-48 animate-pulse border border-[var(--border)] bg-[var(--main-surface)]" />;
 
   return (
     <div className="space-y-4">
+      <section className="border border-[var(--border)] bg-[var(--main-surface)] p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Trade Center</div>
+            <h3 className="mt-1 text-xl font-black text-white">Swap one player for one player.</h3>
+            <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">Pick a manager, filter each squad by club, then choose the two players. Only the managers involved can see the offer and its history.</p>
+          </div>
+          <span className="w-fit border border-[var(--border)] bg-[var(--secondary-surface)] px-3 py-2 text-[9px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">{acceptedThisWeek}/3 accepted this week</span>
+        </div>
+      </section>
+
       {(message || error) && <div className={`border p-3 text-sm ${error ? 'border-red-500/30 bg-red-500/10 text-red-300' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'}`}>{error || message}</div>}
 
       <div className="grid gap-4 xl:grid-cols-[1.1fr_.9fr]">
         <section className="border border-[var(--border)] bg-[var(--main-surface)] p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div><div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Trade Center</div><h3 className="mt-1 text-xl font-black text-white">Propose a swap</h3></div>
-            <span className="text-[9px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">{acceptedThisWeek}/3 this week</span>
-          </div>
+          <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Create offer</div>
+          <div className="mt-5 grid gap-4">
+            <Field label="1. Trade with">
+              <select value={targetTeamId} onChange={(event) => handleTargetChange(event.target.value)} className="input-select">
+                <option value="">Select manager/team</option>
+                {otherTeams.map((team) => <option key={team.id} value={team.id}>{team.team_name}</option>)}
+              </select>
+            </Field>
 
-          <div className="mt-5 grid gap-3">
-            <label><span className="mb-1.5 block text-[10px] font-bold text-[var(--text-muted)]">Trade with</span><select value={targetTeamId} onChange={(e) => handleTargetChange(e.target.value)} className="w-full border border-[var(--border)] bg-[var(--secondary-surface)] px-3 py-3 text-sm font-bold text-white outline-none"><option value="">Select team</option>{otherTeams.map((team) => <option key={team.id} value={team.id}>{team.team_name}</option>)}</select></label>
-            <label><span className="mb-1.5 block text-[10px] font-bold text-[var(--text-muted)]">You send</span><select value={sendPlayerId} onChange={(e) => setSendPlayerId(e.target.value)} className="w-full border border-[var(--border)] bg-[var(--secondary-surface)] px-3 py-3 text-sm font-bold text-white outline-none"><option value="">Select your player</option>{mySquad.map((player) => <option key={player.player_id} value={player.player_id}>{player.player_name}</option>)}</select></label>
-            <label><span className="mb-1.5 block text-[10px] font-bold text-[var(--text-muted)]">You request</span><select value={requestPlayerId} onChange={(e) => setRequestPlayerId(e.target.value)} disabled={!targetTeamId} className="w-full border border-[var(--border)] bg-[var(--secondary-surface)] px-3 py-3 text-sm font-bold text-white outline-none disabled:opacity-40"><option value="">Select requested player</option>{targetSquad.map((player) => <option key={player.player_id} value={player.player_id}>{player.player_name}</option>)}</select></label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="2. Your player's club">
+                <select value={sendClub} onChange={(event) => { setSendClub(event.target.value); setSendPlayerId(''); }} className="input-select">
+                  <option value="">All Clubs</option>
+                  {sendClubs.map((club) => <option key={club} value={club}>{club}</option>)}
+                </select>
+              </Field>
+              <Field label="3. Opponent player's club">
+                <select value={requestClub} onChange={(event) => { setRequestClub(event.target.value); setRequestPlayerId(''); }} disabled={!targetTeamId} className="input-select disabled:opacity-40">
+                  <option value="">All Clubs</option>
+                  {requestClubs.map((club) => <option key={club} value={club}>{club}</option>)}
+                </select>
+              </Field>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="4. You send">
+                <select value={sendPlayerId} onChange={(event) => setSendPlayerId(event.target.value)} className="input-select">
+                  <option value="">Select your player</option>
+                  {filteredMySquad.map((player) => <option key={player.player_id} value={player.player_id}>{player.player_name} · {clubOf(player)}</option>)}
+                </select>
+              </Field>
+              <Field label="5. You request">
+                <select value={requestPlayerId} onChange={(event) => setRequestPlayerId(event.target.value)} disabled={!targetTeamId} className="input-select disabled:opacity-40">
+                  <option value="">Select requested player</option>
+                  {filteredTargetSquad.map((player) => <option key={player.player_id} value={player.player_id}>{player.player_name} · {clubOf(player)}</option>)}
+                </select>
+              </Field>
+            </div>
+
             <button onClick={proposeTrade} disabled={submitting || !targetTeamId || !sendPlayerId || !requestPlayerId} className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[var(--accent)] bg-[var(--accent)] px-4 text-[10px] font-black uppercase tracking-[0.09em] text-[#080a08] disabled:opacity-35"><Send className="h-4 w-4" />{submitting ? 'Sending...' : 'Send Trade Offer'}</button>
           </div>
         </section>
@@ -177,10 +225,11 @@ export const TradeCenterPanel: React.FC<TradeCenterPanelProps> = ({ leagueId, us
         <section className="border border-[var(--border)] bg-[var(--main-surface)] p-5">
           <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Pending</div>
           <h3 className="mt-1 text-xl font-black text-white">Incoming & outgoing</h3>
+          <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">Incoming offers need your decision. Outgoing offers can be cancelled before they are accepted.</p>
           <div className="mt-4 space-y-3">
             {pendingIncoming.map((offer) => <TradeCard key={offer.id} offer={offer} direction="incoming" otherTeam={teamMap.get(offer.from_team_id)?.team_name || 'Manager'} onAccept={() => respond(offer.id, 'ACCEPT')} onReject={() => respond(offer.id, 'REJECT')} />)}
             {pendingOutgoing.map((offer) => <TradeCard key={offer.id} offer={offer} direction="outgoing" otherTeam={teamMap.get(offer.to_team_id)?.team_name || 'Manager'} onCancel={() => respond(offer.id, 'CANCEL')} />)}
-            {!pendingIncoming.length && !pendingOutgoing.length && <div className="border border-[var(--border)] p-4 text-sm text-[var(--text-muted)]">No pending trade offers.</div>}
+            {!pendingIncoming.length && !pendingOutgoing.length && <div className="border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-muted)]">No pending trade offers.</div>}
           </div>
         </section>
       </div>
@@ -194,12 +243,16 @@ export const TradeCenterPanel: React.FC<TradeCenterPanelProps> = ({ leagueId, us
             const otherTeam = teamMap.get(outgoing ? offer.to_team_id : offer.from_team_id)?.team_name || 'Manager';
             return <div key={offer.id} className="grid gap-2 border border-[var(--border)] p-4 sm:grid-cols-[1fr_auto] sm:items-center"><div><div className="text-sm font-extrabold text-white">{offer.offered_player_name} ↔ {offer.requested_player_name}</div><div className="mt-1 text-[10px] text-[var(--text-muted)]">{outgoing ? 'With' : 'From'} {otherTeam} · {new Date(offer.created_at).toLocaleString()}</div></div><span className={`w-fit border px-2 py-1 text-[9px] font-black uppercase tracking-[0.08em] ${offer.status === 'ACCEPTED' ? 'border-emerald-500/30 text-emerald-300' : offer.status === 'REJECTED' ? 'border-red-500/30 text-red-300' : 'border-[var(--border)] text-[var(--text-muted)]'}`}>{offer.status}</span></div>;
           })}
-          {!history.length && <div className="border border-[var(--border)] p-4 text-sm text-[var(--text-muted)]">No completed trade history yet.</div>}
+          {!history.length && <div className="border border-dashed border-[var(--border)] p-4 text-sm text-[var(--text-muted)]">No completed trade history yet.</div>}
         </div>
       </section>
+
+      <style>{`.input-select{min-height:44px;width:100%;border:1px solid var(--border);background:var(--secondary-surface);padding:0 12px;font-size:14px;font-weight:700;color:white;outline:none}.input-select:focus{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}`}</style>
     </div>
   );
 };
+
+const Field = ({ label, children }: { label: string; children: React.ReactNode }) => <label><span className="mb-1.5 block text-[9px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">{label}</span>{children}</label>;
 
 const TradeCard = ({ offer, direction, otherTeam, onAccept, onReject, onCancel }: { offer: TradeOffer; direction: 'incoming' | 'outgoing'; otherTeam: string; onAccept?: () => void; onReject?: () => void; onCancel?: () => void }) => (
   <div className="border border-[var(--border)] p-4">
