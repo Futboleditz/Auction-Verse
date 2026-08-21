@@ -41,6 +41,7 @@ export const CreateLeagueModal: React.FC<CreateLeagueModalProps> = ({
   const [footballCompetitions, setFootballCompetitions] = useState<{ id: string; name: string; is_launch_available: boolean }[]>([]);
   const [selectedFootballCompetitionId, setSelectedFootballCompetitionId] = useState('');
   const [tradesEnabled, setTradesEnabled] = useState(true);
+  const [waiversEnabled, setWaiversEnabled] = useState(true);
   const [inviteCode, setInviteCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -56,6 +57,7 @@ export const CreateLeagueModal: React.FC<CreateLeagueModalProps> = ({
     setAuctionMode('LIVE');
     setNumTeams(8);
     setTradesEnabled(true);
+    setWaiversEnabled(true);
     setFootballScoringRuleset('CLASSIC_FPL');
     setInviteCode(generate6CharInviteCode());
     setSuccessMsg(null);
@@ -124,6 +126,7 @@ export const CreateLeagueModal: React.FC<CreateLeagueModalProps> = ({
       teamsCount: 0,
       maxTeams: numTeams,
       tradesEnabled,
+      waiversEnabled,
       footballScoringRuleset: sport === 'Football' ? footballScoringRuleset : undefined,
       footballCompetitionId: sport === 'Football' ? selectedFootballCompetitionId : null,
       createdAt: new Date().toISOString().split('T')[0],
@@ -244,6 +247,7 @@ export const CreateLeagueModal: React.FC<CreateLeagueModalProps> = ({
                 {sport === 'Football' && <div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Scoring</div><h3 className="mt-1 text-xl font-black text-white">Choose points system</h3><p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">You can use classic FPL scoring or AuctionVerse fantasy scoring.</p><div className="mt-3 grid gap-2 sm:grid-cols-2"><button type="button" onClick={() => setFootballScoringRuleset('CLASSIC_FPL')} className={`border p-4 text-left ${footballScoringRuleset === 'CLASSIC_FPL' ? 'border-[var(--accent)] bg-[var(--accent)]/[0.07]' : 'border-[var(--border)] bg-[#080b10]'}`}><div className="text-sm font-black text-white">Classic FPL</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">Traditional Fantasy Premier League-style points.</div></button><button type="button" onClick={() => setFootballScoringRuleset('AUCTIONROOM_CUSTOM')} className={`border p-4 text-left ${footballScoringRuleset === 'AUCTIONROOM_CUSTOM' ? 'border-[var(--accent)] bg-[var(--accent)]/[0.07]' : 'border-[var(--border)] bg-[#080b10]'}`}><div className="text-sm font-black text-white">Fantasy Scoring</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">AuctionVerse's event-based football scoring system.</div></button></div></div>}
 
                 <div className="flex items-start justify-between gap-4 border border-[var(--border)] bg-[#080b10] p-4"><div><div className="text-sm font-black text-white">Player Trades</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">Managers can offer player-for-player swaps after the auction. Maximum 3 accepted trades per week.</div></div><button type="button" onClick={() => setTradesEnabled((v) => !v)} className={`relative mt-1 h-6 w-11 shrink-0 rounded-full ${tradesEnabled ? 'bg-[var(--accent)]' : 'bg-slate-700'}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-black transition ${tradesEnabled ? 'left-[22px]' : 'left-0.5'}`} /></button></div>
+                <div className="flex items-start justify-between gap-4 border border-[var(--border)] bg-[#080b10] p-4"><div><div className="text-sm font-black text-white">Waivers</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">Allow managers to replace players from the unsold pool after the auction using waiver budget.</div></div><button type="button" onClick={() => setWaiversEnabled((v) => !v)} className={`relative mt-1 h-6 w-11 shrink-0 rounded-full ${waiversEnabled ? 'bg-[var(--accent)]' : 'bg-slate-700'}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-black transition ${waiversEnabled ? 'left-[22px]' : 'left-0.5'}`} /></button></div>
               </section>
             </div>
           )}
@@ -259,6 +263,7 @@ export const CreateLeagueModal: React.FC<CreateLeagueModalProps> = ({
                   <ReviewRow label="Teams" value={String(numTeams)} />
                   {sport === 'Football' && <ReviewRow label="Scoring" value={footballScoringRuleset === 'CLASSIC_FPL' ? 'Classic FPL' : 'Fantasy Scoring'} />}
                   <ReviewRow label="Trades" value={tradesEnabled ? 'Enabled' : 'Disabled'} />
+                  <ReviewRow label="Waivers" value={waiversEnabled ? 'Enabled' : 'Disabled'} />
                 </div>
               </section>
 
