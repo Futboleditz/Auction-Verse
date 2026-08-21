@@ -18,6 +18,7 @@ import { FreeFireFantasyView } from './components/FreeFireFantasyView';
 import { LeagueHub } from './components/LeagueHub';
 import { LeagueLobby } from './components/LeagueLobby';
 import { CommissionerSettings } from './components/CommissionerSettings';
+import { UserSettings } from './components/UserSettings';
 import { CreateLeagueModal } from './components/CreateLeagueModal';
 import { JoinLeagueModal } from './components/JoinLeagueModal';
 import { UserAuthModal } from './components/UserAuthModal';
@@ -185,24 +186,25 @@ export default function App() {
     >
       {currentTab === 'dashboard' && <Dashboard activeLeague={activeLeague} teams={teams} myTeam={myTeam} players={players} setCurrentTab={setCurrentTab} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} user={user} profile={profile} setActiveLeagueId={setActiveLeagueId} />}
       {currentTab === 'lobby' && <LeagueLobby activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
-      {currentTab === 'settings' && <CommissionerSettings activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
-      {currentTab === 'auction' && (
+      {currentTab === 'settings' && <UserSettings user={user} profile={profile} activeLeague={activeLeague} leagues={leagues} onOpenAuthModal={() => setIsAuthModalOpen(true)} setCurrentTab={setCurrentTab} />}
+      {currentTab === 'league-settings' && activeLeague && <CommissionerSettings activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onUpdateLeagueInState={(updated) => { setLeagues((prev) => prev.map((l) => (l.id === updated.id ? { ...l, ...updated } : l))); }} />}
+      {currentTab === 'auction' && activeLeague && (
         <>
           <AuctionPreviousButton activeLeague={activeLeague} user={user} />
           <AuctionRoom activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />
-          {activeLeague?.id && <AuctionRecentBidding leagueId={activeLeague.id} />}
+          <AuctionRecentBidding leagueId={activeLeague.id} />
         </>
       )}
-      {currentTab === 'leadership' && <CaptainViceCaptainSelection activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
-      {currentTab === 'draft' && <DraftRoom activeLeague={activeLeagueForDraft} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
-      {currentTab === 'rules' && <RulesView activeLeague={activeLeague} />}
+      {currentTab === 'leadership' && activeLeague && <CaptainViceCaptainSelection activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
+      {currentTab === 'draft' && activeLeagueForDraft && <DraftRoom activeLeague={activeLeagueForDraft} user={user} profile={profile} setCurrentTab={setCurrentTab} onLeagueUpdated={refreshLeaguesList} />}
+      {currentTab === 'rules' && activeLeague && <RulesView activeLeague={activeLeague} />}
       {currentTab === 'catalog' && <PlayerCatalog players={players} onNominatePlayer={() => {}} setCurrentTab={setCurrentTab} />}
-      {currentTab === 'roster' && <TeamRoster activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />}
-      {currentTab === 'summary' && <AuctionSummary activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />}
-      {currentTab === 'fantasy' && (
-        (activeLeague?.sport || '').toUpperCase().includes('CRICKET') ? <CricketFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} /> :
-        (activeLeague?.sport || '').toUpperCase().includes('BGMI') ? <BgmiFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} /> :
-        (activeLeague?.sport || '').toUpperCase().replace('_', ' ').includes('FREE FIRE') ? <FreeFireFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} /> :
+      {currentTab === 'roster' && activeLeague && <TeamRoster activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />}
+      {currentTab === 'summary' && activeLeague && <AuctionSummary activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />}
+      {currentTab === 'fantasy' && activeLeague && (
+        (activeLeague.sport || '').toUpperCase().includes('CRICKET') ? <CricketFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} /> :
+        (activeLeague.sport || '').toUpperCase().includes('BGMI') ? <BgmiFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} /> :
+        (activeLeague.sport || '').toUpperCase().replace('_', ' ').includes('FREE FIRE') ? <FreeFireFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} /> :
         <FootballFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab} />
       )}
       {currentTab === 'leagues' && <LeagueHub leagues={leagues} activeLeagueId={activeLeagueId || ''} setActiveLeagueId={setActiveLeagueId} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} setCurrentTab={setCurrentTab} />}
