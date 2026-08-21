@@ -80,6 +80,8 @@ export default function App() {
           waiversEnabled: dl.waivers_enabled !== undefined ? dl.waivers_enabled : true,
           scoringRosterType: dl.scoring_roster_type || 'TOP_11',
           footballScoringRuleset: dl.football_scoring_ruleset || 'CLASSIC_FPL',
+          leadershipChangePolicy: dl.leadership_change_policy || 'UNLIMITED',
+          leadershipChangeLimit: Number(dl.leadership_change_limit || 1),
           leadershipSelectionOpen: dl.leadership_selection_open || false,
         } as any));
         setLeagues(mappedLeagues);
@@ -130,6 +132,8 @@ export default function App() {
       reauction_enabled: true,
       scoring_roster_type: newLeague.scoringRosterType || 'TOP_11',
       football_scoring_ruleset: newLeague.footballScoringRuleset || 'CLASSIC_FPL',
+      leadership_change_policy: newLeague.leadershipChangePolicy || 'UNLIMITED',
+      leadership_change_limit: newLeague.leadershipChangePolicy === 'ONCE_PER_WEEK' ? 1 : (newLeague.leadershipChangeLimit || 1),
       trades_enabled: newLeague.tradesEnabled !== undefined ? newLeague.tradesEnabled : true,
       waivers_enabled: newLeague.waiversEnabled !== undefined ? newLeague.waiversEnabled : true,
       esports_active_count: 5,
