@@ -68,7 +68,7 @@ export default function App() {
     try {
       const dbLeagues = await fetchLeaguesFromDb();
       if (dbLeagues && dbLeagues.length > 0) {
-        const mappedLeagues: League[] = dbLeagues.map((dl) => ({
+        const mappedLeagues: League[] = dbLeagues.map((dl: any) => ({
           id: dl.id,
           name: dl.name,
           sport: dl.sport === 'FOOTBALL' ? 'Football' : dl.sport === 'BGMI' ? 'BGMI' : dl.sport === 'FREE_FIRE' ? 'Free Fire' : 'Cricket',
@@ -85,7 +85,8 @@ export default function App() {
           createdAt: dl.created_at,
           footballCompetitionId: dl.football_competition_id,
           tradesEnabled: dl.trades_enabled !== undefined ? dl.trades_enabled : true,
-          leadershipSelectionOpen: (dl as any).leadership_selection_open || false,
+          waiversEnabled: dl.waivers_enabled !== undefined ? dl.waivers_enabled : true,
+          leadershipSelectionOpen: dl.leadership_selection_open || false,
         } as any));
         setLeagues(mappedLeagues);
         return mappedLeagues;
@@ -154,12 +155,13 @@ export default function App() {
       reauction_enabled: true,
       scoring_roster_type: 'TOP_11',
       trades_enabled: newLeague.tradesEnabled !== undefined ? newLeague.tradesEnabled : true,
+      waivers_enabled: newLeague.waiversEnabled !== undefined ? newLeague.waiversEnabled : true,
       esports_active_count: 5,
       default_waiver_budget: 100.00,
       weekly_waiver_limit: 4,
       waiver_lock_hours: 24,
       football_competition_id: newLeague.footballCompetitionId,
-    });
+    } as any);
     if (!savedDbLeague) throw new Error('Failed to create league.');
     const createdLeagueObj: League = { ...newLeague, id: savedDbLeague.id, commissionerId: savedDbLeague.commissioner_id };
     setLeagues((prev) => [createdLeagueObj, ...prev]);
