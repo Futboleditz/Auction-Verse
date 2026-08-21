@@ -70,7 +70,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'auction', label: 'Auctions', icon: Gavel, badge: activeLeague?.status === 'LIVE_AUCTION' ? 'LIVE' : undefined, requiresLeague: true },
     { id: 'draft', label: 'Drafts', icon: Gavel, requiresLeague: true },
     { id: 'rules', label: 'Rules', icon: BookOpen, requiresLeague: true },
-    { id: 'settings', label: 'Settings', icon: Settings, requiresLeague: true },
+    { id: 'settings', label: 'Settings', icon: Settings, requiresLeague: false },
   ];
 
   const handleTabClick = (tabId: string, requiresLeague: boolean) => {
@@ -164,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-0 overflow-x-auto border-t border-[var(--border)] scrollbar-none">
           {tabs.map((tab) => {
             const Icon = tab.icon;
-            const active = currentTab === tab.id;
+            const active = currentTab === tab.id || (tab.id === 'settings' && currentTab === 'league-settings');
             const unavailable = tab.requiresLeague && !activeLeague;
             return (
               <button
