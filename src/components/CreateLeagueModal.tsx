@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Copy, Gavel, RefreshCw, ShieldCheck, Sparkles, Trophy, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Copy, Gavel, RefreshCw, Search, ShieldCheck, Sparkles, Trophy, Users, X } from 'lucide-react';
 import { League, SportType } from '../types';
+import { supabase } from '../lib/supabase';
 
 interface CreateLeagueModalProps {
   isOpen: boolean;
@@ -9,6 +10,9 @@ interface CreateLeagueModalProps {
   isLoggedIn?: boolean;
   presetCompetition?: { id: string; name: string } | null;
 }
+
+type PoolPlayer = { id: string; name: string; position: string | null; team_id: string | null };
+type PoolTeam = { id: string; name: string };
 
 function generate6CharInviteCode(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -24,13 +28,7 @@ const sportsList: { id: SportType; label: string; icon: string }[] = [
   { id: 'Free Fire', label: 'Free Fire', icon: '🔥' },
 ];
 
-export const CreateLeagueModal: React.FC<CreateLeagueModalProps> = ({
-  isOpen,
-  onClose,
-  onCreateLeague,
-  isLoggedIn = true,
-  presetCompetition = null,
-}) => {
+export const CreateLeagueModal: React.FC<CreateLeagueModalProps> = ({ isOpen, onClose, onCreateLeague, isLoggedIn = true, presetCompetition = null }) => {
   const [step, setStep] = useState(1);
   const [leagueName, setLeagueName] = useState('');
   const [sport, setSport] = useState<SportType>('Football');
@@ -44,245 +42,141 @@ export const CreateLeagueModal: React.FC<CreateLeagueModalProps> = ({
   const [waiversEnabled, setWaiversEnabled] = useState(true);
   const [inviteCode, setInviteCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [isFetchingCompetitions, setIsFetchingCompetitions] = useState(false);
 
+  const [poolTeams, setPoolTeams] = useState<PoolTeam[]>([]);
+  const [poolPlayers, setPoolPlayers] = useState<PoolPlayer[]>([]);
+  const [selectedPoolIds, setSelectedPoolIds] = useState<Set<string>>(new Set());
+  const [poolLoading, setPoolLoading] = useState(false);
+  const [poolSearch, setPoolSearch] = useState('');
+  const [poolClub, setPoolClub] = useState('ALL');
+  const [poolPosition, setPoolPosition] = useState('ALL');
+
   useEffect(() => {
     if (!isOpen) return;
-    setStep(1);
-    setLeagueName('');
-    setMode('AUCTION');
-    setAuctionMode('LIVE');
-    setNumTeams(8);
-    setTradesEnabled(true);
-    setWaiversEnabled(true);
-    setFootballScoringRuleset('CLASSIC_FPL');
-    setInviteCode(generate6CharInviteCode());
-    setSuccessMsg(null);
-    setErrorMsg(null);
-    setCopiedCode(false);
-
-    if (presetCompetition) {
-      setSport('Football');
-      setSelectedFootballCompetitionId(presetCompetition.id);
-    } else {
-      setSport('Football');
-      setSelectedFootballCompetitionId('');
-    }
+    setStep(1); setLeagueName(''); setMode('AUCTION'); setAuctionMode('LIVE'); setNumTeams(8);
+    setTradesEnabled(true); setWaiversEnabled(true); setFootballScoringRuleset('CLASSIC_FPL');
+    setInviteCode(generate6CharInviteCode()); setErrorMsg(null); setCopiedCode(false);
+    setPoolTeams([]); setPoolPlayers([]); setSelectedPoolIds(new Set()); setPoolSearch(''); setPoolClub('ALL'); setPoolPosition('ALL');
+    if (presetCompetition) { setSport('Football'); setSelectedFootballCompetitionId(presetCompetition.id); }
+    else { setSport('Football'); setSelectedFootballCompetitionId(''); }
 
     const loadCompetitions = async () => {
       setIsFetchingCompetitions(true);
       try {
         const { fetchFootballCompetitionsFromDb } = await import('../lib/db');
         const comps = await fetchFootballCompetitionsFromDb();
-        setFootballCompetitions(
-          comps
-            .filter((comp) => comp.name !== 'CONMEBOL Sudamericana')
-            .map((comp) => (comp.name === 'UEFA Champions League' ? { ...comp, is_launch_available: false } : comp)),
-        );
-      } catch (e) {
-        console.error('Failed to load competitions', e);
-      } finally {
-        setIsFetchingCompetitions(false);
-      }
+        setFootballCompetitions(comps.filter((comp) => comp.name !== 'CONMEBOL Sudamericana').map((comp) => comp.name === 'UEFA Champions League' ? { ...comp, is_launch_available: false } : comp));
+      } finally { setIsFetchingCompetitions(false); }
     };
     loadCompetitions();
   }, [isOpen, presetCompetition?.id]);
 
-  const selectedCompetitionName = useMemo(() => {
-    if (presetCompetition?.id === selectedFootballCompetitionId) return presetCompetition.name;
-    return footballCompetitions.find((c) => c.id === selectedFootballCompetitionId)?.name || 'Not selected';
-  }, [footballCompetitions, presetCompetition, selectedFootballCompetitionId]);
+  useEffect(() => {
+    if (!isOpen || sport !== 'Football' || !selectedFootballCompetitionId || mode !== 'AUCTION') return;
+    let cancelled = false;
+    const loadPool = async () => {
+      setPoolLoading(true); setErrorMsg(null);
+      try {
+        const [{ data: teams, error: teamsError }, { data: players, error: playersError }] = await Promise.all([
+          supabase.from('football_teams').select('id,name').eq('competition_id', selectedFootballCompetitionId).order('name'),
+          supabase.from('football_players').select('id,name,position,team_id,football_player_competitions!inner(competition_id)').eq('football_player_competitions.competition_id', selectedFootballCompetitionId).eq('in_current_squad', true).order('name'),
+        ]);
+        if (teamsError) throw teamsError;
+        if (playersError) throw playersError;
+        if (cancelled) return;
+        const loadedPlayers = (players || []) as unknown as PoolPlayer[];
+        setPoolTeams((teams || []) as PoolTeam[]);
+        setPoolPlayers(loadedPlayers);
+        setSelectedPoolIds(new Set(loadedPlayers.map((p) => p.id)));
+      } catch (e: any) {
+        if (!cancelled) setErrorMsg(e?.message || 'Could not load players for this competition.');
+      } finally { if (!cancelled) setPoolLoading(false); }
+    };
+    loadPool();
+    return () => { cancelled = true; };
+  }, [isOpen, sport, mode, selectedFootballCompetitionId]);
+
+  const selectedCompetitionName = useMemo(() => presetCompetition?.id === selectedFootballCompetitionId ? presetCompetition.name : footballCompetitions.find((c) => c.id === selectedFootballCompetitionId)?.name || 'Not selected', [footballCompetitions, presetCompetition, selectedFootballCompetitionId]);
+  const teamName = useMemo(() => new Map(poolTeams.map((t) => [t.id, t.name])), [poolTeams]);
+  const positions = useMemo(() => Array.from(new Set(poolPlayers.map((p) => p.position).filter(Boolean) as string[])).sort(), [poolPlayers]);
+  const visiblePlayers = useMemo(() => poolPlayers.filter((p) => (!poolSearch || p.name.toLowerCase().includes(poolSearch.toLowerCase())) && (poolClub === 'ALL' || p.team_id === poolClub) && (poolPosition === 'ALL' || p.position === poolPosition)), [poolPlayers, poolSearch, poolClub, poolPosition]);
 
   if (!isOpen) return null;
 
   const canContinueStep1 = leagueName.trim().length > 0 && (sport !== 'Football' || !!selectedFootballCompetitionId);
+  const needsPool = sport === 'Football' && mode === 'AUCTION';
+  const poolReady = !needsPool || selectedPoolIds.size > 0;
 
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText(inviteCode);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 1800);
+  const toggleClub = (teamId: string) => {
+    const ids = poolPlayers.filter((p) => p.team_id === teamId).map((p) => p.id);
+    const allSelected = ids.length > 0 && ids.every((id) => selectedPoolIds.has(id));
+    setSelectedPoolIds((prev) => { const next = new Set(prev); ids.forEach((id) => allSelected ? next.delete(id) : next.add(id)); return next; });
   };
+  const togglePlayer = (id: string) => setSelectedPoolIds((prev) => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; });
 
   const handleSubmit = async () => {
-    if (!canContinueStep1) return;
-    setIsSubmitting(true);
-    setSuccessMsg(null);
-    setErrorMsg(null);
-
+    if (!canContinueStep1 || !poolReady) return;
+    setIsSubmitting(true); setErrorMsg(null);
     const newLeague: League = {
       id: `league-${Date.now()}`,
-      name: leagueName.trim(),
-      sport,
-      inviteCode: inviteCode || generate6CharInviteCode(),
-      status: 'UPCOMING',
-      mode,
-      auctionMode,
-      totalBudgetPerTeam: 100,
-      maxSquadSize: 15,
-      minBidIncrement: 0.5,
-      teamsCount: 0,
-      maxTeams: numTeams,
-      tradesEnabled,
-      waiversEnabled,
+      name: leagueName.trim(), sport, inviteCode: inviteCode || generate6CharInviteCode(), status: 'UPCOMING', mode, auctionMode,
+      totalBudgetPerTeam: 100, maxSquadSize: 15, minBidIncrement: 0.5, teamsCount: 0, maxTeams: numTeams,
+      tradesEnabled, waiversEnabled,
       footballScoringRuleset: sport === 'Football' ? footballScoringRuleset : undefined,
       footballCompetitionId: sport === 'Football' ? selectedFootballCompetitionId : null,
+      initialPlayerPoolIds: needsPool ? Array.from(selectedPoolIds) : undefined,
       createdAt: new Date().toISOString().split('T')[0],
     };
-
-    try {
-      await onCreateLeague(newLeague);
-      setSuccessMsg(`League created. Invite code: ${newLeague.inviteCode}`);
-      setTimeout(() => {
-        setIsSubmitting(false);
-        onClose();
-      }, 900);
-    } catch (err: any) {
-      setErrorMsg(err?.message || 'Failed to create league.');
-      setIsSubmitting(false);
-    }
+    try { await onCreateLeague(newLeague); onClose(); }
+    catch (err: any) { setErrorMsg(err?.message || 'Failed to create league.'); }
+    finally { setIsSubmitting(false); }
   };
 
   const steps = [
     ['1', 'Basics', 'Name, tournament and mode'],
-    ['2', 'League Rules', 'Teams, scoring and controls'],
-    ['3', 'Review', 'Check everything before creating'],
+    ['2', 'League Rules', 'Scoring, trades and waivers'],
+    ['3', 'Player Pool', 'Choose clubs and eligible players'],
+    ['4', 'Review', 'Check everything before creating'],
   ];
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-      <div className="relative flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden border border-[var(--border)] bg-[#0b0e12] sm:max-h-[90vh] sm:rounded-2xl">
+      <div className="relative flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden border border-[var(--border)] bg-[#0b0e12] sm:max-h-[90vh] sm:rounded-2xl">
         <div className="border-b border-[var(--border)] px-5 py-5 sm:px-7">
-          <button onClick={onClose} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-white/5 hover:text-white" aria-label="Close">
-            <X className="h-5 w-5" />
-          </button>
-          <div className="pr-12">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--accent)]">Create League</div>
-            <h2 className="mt-1 text-2xl font-black tracking-[-0.03em] text-white sm:text-3xl">Set up your league in 3 simple steps</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">Each step explains exactly what the setting does, so you can create the right league without guessing.</p>
-          </div>
+          <button onClick={onClose} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-white/5 hover:text-white"><X className="h-5 w-5" /></button>
+          <div className="pr-12"><div className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--accent)]">Create League</div><h2 className="mt-1 text-2xl font-black tracking-[-0.03em] text-white sm:text-3xl">Set up your league in 4 simple steps</h2><p className="mt-2 text-sm text-[var(--text-secondary)]">For football auctions, the player pool is chosen before the league is created.</p></div>
         </div>
 
-        <div className="grid border-b border-[var(--border)] bg-[#0d1117] sm:grid-cols-3">
-          {steps.map(([number, title, description], index) => {
-            const active = step === index + 1;
-            const complete = step > index + 1;
-            return (
-              <div key={number} className={`flex gap-3 border-b border-[var(--border)] px-5 py-4 sm:border-b-0 sm:border-r ${active ? 'bg-white/[0.03]' : ''}`}>
-                <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border text-xs font-black ${complete ? 'border-emerald-500 bg-emerald-500 text-black' : active ? 'border-[var(--accent)] bg-[var(--accent)] text-black' : 'border-[var(--border)] text-[var(--text-muted)]'}`}>
-                  {complete ? <Check className="h-4 w-4" /> : number}
-                </div>
-                <div>
-                  <div className={`text-xs font-black ${active || complete ? 'text-white' : 'text-[var(--text-muted)]'}`}>{title}</div>
-                  <div className="mt-0.5 text-[10px] leading-4 text-[var(--text-muted)]">{description}</div>
-                </div>
-              </div>
-            );
-          })}
+        <div className="grid border-b border-[var(--border)] bg-[#0d1117] sm:grid-cols-4">
+          {steps.map(([number, title, description], index) => { const active = step === index + 1; const complete = step > index + 1; return <div key={number} className={`flex gap-3 border-b border-[var(--border)] px-4 py-3 sm:border-b-0 sm:border-r ${active ? 'bg-white/[0.03]' : ''}`}><div className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border text-xs font-black ${complete ? 'border-emerald-500 bg-emerald-500 text-black' : active ? 'border-[var(--accent)] bg-[var(--accent)] text-black' : 'border-[var(--border)] text-[var(--text-muted)]'}`}>{complete ? <Check className="h-4 w-4" /> : number}</div><div><div className={`text-xs font-black ${active || complete ? 'text-white' : 'text-[var(--text-muted)]'}`}>{title}</div><div className="mt-0.5 text-[10px] leading-4 text-[var(--text-muted)]">{description}</div></div></div>; })}
         </div>
 
         <div className="overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-          {successMsg && <div className="mb-4 border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-300">{successMsg}</div>}
           {errorMsg && <div className="mb-4 border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{errorMsg}</div>}
 
-          {step === 1 && (
-            <div className="grid gap-5 lg:grid-cols-[1.05fr_.95fr]">
-              <section className="space-y-5 border border-[var(--border)] bg-[var(--main-surface)] p-5">
-                <div>
-                  <div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">League identity</div>
-                  <h3 className="mt-1 text-xl font-black text-white">Name your league</h3>
-                  <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">This is what every manager will see when they join.</p>
-                </div>
-                <input value={leagueName} onChange={(e) => setLeagueName(e.target.value)} placeholder="e.g. Weekend Warriors" className="min-h-[50px] w-full border border-[var(--border)] bg-[#080b10] px-4 text-sm font-bold text-white outline-none focus:border-[var(--accent)]" />
+          {step === 1 && <div className="grid gap-5 lg:grid-cols-[1.05fr_.95fr]">
+            <section className="space-y-5 border border-[var(--border)] bg-[var(--main-surface)] p-5"><div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">League identity</div><h3 className="mt-1 text-xl font-black text-white">Name your league</h3></div><input value={leagueName} onChange={(e) => setLeagueName(e.target.value)} placeholder="e.g. Weekend Warriors" className="min-h-[50px] w-full border border-[var(--border)] bg-[#080b10] px-4 text-sm font-bold text-white outline-none focus:border-[var(--accent)]" />
+              <div>{presetCompetition ? <div className="flex items-center gap-3 border border-emerald-500/20 bg-emerald-500/[0.06] p-4"><Trophy className="h-5 w-5 text-emerald-400" /><div><div className="text-sm font-black text-white">{presetCompetition.name}</div><div className="text-[10px] text-[var(--text-muted)]">Selected tournament</div></div></div> : <div className="space-y-3"><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{sportsList.map((item) => <button key={item.id} type="button" onClick={() => { setSport(item.id); if (item.id !== 'Football') setSelectedFootballCompetitionId(''); }} className={`min-h-[70px] border p-3 text-center text-xs font-black ${sport === item.id ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-white' : 'border-[var(--border)] bg-[#080b10] text-[var(--text-secondary)]'}`}><span className="mb-1 block text-xl">{item.icon}</span>{item.label}</button>)}</div>{sport === 'Football' && (isFetchingCompetitions ? <div className="text-xs text-[var(--text-muted)]">Loading competitions...</div> : <select value={selectedFootballCompetitionId} onChange={(e) => setSelectedFootballCompetitionId(e.target.value)} className="min-h-[50px] w-full border border-[var(--border)] bg-[#080b10] px-4 text-sm font-bold text-white"><option value="">Choose competition</option>{footballCompetitions.map((comp) => <option key={comp.id} value={comp.id} disabled={!comp.is_launch_available}>{comp.name}{!comp.is_launch_available ? ' — Coming Soon' : ''}</option>)}</select>)}</div>}</div>
+            </section>
+            <section className="space-y-4 border border-[var(--border)] bg-[var(--main-surface)] p-5"><div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">How squads are built</div><h3 className="mt-1 text-xl font-black text-white">Choose league mode</h3></div>{[['AUCTION','Auction','Managers bid using a fixed budget.'],['DRAFT','Snake Draft','Managers pick in rotating order.']].map(([id,label,desc]) => <button key={id} type="button" onClick={() => setMode(id as 'AUCTION'|'DRAFT')} className={`w-full border p-4 text-left ${mode === id ? 'border-[var(--accent)] bg-[var(--accent)]/[0.07]' : 'border-[var(--border)] bg-[#080b10]'}`}><div className="text-sm font-black text-white">{label}</div><div className="mt-1 text-xs text-[var(--text-muted)]">{desc}</div></button>)}</section>
+          </div>}
 
-                <div>
-                  <div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--text-muted)]">Competition</div>
-                  {presetCompetition ? (
-                    <div className="mt-2 flex items-center gap-3 border border-emerald-500/20 bg-emerald-500/[0.06] p-4">
-                      <Trophy className="h-5 w-5 text-emerald-400" />
-                      <div><div className="text-sm font-black text-white">{presetCompetition.name}</div><div className="text-[10px] text-[var(--text-muted)]">Selected from the tournament page</div></div>
-                    </div>
-                  ) : (
-                    <div className="mt-2 space-y-3">
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        {sportsList.map((item) => (
-                          <button key={item.id} type="button" onClick={() => { setSport(item.id); if (item.id !== 'Football') setSelectedFootballCompetitionId(''); }} className={`min-h-[70px] border p-3 text-center text-xs font-black ${sport === item.id ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-white' : 'border-[var(--border)] bg-[#080b10] text-[var(--text-secondary)]'}`}>
-                            <span className="mb-1 block text-xl">{item.icon}</span>{item.label}
-                          </button>
-                        ))}
-                      </div>
-                      {sport === 'Football' && (isFetchingCompetitions ? <div className="text-xs text-[var(--text-muted)]">Loading competitions...</div> : <select value={selectedFootballCompetitionId} onChange={(e) => setSelectedFootballCompetitionId(e.target.value)} className="min-h-[50px] w-full border border-[var(--border)] bg-[#080b10] px-4 text-sm font-bold text-white outline-none"><option value="">Choose competition</option>{footballCompetitions.map((comp) => <option key={comp.id} value={comp.id} disabled={!comp.is_launch_available}>{comp.name}{!comp.is_launch_available ? ' — Coming Soon' : ''}</option>)}</select>)}
-                    </div>
-                  )}
-                </div>
-              </section>
+          {step === 2 && <div className="grid gap-5 lg:grid-cols-2"><section className="space-y-5 border border-[var(--border)] bg-[var(--main-surface)] p-5"><div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">League rules</div><h3 className="mt-1 text-xl font-black text-white">Managers and auction control</h3></div><select value={numTeams} onChange={(e) => setNumTeams(Number(e.target.value))} className="min-h-[50px] w-full border border-[var(--border)] bg-[#080b10] px-4 text-sm font-bold text-white">{[2,4,6,8,10,12,16,20].map((n)=><option key={n} value={n}>{n} Teams</option>)}</select>{mode === 'AUCTION' && <div className="grid grid-cols-2 gap-2"><button type="button" onClick={()=>setAuctionMode('LIVE')} className={`border p-4 text-left ${auctionMode==='LIVE'?'border-[var(--accent)] bg-[var(--accent)]/[0.07]':'border-[var(--border)] bg-[#080b10]'}`}><div className="font-black text-white">Live</div><div className="text-[10px] text-[var(--text-muted)]">Timer + real-time bids.</div></button><button type="button" onClick={()=>setAuctionMode('MANUAL')} className={`border p-4 text-left ${auctionMode==='MANUAL'?'border-[var(--accent)] bg-[var(--accent)]/[0.07]':'border-[var(--border)] bg-[#080b10]'}`}><div className="font-black text-white">Manual</div><div className="text-[10px] text-[var(--text-muted)]">Commissioner controls pace.</div></button></div>}</section>
+            <section className="space-y-4 border border-[var(--border)] bg-[var(--main-surface)] p-5">{sport==='Football'&&<div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Scoring</div><div className="mt-2 grid grid-cols-2 gap-2"><button type="button" onClick={()=>setFootballScoringRuleset('CLASSIC_FPL')} className={`border p-4 text-left ${footballScoringRuleset==='CLASSIC_FPL'?'border-[var(--accent)] bg-[var(--accent)]/[0.07]':'border-[var(--border)] bg-[#080b10]'}`}><div className="font-black text-white">Classic FPL</div></button><button type="button" onClick={()=>setFootballScoringRuleset('AUCTIONROOM_CUSTOM')} className={`border p-4 text-left ${footballScoringRuleset==='AUCTIONROOM_CUSTOM'?'border-[var(--accent)] bg-[var(--accent)]/[0.07]':'border-[var(--border)] bg-[#080b10]'}`}><div className="font-black text-white">Fantasy Scoring</div></button></div></div>}<ToggleCard label="Player Trades" description="Allow player-for-player swaps after the auction." enabled={tradesEnabled} onToggle={()=>setTradesEnabled(v=>!v)} /><ToggleCard label="Waivers" description="Allow managers to replace players from the unsold pool." enabled={waiversEnabled} onToggle={()=>setWaiversEnabled(v=>!v)} /></section></div>}
 
-              <section className="space-y-4 border border-[var(--border)] bg-[var(--main-surface)] p-5">
-                <div>
-                  <div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">How squads are built</div>
-                  <h3 className="mt-1 text-xl font-black text-white">Choose league mode</h3>
-                </div>
-                <button type="button" onClick={() => setMode('AUCTION')} className={`w-full border p-4 text-left ${mode === 'AUCTION' ? 'border-[var(--accent)] bg-[var(--accent)]/[0.07]' : 'border-[var(--border)] bg-[#080b10]'}`}>
-                  <div className="flex items-start gap-3"><Gavel className={`mt-0.5 h-5 w-5 ${mode === 'AUCTION' ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`} /><div><div className="text-sm font-black text-white">Auction</div><div className="mt-1 text-xs leading-5 text-[var(--text-muted)]">Managers bid against each other using a fixed budget. Best for live competitive sessions.</div></div></div>
-                </button>
-                <button type="button" onClick={() => setMode('DRAFT')} className={`w-full border p-4 text-left ${mode === 'DRAFT' ? 'border-[var(--accent)] bg-[var(--accent)]/[0.07]' : 'border-[var(--border)] bg-[#080b10]'}`}>
-                  <div className="flex items-start gap-3"><Users className={`mt-0.5 h-5 w-5 ${mode === 'DRAFT' ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`} /><div><div className="text-sm font-black text-white">Snake Draft</div><div className="mt-1 text-xs leading-5 text-[var(--text-muted)]">Managers pick one player at a time in rotating order. No bidding required.</div></div></div>
-                </button>
-              </section>
-            </div>
-          )}
+          {step === 3 && (needsPool ? <section className="space-y-4 border border-[var(--border)] bg-[var(--main-surface)] p-5"><div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Required before auction</div><h3 className="mt-1 text-2xl font-black text-white">Choose the Player Pool</h3><p className="mt-1 text-xs text-[var(--text-muted)]">Select whole clubs, then remove any individual players you do not want in this auction.</p></div>{poolLoading ? <div className="h-48 animate-pulse bg-white/[0.03]" /> : <><div className="flex gap-2 overflow-x-auto pb-2">{poolTeams.map((team)=>{const ids=poolPlayers.filter(p=>p.team_id===team.id).map(p=>p.id);const count=ids.filter(id=>selectedPoolIds.has(id)).length;const all=ids.length>0&&count===ids.length;return <button type="button" key={team.id} onClick={()=>toggleClub(team.id)} className={`min-w-max border px-3 py-2 text-left ${all?'border-[var(--accent)] bg-[var(--accent)]/[0.08] text-white':'border-[var(--border)] bg-[#080b10] text-[var(--text-muted)]'}`}><div className="text-xs font-black">{team.name}</div><div className="text-[10px]">{count}/{ids.length} selected</div></button>})}</div><div className="grid gap-2 sm:grid-cols-[1fr_180px_180px]"><div className="relative"><Search className="absolute left-3 top-3.5 h-4 w-4 text-[var(--text-muted)]"/><input value={poolSearch} onChange={e=>setPoolSearch(e.target.value)} placeholder="Search player" className="min-h-[46px] w-full border border-[var(--border)] bg-[#080b10] pl-9 pr-3 text-sm text-white"/></div><select value={poolPosition} onChange={e=>setPoolPosition(e.target.value)} className="min-h-[46px] border border-[var(--border)] bg-[#080b10] px-3 text-sm text-white"><option value="ALL">All positions</option>{positions.map(p=><option key={p}>{p}</option>)}</select><select value={poolClub} onChange={e=>setPoolClub(e.target.value)} className="min-h-[46px] border border-[var(--border)] bg-[#080b10] px-3 text-sm text-white"><option value="ALL">All clubs</option>{poolTeams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></div><div className="max-h-[300px] overflow-y-auto border border-[var(--border)]">{visiblePlayers.map(p=><button type="button" key={p.id} onClick={()=>togglePlayer(p.id)} className="grid w-full grid-cols-[28px_1fr_auto] items-center gap-3 border-b border-[var(--border)] px-3 py-3 text-left last:border-b-0"><span className={`grid h-6 w-6 place-items-center border ${selectedPoolIds.has(p.id)?'border-[var(--accent)] bg-[var(--accent)] text-black':'border-[var(--border)]'}`}><Check className="h-4 w-4"/></span><span><span className="block text-sm font-black text-white">{p.name}</span><span className="block text-[10px] text-[var(--text-muted)]">{teamName.get(p.team_id||'')||'Unknown club'}</span></span><span className="text-[10px] font-black uppercase text-[var(--text-muted)]">{p.position||'N/A'}</span></button>)}</div><div className="flex items-center justify-between border border-[var(--border)] bg-[#080b10] p-3"><span className="text-sm text-[var(--text-secondary)]"><strong className="text-white">{selectedPoolIds.size}</strong> players selected</span><div className="flex gap-3 text-xs font-black"><button type="button" onClick={()=>setSelectedPoolIds(new Set(poolPlayers.map(p=>p.id)))} className="text-[var(--accent)]">Select all</button><button type="button" onClick={()=>setSelectedPoolIds(new Set())} className="text-[var(--text-muted)]">Clear</button></div></div></>}</section> : <section className="border border-[var(--border)] bg-[var(--main-surface)] p-6"><h3 className="text-xl font-black text-white">Player Pool</h3><p className="mt-2 text-sm text-[var(--text-muted)]">This step is required for football auctions. Your selected format does not need it here.</p></section>)}
 
-          {step === 2 && (
-            <div className="grid gap-5 lg:grid-cols-2">
-              <section className="space-y-5 border border-[var(--border)] bg-[var(--main-surface)] p-5">
-                <div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">League size</div><h3 className="mt-1 text-xl font-black text-white">How many managers?</h3><p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">This controls how many teams can join the league.</p></div>
-                <select value={numTeams} onChange={(e) => setNumTeams(Number(e.target.value))} className="min-h-[50px] w-full border border-[var(--border)] bg-[#080b10] px-4 text-sm font-bold text-white outline-none">{[2,4,6,8,10,12,16,20].map((count) => <option key={count} value={count}>{count} Teams</option>)}</select>
-
-                {mode === 'AUCTION' && <div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--text-muted)]">Auction control</div><div className="mt-2 grid grid-cols-2 gap-2"><button type="button" onClick={() => setAuctionMode('LIVE')} className={`border p-4 text-left ${auctionMode === 'LIVE' ? 'border-[var(--accent)] bg-[var(--accent)]/[0.07]' : 'border-[var(--border)] bg-[#080b10]'}`}><div className="text-sm font-black text-white">Live</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">Timer, real-time bids and automatic flow.</div></button><button type="button" onClick={() => setAuctionMode('MANUAL')} className={`border p-4 text-left ${auctionMode === 'MANUAL' ? 'border-[var(--accent)] bg-[var(--accent)]/[0.07]' : 'border-[var(--border)] bg-[#080b10]'}`}><div className="text-sm font-black text-white">Manual</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">Commissioner controls the auction pace.</div></button></div></div>}
-              </section>
-
-              <section className="space-y-5 border border-[var(--border)] bg-[var(--main-surface)] p-5">
-                {sport === 'Football' && <div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Scoring</div><h3 className="mt-1 text-xl font-black text-white">Choose points system</h3><p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">You can use classic FPL scoring or AuctionVerse fantasy scoring.</p><div className="mt-3 grid gap-2 sm:grid-cols-2"><button type="button" onClick={() => setFootballScoringRuleset('CLASSIC_FPL')} className={`border p-4 text-left ${footballScoringRuleset === 'CLASSIC_FPL' ? 'border-[var(--accent)] bg-[var(--accent)]/[0.07]' : 'border-[var(--border)] bg-[#080b10]'}`}><div className="text-sm font-black text-white">Classic FPL</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">Traditional Fantasy Premier League-style points.</div></button><button type="button" onClick={() => setFootballScoringRuleset('AUCTIONROOM_CUSTOM')} className={`border p-4 text-left ${footballScoringRuleset === 'AUCTIONROOM_CUSTOM' ? 'border-[var(--accent)] bg-[var(--accent)]/[0.07]' : 'border-[var(--border)] bg-[#080b10]'}`}><div className="text-sm font-black text-white">Fantasy Scoring</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">AuctionVerse's event-based football scoring system.</div></button></div></div>}
-
-                <div className="flex items-start justify-between gap-4 border border-[var(--border)] bg-[#080b10] p-4"><div><div className="text-sm font-black text-white">Player Trades</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">Managers can offer player-for-player swaps after the auction. Maximum 3 accepted trades per week.</div></div><button type="button" onClick={() => setTradesEnabled((v) => !v)} className={`relative mt-1 h-6 w-11 shrink-0 rounded-full ${tradesEnabled ? 'bg-[var(--accent)]' : 'bg-slate-700'}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-black transition ${tradesEnabled ? 'left-[22px]' : 'left-0.5'}`} /></button></div>
-                <div className="flex items-start justify-between gap-4 border border-[var(--border)] bg-[#080b10] p-4"><div><div className="text-sm font-black text-white">Waivers</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">Allow managers to replace players from the unsold pool after the auction using waiver budget.</div></div><button type="button" onClick={() => setWaiversEnabled((v) => !v)} className={`relative mt-1 h-6 w-11 shrink-0 rounded-full ${waiversEnabled ? 'bg-[var(--accent)]' : 'bg-slate-700'}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-black transition ${waiversEnabled ? 'left-[22px]' : 'left-0.5'}`} /></button></div>
-              </section>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
-              <section className="border border-[var(--border)] bg-[var(--main-surface)] p-5">
-                <div className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-emerald-400" /><div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-emerald-400">Ready to create</div><h3 className="mt-1 text-xl font-black text-white">Review your league</h3></div></div>
-                <div className="mt-5 divide-y divide-[var(--border)] border border-[var(--border)]">
-                  <ReviewRow label="League" value={leagueName || 'Untitled'} />
-                  <ReviewRow label="Competition" value={sport === 'Football' ? selectedCompetitionName : sport} />
-                  <ReviewRow label="Mode" value={mode === 'AUCTION' ? `${auctionMode === 'LIVE' ? 'Live' : 'Manual'} Auction` : 'Snake Draft'} />
-                  <ReviewRow label="Teams" value={String(numTeams)} />
-                  {sport === 'Football' && <ReviewRow label="Scoring" value={footballScoringRuleset === 'CLASSIC_FPL' ? 'Classic FPL' : 'Fantasy Scoring'} />}
-                  <ReviewRow label="Trades" value={tradesEnabled ? 'Enabled' : 'Disabled'} />
-                  <ReviewRow label="Waivers" value={waiversEnabled ? 'Enabled' : 'Disabled'} />
-                </div>
-              </section>
-
-              <section className="border border-[var(--border)] bg-[var(--main-surface)] p-5">
-                <div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Invite managers</div><h3 className="mt-1 text-xl font-black text-white">Your league code</h3><p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">Share this code after creating the league. Managers use it to join.</p>
-                <div className="mt-5 border border-[var(--border)] bg-[#080b10] p-5 text-center"><div className="font-mono text-3xl font-black tracking-[0.25em] text-[var(--accent)]">{inviteCode}</div></div>
-                <div className="mt-3 grid grid-cols-2 gap-2"><button type="button" onClick={handleCopyCode} className="inline-flex min-h-[42px] items-center justify-center gap-2 border border-[var(--border)] bg-[#080b10] text-xs font-black text-white">{copiedCode ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}{copiedCode ? 'Copied' : 'Copy'}</button><button type="button" onClick={() => setInviteCode(generate6CharInviteCode())} className="inline-flex min-h-[42px] items-center justify-center gap-2 border border-[var(--border)] bg-[#080b10] text-xs font-black text-white"><RefreshCw className="h-4 w-4" />New Code</button></div>
-              </section>
-            </div>
-          )}
+          {step === 4 && <div className="grid gap-5 lg:grid-cols-[1.1fr_.9fr]"><section className="border border-[var(--border)] bg-[var(--main-surface)] p-5"><div className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-emerald-400"/><div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-emerald-400">Ready to create</div><h3 className="mt-1 text-xl font-black text-white">Review your league</h3></div></div><div className="mt-5 divide-y divide-[var(--border)] border border-[var(--border)]"><ReviewRow label="League" value={leagueName||'Untitled'}/><ReviewRow label="Competition" value={sport==='Football'?selectedCompetitionName:sport}/><ReviewRow label="Mode" value={mode==='AUCTION'?`${auctionMode==='LIVE'?'Live':'Manual'} Auction`:'Snake Draft'}/><ReviewRow label="Teams" value={String(numTeams)}/>{sport==='Football'&&<ReviewRow label="Scoring" value={footballScoringRuleset==='CLASSIC_FPL'?'Classic FPL':'Fantasy Scoring'}/>}<ReviewRow label="Trades" value={tradesEnabled?'Enabled':'Disabled'}/><ReviewRow label="Waivers" value={waiversEnabled?'Enabled':'Disabled'}/>{needsPool&&<ReviewRow label="Player Pool" value={`${selectedPoolIds.size} players selected`}/>}</div></section><section className="border border-[var(--border)] bg-[var(--main-surface)] p-5"><div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Invite managers</div><h3 className="mt-1 text-xl font-black text-white">Your league code</h3><div className="mt-5 border border-[var(--border)] bg-[#080b10] p-5 text-center"><div className="font-mono text-3xl font-black tracking-[0.25em] text-[var(--accent)]">{inviteCode}</div></div><div className="mt-3 grid grid-cols-2 gap-2"><button type="button" onClick={()=>{navigator.clipboard.writeText(inviteCode);setCopiedCode(true);setTimeout(()=>setCopiedCode(false),1800)}} className="inline-flex min-h-[42px] items-center justify-center gap-2 border border-[var(--border)] bg-[#080b10] text-xs font-black text-white">{copiedCode?<Check className="h-4 w-4 text-emerald-400"/>:<Copy className="h-4 w-4"/>}{copiedCode?'Copied':'Copy'}</button><button type="button" onClick={()=>setInviteCode(generate6CharInviteCode())} className="inline-flex min-h-[42px] items-center justify-center gap-2 border border-[var(--border)] bg-[#080b10] text-xs font-black text-white"><RefreshCw className="h-4 w-4"/>New Code</button></div></section></div>}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] bg-[#0d1117] px-5 py-4 sm:px-7">
-          <button type="button" onClick={step === 1 ? onClose : () => setStep((s) => Math.max(1, s - 1))} className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--border)] px-4 text-xs font-black text-white"><ArrowLeft className="h-4 w-4" />{step === 1 ? 'Cancel' : 'Back'}</button>
-          {step < 3 ? <button type="button" onClick={() => setStep((s) => Math.min(3, s + 1))} disabled={step === 1 && !canContinueStep1} className="inline-flex min-h-[44px] items-center gap-2 bg-[var(--accent)] px-5 text-xs font-black text-black disabled:opacity-35">Continue <ArrowRight className="h-4 w-4" /></button> : <button type="button" onClick={handleSubmit} disabled={isSubmitting || !canContinueStep1 || !isLoggedIn} className="inline-flex min-h-[44px] items-center gap-2 bg-[var(--accent)] px-5 text-xs font-black text-black disabled:opacity-35">{isSubmitting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}{isSubmitting ? 'Creating...' : 'Create League'}</button>}
-        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] bg-[#0d1117] px-5 py-4 sm:px-7"><button type="button" onClick={step===1?onClose:()=>setStep(s=>Math.max(1,s-1))} className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--border)] px-4 text-xs font-black text-white"><ArrowLeft className="h-4 w-4"/>{step===1?'Cancel':'Back'}</button>{step<4?<button type="button" onClick={()=>setStep(s=>Math.min(4,s+1))} disabled={(step===1&&!canContinueStep1)||(step===3&&!poolReady)} className="inline-flex min-h-[44px] items-center gap-2 bg-[var(--accent)] px-5 text-xs font-black text-black disabled:opacity-35">Continue <ArrowRight className="h-4 w-4"/></button>:<button type="button" onClick={handleSubmit} disabled={isSubmitting||!canContinueStep1||!poolReady||!isLoggedIn} className="inline-flex min-h-[44px] items-center gap-2 bg-[var(--accent)] px-5 text-xs font-black text-black disabled:opacity-35">{isSubmitting?<RefreshCw className="h-4 w-4 animate-spin"/>:<Sparkles className="h-4 w-4"/>}{isSubmitting?'Creating...':'Create League'}</button>}</div>
       </div>
     </div>
   );
 };
 
+const ToggleCard = ({ label, description, enabled, onToggle }: { label: string; description: string; enabled: boolean; onToggle: () => void }) => <div className="flex items-start justify-between gap-4 border border-[var(--border)] bg-[#080b10] p-4"><div><div className="text-sm font-black text-white">{label}</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">{description}</div></div><button type="button" onClick={onToggle} className={`relative mt-1 h-6 w-11 shrink-0 rounded-full ${enabled?'bg-[var(--accent)]':'bg-slate-700'}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-black transition ${enabled?'left-[22px]':'left-0.5'}`}/></button></div>;
 const ReviewRow = ({ label, value }: { label: string; value: string }) => <div className="grid grid-cols-[110px_1fr] gap-3 px-4 py-3"><span className="text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">{label}</span><span className="text-sm font-bold text-white">{value}</span></div>;
