@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
-import { ArrowLeft, ArrowLeftRight, Gavel, LayoutGrid, Shuffle, Trophy, Users } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, Gavel, LayoutGrid, Shuffle, SlidersHorizontal, Trophy, Users } from 'lucide-react';
 import { League } from '../types';
 import { Profile } from '../lib/supabase';
 import {
@@ -14,6 +14,7 @@ import {
 import { WaiverBidding } from './WaiverBidding';
 import { TradeCenterPanel } from './TradeCenterPanel';
 import { AllTeamsSquadBoard } from './AllTeamsSquadBoard';
+import { PlayerPoolSetup } from './PlayerPoolSetup';
 
 interface AuctionLeaguePageProps {
   activeLeague: League;
@@ -23,7 +24,7 @@ interface AuctionLeaguePageProps {
   onBackToTournament: () => void;
 }
 
-type Tab = 'team' | 'hub' | 'leaderboard' | 'compare';
+type Tab = 'team' | 'pool' | 'hub' | 'leaderboard' | 'compare';
 type HubTab = 'waivers' | 'trades';
 type CompareMode = 'pair' | 'all';
 
@@ -34,7 +35,7 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
   onBackToTournament,
 }) => {
   const [tab, setTab] = useState<Tab>('team');
-  const [hubTab, setHubTab] = useState<HubTab>('waivers');
+  const [hubTab, setHubTab] = useState<HubTab>(activeLeague.waiversEnabled === false ? 'trades' : 'waivers');
   const [compareMode, setCompareMode] = useState<CompareMode>('all');
   const [teams, setTeams] = useState<JoinedTeamWithManager[]>([]);
   const [myTeam, setMyTeam] = useState<DbTeam | null>(null);
@@ -42,6 +43,11 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
   const [loading, setLoading] = useState(true);
   const [compareA, setCompareA] = useState('');
   const [compareB, setCompareB] = useState('');
+  const [poolCount, setPoolCount] = useState(0);
+
+  useEffect(() => {
+    if (activeLeague.waiversEnabled === false && hubTab === 'waivers') setHubTab('trades');
+  }, [activeLeague.waiversEnabled, hubTab]);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,6 +78,8 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
   const teamMap = useMemo(() => new Map(teams.map((team) => [team.id, team])), [teams]);
   const teamA = teamMap.get(compareA);
   const teamB = teamMap.get(compareB);
+  const isCommissioner = Boolean(user?.id && activeLeague.commissionerId === user.id);
+  const poolLocked = activeLeague.status !== 'UPCOMING' || !isCommissioner;
 
   return (
     <div className="space-y-5 pb-12">
@@ -86,6 +94,7 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
             <h1 className="mt-2 text-3xl font-black tracking-[-0.035em] text-white sm:text-4xl">{activeLeague.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
               <span>{status}</span><span>•</span><span>{teams.length}/{activeLeague.maxTeams} teams</span><span>•</span><span>{activeLeague.inviteCode}</span>
+              {poolCount > 0 && <><span>•</span><span>{poolCount} pool players</span></>}
             </div>
           </div>
           {activeLeague.status === 'LIVE_AUCTION' && (
@@ -100,6 +109,7 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
         <div className="flex min-w-max">
           {([
             ['team', 'My Team', Users],
+            ['pool', 'Player Pool', SlidersHorizontal],
             ['hub', 'Tournament Hub', LayoutGrid],
             ['leaderboard', 'Leaderboard', Trophy],
             ['compare', 'Compare', ArrowLeftRight],
@@ -154,6 +164,33 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
         </section>
       )}
 
+      {tab === 'pool' && (
+        <section className="space-y-4">
+          <div>
+            <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Before the auction</div>
+            <h2 className="mt-1 text-2xl font-black text-white">Player Pool</h2>
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-[var(--text-muted)]">
+              The commissioner decides which clubs and players can enter this league's auction. Save the pool before starting the auction.
+            </p>
+          </div>
+          {activeLeague.footballCompetitionId && user?.id ? (
+            <PlayerPoolSetup
+              leagueId={activeLeague.id}
+              competitionId={activeLeague.footballCompetitionId}
+              userId={user.id}
+              locked={poolLocked}
+              onCountChange={setPoolCount}
+              onSaved={setPoolCount}
+            />
+          ) : (
+            <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)]">
+              Player Pool setup is available for football leagues with a selected competition.
+            </div>
+          )}
+          {!isCommissioner && <div className="text-xs text-[var(--text-muted)]">Only the commissioner can change the pool. Managers can view the saved pool.</div>}
+        </section>
+      )}
+
       {tab === 'hub' && (
         <section className="space-y-4">
           <div>
@@ -162,11 +199,13 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
             <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">Waivers help you replace players after the auction. Trades let you negotiate one-for-one swaps with another manager.</p>
           </div>
           <div className="grid grid-cols-2 gap-2 border border-[var(--border)] bg-[var(--main-surface)] p-1">
-            <button onClick={() => setHubTab('waivers')} className={`min-h-[42px] text-[10px] font-black uppercase tracking-[0.09em] ${hubTab === 'waivers' ? 'bg-[var(--accent)] text-[#080a08]' : 'text-[var(--text-secondary)]'}`}><Shuffle className="mr-2 inline h-4 w-4" />Waivers</button>
+            <button disabled={activeLeague.waiversEnabled === false} onClick={() => setHubTab('waivers')} className={`min-h-[42px] text-[10px] font-black uppercase tracking-[0.09em] disabled:cursor-not-allowed disabled:opacity-35 ${hubTab === 'waivers' ? 'bg-[var(--accent)] text-[#080a08]' : 'text-[var(--text-secondary)]'}`}><Shuffle className="mr-2 inline h-4 w-4" />Waivers</button>
             <button onClick={() => setHubTab('trades')} className={`min-h-[42px] text-[10px] font-black uppercase tracking-[0.09em] ${hubTab === 'trades' ? 'bg-[var(--accent)] text-[#080a08]' : 'text-[var(--text-secondary)]'}`}><ArrowLeftRight className="mr-2 inline h-4 w-4" />Trades</button>
           </div>
 
-          {hubTab === 'waivers' && (myTeam && activeLeague.footballCompetitionId ? (
+          {hubTab === 'waivers' && (activeLeague.waiversEnabled === false ? (
+            <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)]">Waivers are disabled by the commissioner for this league.</div>
+          ) : myTeam && activeLeague.footballCompetitionId ? (
             <WaiverBidding leagueId={activeLeague.id} teamId={myTeam.id} budget={Number(myTeam.remaining_waiver_budget || 0)} competitionId={activeLeague.footballCompetitionId} sport="FOOTBALL" />
           ) : (
             <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)]">Waivers become available to your team when the league and competition are ready.</div>
