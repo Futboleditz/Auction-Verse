@@ -13,6 +13,7 @@ import {
 } from '../lib/db';
 import { WaiverBidding } from './WaiverBidding';
 import { TradeCenterPanel } from './TradeCenterPanel';
+import { AllTeamsSquadBoard } from './AllTeamsSquadBoard';
 
 interface AuctionLeaguePageProps {
   activeLeague: League;
@@ -24,6 +25,7 @@ interface AuctionLeaguePageProps {
 
 type Tab = 'team' | 'hub' | 'leaderboard' | 'compare';
 type HubTab = 'waivers' | 'trades';
+type CompareMode = 'pair' | 'all';
 
 export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
   activeLeague,
@@ -33,6 +35,7 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
 }) => {
   const [tab, setTab] = useState<Tab>('team');
   const [hubTab, setHubTab] = useState<HubTab>('waivers');
+  const [compareMode, setCompareMode] = useState<CompareMode>('all');
   const [teams, setTeams] = useState<JoinedTeamWithManager[]>([]);
   const [myTeam, setMyTeam] = useState<DbTeam | null>(null);
   const [mySquad, setMySquad] = useState<DetailedSquadMember[]>([]);
@@ -66,7 +69,6 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
   const ownTeamName = myTeam?.team_name || 'Your Team';
   const captain = mySquad.find((player) => player.leadership_role === 'CAPTAIN');
   const viceCaptain = mySquad.find((player) => player.leadership_role === 'VICE_CAPTAIN');
-
   const teamMap = useMemo(() => new Map(teams.map((team) => [team.id, team])), [teams]);
   const teamA = teamMap.get(compareA);
   const teamB = teamMap.get(compareB);
@@ -111,6 +113,11 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
 
       {tab === 'team' && (
         <section className="space-y-4">
+          <div>
+            <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Your squad</div>
+            <h2 className="mt-1 text-2xl font-black text-white">My Team</h2>
+            <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">See your purchased players, prices and leadership choices. Use Manage Team when you need to change lineup or captaincy.</p>
+          </div>
           <div className="grid gap-3 sm:grid-cols-3">
             <Stat label="Team" value={ownTeamName} />
             <Stat label="Squad" value={`${mySquad.length}/${activeLeague.maxSquadSize}`} />
@@ -124,10 +131,7 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
                 <div className="divide-y divide-[var(--border)]">
                   {mySquad.map((player) => (
                     <div key={player.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 px-4 py-3">
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-extrabold text-white">{player.player_name}</div>
-                        <div className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">{player.player_role}</div>
-                      </div>
+                      <div className="min-w-0"><div className="truncate text-sm font-extrabold text-white">{player.player_name}</div><div className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">{player.player_role}</div></div>
                       <div className="text-xs font-black text-[var(--accent)]">{player.acquired_price} CR</div>
                       <div className="min-w-[28px] text-right text-[9px] font-black text-[var(--text-muted)]">{player.leadership_role === 'CAPTAIN' ? 'C' : player.leadership_role === 'VICE_CAPTAIN' ? 'VC' : ''}</div>
                     </div>
@@ -152,29 +156,30 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
 
       {tab === 'hub' && (
         <section className="space-y-4">
+          <div>
+            <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">League operations</div>
+            <h2 className="mt-1 text-2xl font-black text-white">Tournament Hub</h2>
+            <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">Waivers help you replace players after the auction. Trades let you negotiate one-for-one swaps with another manager.</p>
+          </div>
           <div className="grid grid-cols-2 gap-2 border border-[var(--border)] bg-[var(--main-surface)] p-1">
             <button onClick={() => setHubTab('waivers')} className={`min-h-[42px] text-[10px] font-black uppercase tracking-[0.09em] ${hubTab === 'waivers' ? 'bg-[var(--accent)] text-[#080a08]' : 'text-[var(--text-secondary)]'}`}><Shuffle className="mr-2 inline h-4 w-4" />Waivers</button>
             <button onClick={() => setHubTab('trades')} className={`min-h-[42px] text-[10px] font-black uppercase tracking-[0.09em] ${hubTab === 'trades' ? 'bg-[var(--accent)] text-[#080a08]' : 'text-[var(--text-secondary)]'}`}><ArrowLeftRight className="mr-2 inline h-4 w-4" />Trades</button>
           </div>
 
-          {hubTab === 'waivers' && (
-            myTeam && activeLeague.footballCompetitionId ? (
-              <WaiverBidding leagueId={activeLeague.id} teamId={myTeam.id} budget={Number(myTeam.remaining_waiver_budget || 0)} competitionId={activeLeague.footballCompetitionId} sport="FOOTBALL" />
-            ) : (
-              <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)]">Waivers become available to your team when the league and competition are ready.</div>
-            )
-          )}
+          {hubTab === 'waivers' && (myTeam && activeLeague.footballCompetitionId ? (
+            <WaiverBidding leagueId={activeLeague.id} teamId={myTeam.id} budget={Number(myTeam.remaining_waiver_budget || 0)} competitionId={activeLeague.footballCompetitionId} sport="FOOTBALL" />
+          ) : (
+            <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)]">Waivers become available to your team when the league and competition are ready.</div>
+          ))}
 
-          {hubTab === 'trades' && (
-            <TradeCenterPanel leagueId={activeLeague.id} user={user} enabled={activeLeague.tradesEnabled !== false} />
-          )}
+          {hubTab === 'trades' && <TradeCenterPanel leagueId={activeLeague.id} user={user} enabled={activeLeague.tradesEnabled !== false} />}
         </section>
       )}
 
       {tab === 'leaderboard' && (
         <section className="border border-[var(--border)] bg-[var(--main-surface)] p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div><div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">League ranking</div><h2 className="mt-1 text-2xl font-black text-white">Leaderboard</h2></div>
+            <div><div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">League ranking</div><h2 className="mt-1 text-2xl font-black text-white">Leaderboard</h2><p className="mt-1 text-xs text-[var(--text-muted)]">See where every manager stands in this auction league.</p></div>
             <button onClick={() => setCurrentTab('summary')} className="min-h-[42px] border border-[var(--border)] bg-[var(--secondary-surface)] px-4 text-[10px] font-black uppercase tracking-[0.09em] text-white">Open Full Leaderboard</button>
           </div>
           <div className="mt-5 divide-y divide-[var(--border)] border border-[var(--border)]">
@@ -185,14 +190,18 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
 
       {tab === 'compare' && (
         <section className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <TeamPicker label="Team A" value={compareA} onChange={setCompareA} teams={teams} />
-            <TeamPicker label="Team B" value={compareB} onChange={setCompareB} teams={teams} />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div><div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Compare squads</div><h2 className="mt-1 text-2xl font-black text-white">See how teams were built.</h2><p className="mt-1 text-xs text-[var(--text-muted)]">Use Squad Board for every team at once, or Head-to-Head for a quick two-team comparison.</p></div>
+            <div className="grid grid-cols-2 border border-[var(--border)] bg-[var(--main-surface)] p-1">
+              <button onClick={() => setCompareMode('all')} className={`min-h-[38px] px-3 text-[9px] font-black uppercase tracking-[0.08em] ${compareMode === 'all' ? 'bg-[var(--accent)] text-[#080a08]' : 'text-[var(--text-secondary)]'}`}>Squad Board</button>
+              <button onClick={() => setCompareMode('pair')} className={`min-h-[38px] px-3 text-[9px] font-black uppercase tracking-[0.08em] ${compareMode === 'pair' ? 'bg-[var(--accent)] text-[#080a08]' : 'text-[var(--text-secondary)]'}`}>Head-to-Head</button>
+            </div>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <CompareCard team={teamA} />
-            <CompareCard team={teamB} />
-          </div>
+
+          {compareMode === 'all' ? <AllTeamsSquadBoard teams={teams} /> : <>
+            <div className="grid gap-3 sm:grid-cols-2"><TeamPicker label="Team A" value={compareA} onChange={setCompareA} teams={teams} /><TeamPicker label="Team B" value={compareB} onChange={setCompareB} teams={teams} /></div>
+            <div className="grid gap-3 sm:grid-cols-2"><CompareCard team={teamA} /><CompareCard team={teamB} /></div>
+          </>}
         </section>
       )}
     </div>
