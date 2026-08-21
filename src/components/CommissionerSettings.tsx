@@ -13,6 +13,8 @@ interface CommissionerSettingsProps {
   onUpdateLeagueInState?: (updated: League) => void;
 }
 
+type LeadershipChangePolicy = 'UNLIMITED' | 'ONCE_PER_WEEK' | 'LIMITED';
+
 const inputClass = 'w-full min-h-[44px] border border-[var(--border)] bg-[var(--canvas)] px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]';
 const labelClass = 'block text-[11px] font-black uppercase tracking-[0.12em] text-[var(--text-muted)]';
 const panelClass = 'border border-[var(--border)] bg-[var(--primary-bg)]';
@@ -36,6 +38,8 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({ acti
   const [reauctionEnabled, setReauctionEnabled] = useState(true);
   const [scoringRosterType, setScoringRosterType] = useState<'TOP_11' | 'ALL_PLAYERS'>('TOP_11');
   const [footballScoringRuleset, setFootballScoringRuleset] = useState<'CLASSIC_FPL' | 'AUCTIONROOM_CUSTOM'>('CLASSIC_FPL');
+  const [leadershipChangePolicy, setLeadershipChangePolicy] = useState<LeadershipChangePolicy>('UNLIMITED');
+  const [leadershipChangeLimit, setLeadershipChangeLimit] = useState(2);
   const [esportsActiveCount, setEsportsActiveCount] = useState(5);
   const [tradesEnabled, setTradesEnabled] = useState(true);
   const [waiversEnabled, setWaiversEnabled] = useState(true);
@@ -61,6 +65,8 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({ acti
         setReauctionEnabled(league.reauction_enabled ?? true);
         setScoringRosterType(league.scoring_roster_type || 'TOP_11');
         setFootballScoringRuleset(league.football_scoring_ruleset || 'CLASSIC_FPL');
+        setLeadershipChangePolicy(((league as any).leadership_change_policy || activeLeague.leadershipChangePolicy || 'UNLIMITED') as LeadershipChangePolicy);
+        setLeadershipChangeLimit(Number((league as any).leadership_change_limit || activeLeague.leadershipChangeLimit || 2));
         setEsportsActiveCount(league.esports_active_count || 5);
         setTradesEnabled(league.trades_enabled ?? activeLeague.tradesEnabled ?? true);
         setWaiversEnabled((league as any).waivers_enabled ?? activeLeague.waiversEnabled ?? true);
@@ -88,6 +94,7 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({ acti
   const isAuction = mode === 'AUCTION';
   const isFootball = sport === 'FOOTBALL';
   const isEsports = sport === 'BGMI' || sport === 'FREE_FIRE';
+  const usesCaptaincy = sport === 'FOOTBALL' || sport === 'CRICKET';
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,6 +103,7 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({ acti
     if (maxTeams < joinedTeamsCount) return setError(`Maximum teams cannot be lower than ${joinedTeamsCount}.`);
     if (maxSquadSize < 5) return setError('Squad size must be at least 5.');
     if (isAuction && (budget <= 0 || basePrice <= 0 || minIncrement <= 0)) return setError('Auction budget and prices must be greater than 0.');
+    if (leadershipChangeLimit < 1) return setError('C/VC weekly change limit must be at least 1.');
     setSaving(true);
     setError(null);
     setSuccess(null);
@@ -111,6 +119,8 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({ acti
       reauction_enabled: reauctionEnabled,
       scoring_roster_type: scoringRosterType,
       football_scoring_ruleset: footballScoringRuleset,
+      leadership_change_policy: usesCaptaincy ? leadershipChangePolicy : 'UNLIMITED',
+      leadership_change_limit: usesCaptaincy ? (leadershipChangePolicy === 'ONCE_PER_WEEK' ? 1 : leadershipChangeLimit) : 1,
       esports_active_count: esportsActiveCount,
       trades_enabled: tradesEnabled,
       waivers_enabled: waiversEnabled,
@@ -135,6 +145,8 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({ acti
         reauctionEnabled,
         scoringRosterType,
         footballScoringRuleset,
+        leadershipChangePolicy: payload.leadership_change_policy,
+        leadershipChangeLimit: payload.leadership_change_limit,
         esportsActiveCount,
         tradesEnabled,
         waiversEnabled,
@@ -158,7 +170,7 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({ acti
   return (
     <div className="mx-auto max-w-5xl space-y-4 px-3 py-4 pb-28 sm:px-4 sm:py-6">
       <header className={`${panelClass} p-5`}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em] text-[var(--accent)]"><Crown className="h-4 w-4" /> Commissioner settings</div><h1 className="mt-2 text-3xl font-black text-white">League Settings</h1><p className="mt-1 text-sm text-[var(--text-muted)]">Control auction, scoring, trades and waivers.</p></div><button onClick={() => setCurrentTab('lobby')} className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] px-4 text-xs font-black text-white"><ArrowLeft className="h-4 w-4" /> Lobby</button></div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em] text-[var(--accent)]"><Crown className="h-4 w-4" /> Commissioner settings</div><h1 className="mt-2 text-3xl font-black text-white">League Settings</h1><p className="mt-1 text-sm text-[var(--text-muted)]">Control auction, scoring, captaincy, trades and waivers.</p></div><button onClick={() => setCurrentTab('lobby')} className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] px-4 text-xs font-black text-white"><ArrowLeft className="h-4 w-4" /> Lobby</button></div>
       </header>
 
       {error && <div className="flex gap-2 border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300"><AlertTriangle className="h-4 w-4" />{error}</div>}
@@ -179,10 +191,11 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({ acti
           <div className="sm:col-span-2"><Toggle enabled={reauctionEnabled} onClick={() => setReauctionEnabled(!reauctionEnabled)} label="Reauction unsold players" description="Keep unsold players available for another phase." /></div>
         </Section>}
 
-        <Section icon={<Zap className="h-5 w-5" />} title="Fantasy scoring" description="Choose how fantasy points are counted.">
+        <Section icon={<Zap className="h-5 w-5" />} title="Fantasy scoring" description="Choose how fantasy points and leadership work.">
           <Field label="Counting roster"><select className={inputClass} value={scoringRosterType} onChange={(e) => setScoringRosterType(e.target.value as any)}><option value="TOP_11">Starting / active lineup</option><option value="ALL_PLAYERS">Entire squad</option></select></Field>
           {isFootball && <Field label="Football scoring"><select className={inputClass} value={footballScoringRuleset} onChange={(e) => setFootballScoringRuleset(e.target.value as any)}><option value="CLASSIC_FPL">Classic FPL</option><option value="AUCTIONROOM_CUSTOM">AuctionVerse Custom</option></select></Field>}
           {isEsports && <Field label="Active lineup players"><input type="number" min={1} max={maxSquadSize} className={inputClass} value={esportsActiveCount} onChange={(e) => setEsportsActiveCount(Number(e.target.value))} /></Field>}
+          {usesCaptaincy && <div className="sm:col-span-2 space-y-3"><div><div className={labelClass}>Captain / Vice-Captain change policy</div><p className="mt-1 text-xs text-[var(--text-muted)]">Controls how often managers can change C/VC after the season starts.</p></div><div className="grid gap-2 sm:grid-cols-3"><PolicyChoice active={leadershipChangePolicy==='UNLIMITED'} title="Unlimited" description="Change C/VC whenever needed." onClick={()=>setLeadershipChangePolicy('UNLIMITED')}/><PolicyChoice active={leadershipChangePolicy==='ONCE_PER_WEEK'} title="Once / Week" description="One C/VC change each week." onClick={()=>setLeadershipChangePolicy('ONCE_PER_WEEK')}/><PolicyChoice active={leadershipChangePolicy==='LIMITED'} title="Limited" description="Use a custom weekly limit." onClick={()=>setLeadershipChangePolicy('LIMITED')}/></div>{leadershipChangePolicy==='LIMITED'&&<Field label="Changes allowed per week"><input type="number" min={1} max={20} className={inputClass} value={leadershipChangeLimit} onChange={(e)=>setLeadershipChangeLimit(Math.max(1, Number(e.target.value)))} /></Field>}</div>}
         </Section>
 
         <Section icon={<ArrowLeftRight className="h-5 w-5" />} title="Trades & Waivers" description="Choose which post-auction roster tools managers can use.">
@@ -206,3 +219,4 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({ acti
 const Section = ({ icon, title, description, children }: { icon: React.ReactNode; title: string; description: string; children: React.ReactNode }) => <section className={`${panelClass} p-4 sm:p-5`}><div className="flex items-start gap-3 border-b border-[var(--border)] pb-4"><div className="text-[var(--accent)]">{icon}</div><div><h2 className="text-sm font-black uppercase tracking-[0.08em] text-white">{title}</h2><p className="mt-1 text-xs text-[var(--text-muted)]">{description}</p></div></div><div className="mt-4 grid gap-4 sm:grid-cols-2">{children}</div></section>;
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => <label className="block"><span className={`${labelClass} mb-2`}>{label}</span>{children}</label>;
 const Toggle = ({ enabled, onClick, label, description }: { enabled: boolean; onClick: () => void; label: string; description: string }) => <button type="button" onClick={onClick} className="flex w-full items-center justify-between gap-4 border border-[var(--border)] bg-[var(--canvas)] p-4 text-left"><div><div className="text-sm font-black text-white">{label}</div><div className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{description}</div></div><span className={`relative h-6 w-11 shrink-0 border ${enabled ? 'border-[var(--accent)] bg-[var(--accent)]' : 'border-[var(--border)] bg-[var(--secondary-surface)]'}`}><span className={`absolute top-[3px] h-4 w-4 bg-black transition-transform ${enabled ? 'translate-x-[22px]' : 'translate-x-[3px]'}`} /></span></button>;
+const PolicyChoice = ({ active, title, description, onClick }: { active: boolean; title: string; description: string; onClick: () => void }) => <button type="button" onClick={onClick} className={`border p-3 text-left ${active ? 'border-[var(--accent)] bg-[var(--accent)]/[0.07]' : 'border-[var(--border)] bg-[var(--canvas)]'}`}><div className="text-sm font-black text-white">{title}</div><div className="mt-1 text-[10px] leading-4 text-[var(--text-muted)]">{description}</div></button>;
