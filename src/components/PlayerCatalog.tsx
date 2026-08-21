@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Search, Filter, Plus, Users, Shield, Check, Gavel } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Gavel, Search, Shield, SlidersHorizontal } from 'lucide-react';
 import { Player } from '../types';
 
 interface PlayerCatalogProps {
@@ -8,142 +8,148 @@ interface PlayerCatalogProps {
   setCurrentTab: (tab: string) => void;
 }
 
-export const PlayerCatalog: React.FC<PlayerCatalogProps> = ({
-  players,
-  onNominatePlayer,
-  setCurrentTab,
-}) => {
+export const PlayerCatalog: React.FC<PlayerCatalogProps> = ({ players, onNominatePlayer, setCurrentTab }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [roleFilter, setRoleFilter] = useState<string>('ALL');
-  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [clubFilter, setClubFilter] = useState('ALL');
+  const [roleFilter, setRoleFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
 
-  const filteredPlayers = players.filter((p) => {
-    const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.realTeam.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole = roleFilter === 'ALL' || p.role === roleFilter;
-    const matchesStatus = statusFilter === 'ALL' || p.status === statusFilter;
-    return matchesSearch && matchesRole && matchesStatus;
-  });
+  const clubs = useMemo(
+    () => Array.from(new Set(players.map((player) => player.realTeam).filter(Boolean))).sort((a, b) => a.localeCompare(b)),
+    [players],
+  );
+  const roles = useMemo(() => Array.from(new Set(players.map((player) => player.role).filter(Boolean))), [players]);
 
-  const roles = Array.from(new Set(players.map((p) => p.role)));
+  const filteredPlayers = useMemo(() => players.filter((player) => {
+    const query = searchTerm.trim().toLowerCase();
+    const matchesSearch = !query || player.name.toLowerCase().includes(query) || player.realTeam.toLowerCase().includes(query);
+    const matchesClub = clubFilter === 'ALL' || player.realTeam === clubFilter;
+    const matchesRole = roleFilter === 'ALL' || player.role === roleFilter;
+    const matchesStatus = statusFilter === 'ALL' || player.status === statusFilter;
+    return matchesSearch && matchesClub && matchesRole && matchesStatus;
+  }), [players, searchTerm, clubFilter, roleFilter, statusFilter]);
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setClubFilter('ALL');
+    setRoleFilter('ALL');
+    setStatusFilter('ALL');
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
-        <div>
-          <h2 className="text-xl font-extrabold text-slate-100">Master Player Pool</h2>
-          <p className="text-xs text-slate-400">Search, filter, and nominate players for live bidding</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">
-            {filteredPlayers.length} / {players.length} Players
-          </span>
-        </div>
-      </div>
-
-      {/* Filter Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-900 p-4 rounded-xl border border-slate-800">
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-          <input
-            type="text"
-            placeholder="Search by name or team..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-slate-950 text-slate-200 text-xs font-semibold pl-9 pr-3 py-2.5 rounded-lg border border-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-500"
-          />
-        </div>
-
-        <select
-          value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value)}
-          className="bg-slate-950 text-slate-200 text-xs font-semibold px-3 py-2.5 rounded-lg border border-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-500"
-        >
-          <option value="ALL">All Roles</option>
-          {roles.map((r) => (
-            <option key={r} value={r}>
-              {r}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="bg-slate-950 text-slate-200 text-xs font-semibold px-3 py-2.5 rounded-lg border border-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-500"
-        >
-          <option value="ALL">All Statuses</option>
-          <option value="UNSOLD">Unsold Only</option>
-          <option value="ON_BLOCK">On Auction Block</option>
-          <option value="SOLD">Sold</option>
-        </select>
-      </div>
-
-      {/* Player Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredPlayers.map((player) => (
-          <div
-            key={player.id}
-            className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 hover:border-slate-700 transition-all"
-          >
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-amber-400 font-bold text-sm">
-                  {player.name.split(' ').map((n) => n[0]).join('')}
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-100">{player.name}</h3>
-                  <p className="text-xs text-slate-400">{player.realTeam}</p>
-                </div>
-              </div>
-              <span
-                className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider ${
-                  player.status === 'SOLD'
-                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                    : player.status === 'ON_BLOCK'
-                    ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
-                    : 'bg-slate-800 text-slate-400'
-                }`}
-              >
-                {player.status}
-              </span>
+    <div className="space-y-5">
+      <section className="border border-[var(--border)] bg-[var(--primary-bg)] p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.16em] text-[var(--accent)]">
+              <Shield className="h-3.5 w-3.5" /> Player pool
             </div>
-
-            <div className="grid grid-cols-3 gap-2 bg-slate-950 p-2.5 rounded-lg text-center text-xs">
-              <div>
-                <span className="text-[10px] text-slate-500 block">Role</span>
-                <span className="font-semibold text-slate-300">{player.role}</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-500 block">Base Price</span>
-                <span className="font-bold text-amber-400">${player.basePrice.toFixed(1)}M</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-500 block">Fantasy Pts</span>
-                <span className="font-bold text-emerald-400">{player.fantasyPoints}</span>
-              </div>
-            </div>
-
-            {player.status === 'UNSOLD' && (
-              <button
-                onClick={() => {
-                  onNominatePlayer(player.id);
-                  setCurrentTab('auction');
-                }}
-                className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-              >
-                <Gavel className="w-3.5 h-3.5" />
-                <span>Nominate for Auction</span>
-              </button>
-            )}
-
-            {player.status === 'SOLD' && (
-              <div className="text-xs text-slate-400 text-center py-1 bg-slate-950 rounded-lg">
-                Sold for <span className="text-emerald-400 font-bold">${player.soldAmount?.toFixed(1)}M</span>
-              </div>
-            )}
+            <h2 className="mt-2 text-2xl font-black tracking-[-0.03em] text-white">Find players by club first.</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+              Pick a club, narrow by position, then search the player you need. This same filtering pattern is used across AuctionVerse player selection.
+            </p>
           </div>
-        ))}
-      </div>
+          <div className="text-[10px] font-black uppercase tracking-[0.1em] text-[var(--text-muted)]">
+            {filteredPlayers.length} of {players.length} players
+          </div>
+        </div>
+      </section>
+
+      <section className="border border-[var(--border)] bg-[var(--main-surface)] p-4 sm:p-5">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.1em] text-white">
+            <SlidersHorizontal className="h-4 w-4 text-[var(--accent)]" /> Filters
+          </div>
+          <button type="button" onClick={clearFilters} className="text-[9px] font-black uppercase tracking-[0.1em] text-[var(--text-muted)] hover:text-white">Clear</button>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr]">
+          <label className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+            <input
+              type="text"
+              placeholder="Search player..."
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              className="min-h-[44px] w-full border border-[var(--border)] bg-[var(--secondary-surface)] pl-9 pr-3 text-sm font-semibold text-white outline-none focus:border-[var(--accent)]/60"
+            />
+          </label>
+
+          <select value={clubFilter} onChange={(event) => setClubFilter(event.target.value)} className="min-h-[44px] border border-[var(--border)] bg-[var(--secondary-surface)] px-3 text-sm font-bold text-white outline-none focus:border-[var(--accent)]/60">
+            <option value="ALL">All Clubs</option>
+            {clubs.map((club) => <option key={club} value={club}>{club}</option>)}
+          </select>
+
+          <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className="min-h-[44px] border border-[var(--border)] bg-[var(--secondary-surface)] px-3 text-sm font-bold text-white outline-none focus:border-[var(--accent)]/60">
+            <option value="ALL">All Positions</option>
+            {roles.map((role) => <option key={role} value={role}>{role}</option>)}
+          </select>
+
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="min-h-[44px] border border-[var(--border)] bg-[var(--secondary-surface)] px-3 text-sm font-bold text-white outline-none focus:border-[var(--accent)]/60">
+            <option value="ALL">All Statuses</option>
+            <option value="UNSOLD">Unsold</option>
+            <option value="ON_BLOCK">On Block</option>
+            <option value="SOLD">Sold</option>
+          </select>
+        </div>
+
+        {clubs.length > 0 && (
+          <div className="mt-3 overflow-x-auto scrollbar-none">
+            <div className="flex min-w-max gap-2">
+              <button type="button" onClick={() => setClubFilter('ALL')} className={`min-h-[34px] border px-3 text-[9px] font-black uppercase tracking-[0.08em] ${clubFilter === 'ALL' ? 'border-[var(--accent)] bg-[var(--accent)] text-[#080a08]' : 'border-[var(--border)] text-[var(--text-secondary)]'}`}>All Clubs</button>
+              {clubs.map((club) => (
+                <button key={club} type="button" onClick={() => setClubFilter(club)} className={`min-h-[34px] border px-3 text-[9px] font-black uppercase tracking-[0.08em] ${clubFilter === club ? 'border-[var(--accent)] bg-[var(--accent)] text-[#080a08]' : 'border-[var(--border)] text-[var(--text-secondary)]'}`}>
+                  {club}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {filteredPlayers.length > 0 ? (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {filteredPlayers.map((player) => (
+            <article key={player.id} className="border border-[var(--border)] bg-[var(--main-surface)] p-4 transition hover:border-[var(--accent)]/40">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="truncate text-base font-black text-white">{player.name}</h3>
+                  <div className="mt-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                    <span>{player.realTeam}</span><span>•</span><span>{player.role}</span>
+                  </div>
+                </div>
+                <span className="border border-[var(--border)] px-2 py-1 text-[8px] font-black uppercase tracking-[0.09em] text-[var(--accent)]">{player.status}</span>
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <MiniStat label="Base price" value={`${player.basePrice.toFixed(1)} CR`} />
+                <MiniStat label="Fantasy pts" value={String(player.fantasyPoints)} />
+              </div>
+
+              {player.status === 'UNSOLD' && (
+                <button
+                  onClick={() => { onNominatePlayer(player.id); setCurrentTab('auction'); }}
+                  className="mt-4 inline-flex min-h-[42px] w-full items-center justify-center gap-2 border border-[var(--accent)] bg-[var(--accent)] px-4 text-[10px] font-black uppercase tracking-[0.09em] text-[#080a08]"
+                >
+                  <Gavel className="h-4 w-4" /> Nominate Player
+                </button>
+              )}
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="border border-[var(--border)] bg-[var(--main-surface)] p-8 text-center">
+          <div className="text-sm font-black text-white">No players match these filters.</div>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">Choose another club or clear the filters.</p>
+        </div>
+      )}
     </div>
   );
 };
+
+const MiniStat = ({ label, value }: { label: string; value: string }) => (
+  <div className="border border-[var(--border)] bg-[var(--secondary-surface)] p-3">
+    <div className="text-[8px] font-black uppercase tracking-[0.1em] text-[var(--text-muted)]">{label}</div>
+    <div className="mt-1 text-sm font-black text-white">{value}</div>
+  </div>
+);
