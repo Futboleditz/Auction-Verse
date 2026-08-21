@@ -17,10 +17,10 @@ import { Profile } from '../lib/supabase';
 interface NavbarProps {
   currentTab: string;
   setCurrentTab: (tab: string) => void;
-  activeLeague: League;
+  activeLeague: League | null;
   leagues: League[];
   setActiveLeagueId: (id: string) => void;
-  myTeam: Team;
+  myTeam: Team | null;
   onOpenCreateLeague: () => void;
   onOpenJoinLeague: (code?: string) => void;
   user: SupabaseUser | null;
@@ -66,12 +66,20 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   const tabs = [
-    { id: 'dashboard', label: 'Dashboard', icon: Activity },
-    { id: 'auction', label: 'Auctions', icon: Gavel, badge: activeLeague?.status === 'LIVE_AUCTION' ? 'LIVE' : undefined },
-    { id: 'draft', label: 'Drafts', icon: Gavel },
-    { id: 'rules', label: 'Rules', icon: BookOpen },
-    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'dashboard', label: 'Dashboard', icon: Activity, requiresLeague: false },
+    { id: 'auction', label: 'Auctions', icon: Gavel, badge: activeLeague?.status === 'LIVE_AUCTION' ? 'LIVE' : undefined, requiresLeague: true },
+    { id: 'draft', label: 'Drafts', icon: Gavel, requiresLeague: true },
+    { id: 'rules', label: 'Rules', icon: BookOpen, requiresLeague: true },
+    { id: 'settings', label: 'Settings', icon: Settings, requiresLeague: true },
   ];
+
+  const handleTabClick = (tabId: string, requiresLeague: boolean) => {
+    if (requiresLeague && !activeLeague) {
+      setCurrentTab('leagues');
+      return;
+    }
+    setCurrentTab(tabId);
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[#07090b]/95 backdrop-blur-xl">
@@ -157,8 +165,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = currentTab === tab.id;
+            const unavailable = tab.requiresLeague && !activeLeague;
             return (
-              <button key={tab.id} onClick={() => setCurrentTab(tab.id)} className={`relative flex min-h-[44px] shrink-0 items-center gap-2 border-b-2 px-3 text-[10px] font-black uppercase tracking-[0.09em] transition sm:px-4 ${active ? 'border-[var(--accent)] text-white' : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-secondary)]'}`}>
+              <button
+                key={tab.id}
+                onClick={() => handleTabClick(tab.id, tab.requiresLeague)}
+                title={unavailable ? 'Create or join a league first' : undefined}
+                className={`relative flex min-h-[44px] shrink-0 items-center gap-2 border-b-2 px-3 text-[10px] font-black uppercase tracking-[0.09em] transition sm:px-4 ${active ? 'border-[var(--accent)] text-white' : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-secondary)]'} ${unavailable ? 'opacity-45' : ''}`}
+              >
                 <Icon className={`h-3.5 w-3.5 ${active ? 'text-[var(--accent)]' : ''}`} />
                 <span>{tab.label}</span>
                 {tab.badge && <span className="border border-red-500/35 bg-red-500/10 px-1.5 py-0.5 text-[8px] font-black text-red-400">{tab.badge}</span>}
