@@ -1,33 +1,30 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import {
-  Crown,
-  Shield,
-  ShieldAlert,
-  Save,
-  RefreshCw,
-  Check,
   AlertTriangle,
   ArrowLeft,
-  Gavel,
-  Users,
-  DollarSign,
-  Sliders,
-  Sparkles,
-  Lock,
-  Trophy,
-  Zap,
-  Clock,
-  RotateCcw,
   ArrowLeftRight,
+  Check,
+  Clock,
+  Crown,
+  DollarSign,
+  Gavel,
+  Lock,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  ShieldAlert,
+  Trophy,
+  Users,
+  Zap,
 } from 'lucide-react';
 import { League } from '../types';
 import { Profile } from '../lib/supabase';
 import {
   DbLeague,
   fetchLeagueByIdFromDb,
-  fetchTeamsFromDb,
   fetchProfileByIdFromDb,
+  fetchTeamsFromDb,
   updateLeagueSettingsInDb,
 } from '../lib/db';
 
@@ -39,6 +36,11 @@ interface CommissionerSettingsProps {
   onUpdateLeagueInState?: (updated: League) => void;
 }
 
+const inputClass =
+  'w-full min-h-[44px] border border-[var(--border)] bg-[var(--canvas)] px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--accent)]';
+const labelClass = 'block text-[11px] font-black uppercase tracking-[0.12em] text-[var(--text-muted)]';
+const panelClass = 'border border-[var(--border)] bg-[var(--primary-bg)]';
+
 export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({
   activeLeague,
   user,
@@ -47,43 +49,39 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({
   onUpdateLeagueInState,
 }) => {
   const [dbLeague, setDbLeague] = useState<DbLeague | null>(null);
-  const [commissionerName, setCommissionerName] = useState<string>('Commissioner');
-  const [joinedTeamsCount, setJoinedTeamsCount] = useState<number>(1);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [commissionerName, setCommissionerName] = useState('Commissioner');
+  const [joinedTeamsCount, setJoinedTeamsCount] = useState(1);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Form Fields State
-  const [name, setName] = useState<string>('');
-  const [maxTeams, setMaxTeams] = useState<number>(8);
-  const [maxSquadSize, setMaxSquadSize] = useState<number>(15);
-  const [totalBudgetPerTeam, setTotalBudgetPerTeam] = useState<number>(100);
-  const [basePlayerPrice, setBasePlayerPrice] = useState<number>(1.0);
-  const [minBidIncrement, setMinBidIncrement] = useState<number>(0.5);
+  const [name, setName] = useState('');
+  const [maxTeams, setMaxTeams] = useState(8);
+  const [maxSquadSize, setMaxSquadSize] = useState(15);
+  const [totalBudgetPerTeam, setTotalBudgetPerTeam] = useState(100);
+  const [basePlayerPrice, setBasePlayerPrice] = useState(1);
+  const [minBidIncrement, setMinBidIncrement] = useState(0.5);
   const [auctionMode, setAuctionMode] = useState<'LIVE' | 'MANUAL'>('LIVE');
-  const [reauctionEnabled, setReauctionEnabled] = useState<boolean>(true);
+  const [reauctionEnabled, setReauctionEnabled] = useState(true);
   const [scoringRosterType, setScoringRosterType] = useState<'TOP_11' | 'ALL_PLAYERS'>('TOP_11');
-  const [esportsActiveCount, setEsportsActiveCount] = useState<number>(5);
-  const [waiverBudget, setWaiverBudget] = useState<number>(100);
-  const [weeklyWaiverLimit, setWeeklyWaiverLimit] = useState<number>(4);
-  const [waiverLockHours, setWaiverLockHours] = useState<number>(24);
-  const [tradesEnabled, setTradesEnabled] = useState<boolean>(true);
+  const [footballScoringRuleset, setFootballScoringRuleset] = useState<'CLASSIC_FPL' | 'AUCTIONROOM_CUSTOM'>('CLASSIC_FPL');
+  const [esportsActiveCount, setEsportsActiveCount] = useState(5);
+  const [waiverBudget, setWaiverBudget] = useState(100);
+  const [weeklyWaiverLimit, setWeeklyWaiverLimit] = useState(4);
+  const [waiverLockHours, setWaiverLockHours] = useState(24);
+  const [tradesEnabled, setTradesEnabled] = useState(true);
 
-  // Load League Data from Supabase
   const loadLeagueData = useCallback(async () => {
     setIsLoading(true);
     setErrorMsg(null);
     setSuccessMsg(null);
 
     try {
-      console.log('[CommissionerSettings] Fetching settings for league ID:', activeLeague.id);
-      
-      // 1. Fetch League Row from Supabase
-      const fetchedLeague = await fetchLeagueByIdFromDb(activeLeague.id);
-      
-      // 2. Fetch Joined Teams to check capacity validation
-      const teams = await fetchTeamsFromDb(activeLeague.id);
+      const [fetchedLeague, teams] = await Promise.all([
+        fetchLeagueByIdFromDb(activeLeague.id),
+        fetchTeamsFromDb(activeLeague.id),
+      ]);
       setJoinedTeamsCount(teams.length || 1);
 
       if (fetchedLeague) {
@@ -92,11 +90,12 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({
         setMaxTeams(fetchedLeague.max_teams || 8);
         setMaxSquadSize(fetchedLeague.max_squad_size || 15);
         setTotalBudgetPerTeam(Number(fetchedLeague.total_budget_per_team) || 100);
-        setBasePlayerPrice(Number(fetchedLeague.base_player_price) || 1.0);
+        setBasePlayerPrice(Number(fetchedLeague.base_player_price) || 1);
         setMinBidIncrement(Number(fetchedLeague.min_bid_increment) || 0.5);
         setAuctionMode(fetchedLeague.auction_mode || 'LIVE');
         setReauctionEnabled(fetchedLeague.reauction_enabled ?? true);
         setScoringRosterType(fetchedLeague.scoring_roster_type || 'TOP_11');
+        setFootballScoringRuleset(fetchedLeague.football_scoring_ruleset || 'CLASSIC_FPL');
         setEsportsActiveCount(fetchedLeague.esports_active_count || 5);
         setWaiverBudget(Number(fetchedLeague.default_waiver_budget) || 100);
         setWeeklyWaiverLimit(fetchedLeague.weekly_waiver_limit ?? 4);
@@ -105,79 +104,69 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({
 
         if (fetchedLeague.commissioner_id) {
           if (user && fetchedLeague.commissioner_id === user.id) {
-            setCommissionerName(profile?.username || user.email?.split('@')[0] || 'You (Commissioner)');
+            setCommissionerName(profile?.username || user.email?.split('@')[0] || 'You');
           } else {
-            const commishName = await fetchProfileByIdFromDb(fetchedLeague.commissioner_id);
-            setCommissionerName(commishName ? `@${commishName}` : `@commish_${fetchedLeague.commissioner_id.slice(0, 6)}`);
+            const username = await fetchProfileByIdFromDb(fetchedLeague.commissioner_id);
+            setCommissionerName(username ? `@${username}` : `@commish_${fetchedLeague.commissioner_id.slice(0, 6)}`);
           }
         }
       } else {
-        // Fallback to activeLeague prop values
         setName(activeLeague.name);
         setMaxTeams(activeLeague.maxTeams || 8);
         setMaxSquadSize(activeLeague.maxSquadSize || 15);
         setTotalBudgetPerTeam(activeLeague.totalBudgetPerTeam || 100);
-        setBasePlayerPrice(activeLeague.basePlayerPrice || 1.0);
+        setBasePlayerPrice(activeLeague.basePlayerPrice || 1);
         setMinBidIncrement(activeLeague.minBidIncrement || 0.5);
         setAuctionMode(activeLeague.auctionMode || 'LIVE');
         setReauctionEnabled(activeLeague.reauctionEnabled ?? true);
         setScoringRosterType(activeLeague.scoringRosterType || 'TOP_11');
+        setFootballScoringRuleset(activeLeague.footballScoringRuleset || 'CLASSIC_FPL');
         setEsportsActiveCount(activeLeague.esportsActiveCount || 5);
         setWaiverBudget(activeLeague.defaultWaiverBudget || 100);
         setWeeklyWaiverLimit(activeLeague.weeklyWaiverLimit ?? 4);
         setWaiverLockHours(activeLeague.waiverLockHours ?? 24);
         setTradesEnabled(activeLeague.tradesEnabled ?? true);
       }
-    } catch (err: any) {
-      console.error('[CommissionerSettings] Error loading league data:', err);
-      setErrorMsg('Failed to load league settings from Supabase database.');
+    } catch (err) {
+      console.error('[CommissionerSettings] Failed to load:', err);
+      setErrorMsg('Could not load league settings.');
     } finally {
       setIsLoading(false);
     }
-  }, [activeLeague, user, profile]);
+  }, [activeLeague, profile, user]);
 
   useEffect(() => {
     loadLeagueData();
   }, [loadLeagueData]);
 
-  // Check if logged-in user is the commissioner
   const commissionerId = dbLeague?.commissioner_id || activeLeague.commissionerId;
   const isCommissioner = Boolean(user && commissionerId && commissionerId === user.id);
+  const sport = dbLeague?.sport || activeLeague.sport.toUpperCase().replace(' ', '_');
+  const mode = dbLeague?.mode || activeLeague.mode || 'AUCTION';
+  const isFootball = sport === 'FOOTBALL';
+  const isEsports = sport === 'BGMI' || sport === 'FREE_FIRE';
+  const isAuction = mode === 'AUCTION';
 
-  // Validation Logic
   const validateForm = (): string | null => {
-    if (!name.trim()) return 'League Name cannot be empty.';
-    if (maxTeams < joinedTeamsCount) {
-      return `Maximum teams (${maxTeams}) cannot be smaller than currently joined teams count (${joinedTeamsCount}).`;
-    }
+    if (!name.trim()) return 'League name cannot be empty.';
+    if (maxTeams < joinedTeamsCount) return `Maximum teams cannot be lower than the ${joinedTeamsCount} teams already joined.`;
     if (maxTeams < 2 || maxTeams > 32) return 'Maximum teams must be between 2 and 32.';
-    if (maxSquadSize < 5 || maxSquadSize > 50) return 'Maximum squad size must be between 5 and 50 players.';
-    if (totalBudgetPerTeam <= 0) return 'Total Budget Per Team must be greater than $0M.';
-    if (basePlayerPrice <= 0) return 'Base player price must be greater than $0M.';
-    if (basePlayerPrice > totalBudgetPerTeam) return 'Base player price cannot exceed total team budget.';
-    if (minBidIncrement <= 0) return 'Minimum bid increment must be greater than $0M.';
-    if (esportsActiveCount < 1 || esportsActiveCount > maxSquadSize) {
-      return 'Esports active player count must be between 1 and max squad size.';
-    }
-    if (waiverBudget < 0) return 'Waiver budget cannot be negative.';
-    if (weeklyWaiverLimit < 0) return 'Weekly waiver limit cannot be negative.';
-    if (waiverLockHours < 0) return 'Waiver lock duration cannot be negative.';
+    if (maxSquadSize < 5 || maxSquadSize > 50) return 'Squad size must be between 5 and 50.';
+    if (isAuction && totalBudgetPerTeam <= 0) return 'Team purse must be greater than 0.';
+    if (isAuction && basePlayerPrice <= 0) return 'Base price must be greater than 0.';
+    if (isAuction && basePlayerPrice > totalBudgetPerTeam) return 'Base price cannot exceed the team purse.';
+    if (isAuction && minBidIncrement <= 0) return 'Minimum bid increment must be greater than 0.';
+    if (isEsports && (esportsActiveCount < 1 || esportsActiveCount > maxSquadSize)) return 'Active player count must fit inside the squad size.';
+    if (waiverBudget < 0 || weeklyWaiverLimit < 0 || waiverLockHours < 0) return 'Waiver values cannot be negative.';
     return null;
   };
 
-  // Handle Form Submit
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isCommissioner) {
-      setErrorMsg('Unauthorized: Only the league commissioner can save changes.');
-      return;
-    }
+    if (!isCommissioner) return setErrorMsg('Only the commissioner can save league settings.');
 
-    const valError = validateForm();
-    if (valError) {
-      setErrorMsg(valError);
-      return;
-    }
+    const validationError = validateForm();
+    if (validationError) return setErrorMsg(validationError);
 
     setIsSaving(true);
     setErrorMsg(null);
@@ -193,6 +182,7 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({
       auction_mode: auctionMode,
       reauction_enabled: reauctionEnabled,
       scoring_roster_type: scoringRosterType,
+      football_scoring_ruleset: footballScoringRuleset,
       trades_enabled: tradesEnabled,
       esports_active_count: esportsActiveCount,
       default_waiver_budget: waiverBudget,
@@ -201,570 +191,254 @@ export const CommissionerSettings: React.FC<CommissionerSettingsProps> = ({
     };
 
     try {
-      console.log('[CommissionerSettings] Saving settings to Supabase public.leagues:', settingsToUpdate);
       const success = await updateLeagueSettingsInDb(activeLeague.id, settingsToUpdate);
+      if (!success) throw new Error('Database update failed');
 
-      if (success) {
-        setSuccessMsg('League settings successfully updated and saved to Supabase!');
-        
-        // Update local component state
-        if (dbLeague) {
-          setDbLeague({ ...dbLeague, ...settingsToUpdate });
-        }
-
-        // Notify parent state
-        if (onUpdateLeagueInState) {
-          onUpdateLeagueInState({
-            ...activeLeague,
-            name: name.trim(),
-            maxTeams,
-            maxSquadSize,
-            totalBudgetPerTeam,
-            basePlayerPrice,
-            minBidIncrement,
-            auctionMode,
-            reauctionEnabled,
-            scoringRosterType,
-            tradesEnabled,
-            esportsActiveCount,
-            defaultWaiverBudget: waiverBudget,
-            weeklyWaiverLimit,
-            waiverLockHours,
-          });
-        }
-
-        // Scroll to top to see success banner
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        setErrorMsg('Failed to update league settings in Supabase. Please check database permissions.');
-      }
+      if (dbLeague) setDbLeague({ ...dbLeague, ...settingsToUpdate });
+      onUpdateLeagueInState?.({
+        ...activeLeague,
+        name: name.trim(),
+        maxTeams,
+        maxSquadSize,
+        totalBudgetPerTeam,
+        basePlayerPrice,
+        minBidIncrement,
+        auctionMode,
+        reauctionEnabled,
+        scoringRosterType,
+        footballScoringRuleset,
+        tradesEnabled,
+        esportsActiveCount,
+        defaultWaiverBudget: waiverBudget,
+        weeklyWaiverLimit,
+        waiverLockHours,
+      });
+      setSuccessMsg('League settings saved.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
-      console.error('[CommissionerSettings] Error updating settings:', err);
-      setErrorMsg('An unexpected error occurred while saving to Supabase: ' + (err.message || ''));
+      setErrorMsg(err?.message || 'Could not save league settings.');
     } finally {
       setIsSaving(false);
     }
   };
 
-  // ------------------------------------------------------------------
-  // UNAUTHORIZED ACCESS VIEW (REQUIREMENT 5)
-  // ------------------------------------------------------------------
   if (!isLoading && !isCommissioner) {
     return (
-      <div className="max-w-xl mx-auto py-8 px-4 space-y-6">
-        <div className="bg-slate-900 border border-red-500/30 rounded-3xl p-6 text-center space-y-4 shadow-2xl relative overflow-hidden">
-          <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mx-auto shadow-inner">
-            <Lock className="w-8 h-8" />
-          </div>
-
-          <div className="space-y-1.5 pr-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-bold uppercase tracking-wider">
-              <ShieldAlert className="w-3.5 h-3.5" />
-              <span>Access Restricted</span>
-            </div>
-            <h2 className="text-xl font-black text-slate-100">Commissioner Only Page</h2>
-            <p className="text-xs text-slate-400 leading-relaxed max-w-md mx-auto">
-              Only the commissioner (<strong className="text-amber-400">{commissionerName}</strong>) of{' '}
-              <span className="text-slate-200 font-bold">"{activeLeague.name}"</span> has administrative access to modify league settings.
-            </p>
-          </div>
-
-          <div className="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button
-              onClick={() => setCurrentTab('lobby')}
-              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black rounded-xl shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 text-xs min-h-[46px] cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Return to League Lobby</span>
-            </button>
-          </div>
+      <div className="mx-auto max-w-xl px-4 py-10">
+        <div className={`${panelClass} p-6 text-center`}>
+          <Lock className="mx-auto mb-4 h-7 w-7 text-[var(--critical)]" />
+          <div className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-[var(--critical)]">Commissioner only</div>
+          <h2 className="text-xl font-black text-[var(--text-primary)]">League settings are locked</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-[var(--text-muted)]">
+            Only {commissionerName} can change settings for {activeLeague.name}.
+          </p>
+          <button onClick={() => setCurrentTab('lobby')} className="mt-5 inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] px-4 text-sm font-bold text-[var(--text-primary)] hover:border-[var(--accent)]">
+            <ArrowLeft className="h-4 w-4" /> Back to lobby
+          </button>
         </div>
       </div>
     );
   }
 
-  // ------------------------------------------------------------------
-  // LOADING SKELETON
-  // ------------------------------------------------------------------
   if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto py-6 px-4 space-y-6 animate-pulse">
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <div className="h-6 w-1/3 bg-slate-800 rounded" />
-          <div className="h-4 w-1/2 bg-slate-800/60 rounded" />
-        </div>
-        <div className="space-y-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-44 bg-slate-900/60 border border-slate-800 rounded-2xl p-4" />
-          ))}
-        </div>
+      <div className="mx-auto max-w-5xl space-y-3 px-3 py-6 sm:px-4">
+        {[120, 190, 220, 190].map((height, i) => <div key={i} className="animate-pulse border border-[var(--border)] bg-[var(--primary-bg)]" style={{ height }} />)}
       </div>
     );
   }
 
-  return (
-    <div className="max-w-4xl mx-auto py-4 sm:py-6 px-3 sm:px-4 space-y-6 pb-24">
-      {/* ---------------------------------------------------------------- */}
-      {/* 1. HEADER BAR                                                    */}
-      {/* ---------------------------------------------------------------- */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={() => setCurrentTab('lobby')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Lobby</span>
-            </button>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold">
-              <Crown className="w-3.5 h-3.5" />
-              <span>Commissioner Panel</span>
-            </span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-100 tracking-tight flex items-center gap-2 pt-1">
-            <Sliders className="w-6 h-6 text-amber-400 shrink-0" />
-            <span>League Settings & Rules</span>
-          </h1>
-          <p className="text-xs text-slate-400">
-            Configure auction rules, roster limits, budgets, and waivers for <strong className="text-slate-200">{name}</strong>.
-          </p>
-        </div>
-
-        <button
-          onClick={loadLeagueData}
-          className="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700 transition-colors shrink-0 flex items-center gap-2 text-xs font-semibold min-h-[44px]"
-          title="Reload settings from Supabase"
-        >
-          <RefreshCw className="w-4 h-4 text-amber-400" />
-          <span className="hidden sm:inline">Reload</span>
-        </button>
+  const SectionHeader = ({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) => (
+    <div className="flex items-start gap-3 border-b border-[var(--border)] pb-4">
+      <div className="mt-0.5 text-[var(--accent)]">{icon}</div>
+      <div>
+        <h2 className="text-sm font-black uppercase tracking-[0.08em] text-[var(--text-primary)]">{title}</h2>
+        <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{description}</p>
       </div>
+    </div>
+  );
 
-      {/* ---------------------------------------------------------------- */}
-      {/* 2. FEEDBACK BANNERS                                               */}
-      {/* ---------------------------------------------------------------- */}
-      {errorMsg && (
-        <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-3 animate-in fade-in">
-          <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <span className="font-extrabold text-sm block">Validation Error</span>
-            <p className="text-red-200 leading-relaxed">{errorMsg}</p>
+  const Toggle = ({ enabled, onClick, label, description }: { enabled: boolean; onClick: () => void; label: string; description: string }) => (
+    <button type="button" onClick={onClick} className="flex w-full items-center justify-between gap-4 border border-[var(--border)] bg-[var(--canvas)] p-3.5 text-left">
+      <div>
+        <div className="text-sm font-bold text-[var(--text-primary)]">{label}</div>
+        <div className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{description}</div>
+      </div>
+      <span className={`relative h-6 w-11 shrink-0 border transition-colors ${enabled ? 'border-[var(--accent)] bg-[var(--accent)]' : 'border-[var(--border)] bg-[var(--secondary-surface)]'}`}>
+        <span className={`absolute top-[3px] h-4 w-4 bg-[var(--canvas)] transition-transform ${enabled ? 'translate-x-[22px]' : 'translate-x-[3px]'}`} />
+      </span>
+    </button>
+  );
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-4 px-3 py-4 pb-28 sm:px-4 sm:py-6">
+      <header className={`${panelClass} p-4 sm:p-5`}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-[var(--text-muted)]">
+              <span className="inline-flex items-center gap-1.5 text-[var(--accent)]"><Crown className="h-3.5 w-3.5" /> Commissioner settings</span>
+              <span>•</span><span>{mode}</span><span>•</span><span>{sport.replace('_', ' ')}</span>
+            </div>
+            <h1 className="text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">League settings</h1>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">Control the rules that affect how this league is played.</p>
           </div>
-        </div>
-      )}
-
-      {successMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-3 animate-in fade-in">
-          <Check className="w-5 h-5 text-emerald-400 shrink-0" />
-          <div className="font-bold text-sm">{successMsg}</div>
-        </div>
-      )}
-
-      {/* ---------------------------------------------------------------- */}
-      {/* 3. SETTINGS FORM                                                 */}
-      {/* ---------------------------------------------------------------- */}
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* CARD 1: GENERAL LEAGUE INFO */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-            <Trophy className="w-5 h-5 text-amber-400" />
-            <h2 className="text-base font-extrabold text-slate-100">1. General League Information</h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* League Name */}
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-bold text-slate-200 block">
-                League Name <span className="text-amber-400">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. IPL Premier Auction League 2026"
-                className="w-full bg-slate-950 text-slate-100 px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-semibold min-h-[46px]"
-              />
-            </div>
-
-            {/* Sport Category (Read only badge) */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">Sport Category</label>
-              <div className="bg-slate-950 px-4 py-3 rounded-xl border border-slate-800/80 text-xs font-bold text-slate-300 flex items-center justify-between min-h-[46px]">
-                <span>{dbLeague?.sport || activeLeague.sport}</span>
-                <span className="text-[10px] text-slate-400 font-normal">(Fixed on creation)</span>
-              </div>
-            </div>
-
-            {/* Invite Code */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">Invite Code</label>
-              <div className="bg-slate-950 px-4 py-3 rounded-xl border border-slate-800/80 text-xs font-mono font-extrabold text-amber-400 tracking-widest flex items-center justify-between min-h-[46px]">
-                <span>{dbLeague?.invite_code || activeLeague.inviteCode}</span>
-                <span className="text-[10px] text-slate-400 font-mono font-normal">Private Code</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* CARD 2: AUCTION & BIDDING RULES */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-            <Gavel className="w-5 h-5 text-amber-400" />
-            <h2 className="text-base font-extrabold text-slate-100">2. Auction & Bidding Rules</h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Auction Mode */}
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-bold text-slate-200 block">Auction Mode</label>
-              <div className="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setAuctionMode('LIVE')}
-                  className={`py-2.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 min-h-[44px] ${
-                    auctionMode === 'LIVE'
-                      ? 'bg-amber-500 text-slate-950 shadow-md'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <Gavel className="w-4 h-4" />
-                  <span>Live Auction Room</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAuctionMode('MANUAL')}
-                  className={`py-2.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 min-h-[44px] ${
-                    auctionMode === 'MANUAL'
-                      ? 'bg-amber-500 text-slate-950 shadow-md'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <Sliders className="w-4 h-4" />
-                  <span>Manual Entry Mode</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Total Budget Per Team */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">
-                Total Budget Per Team ($M)
-              </label>
-              <div className="relative">
-                <DollarSign className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                <input
-                  type="number"
-                  step="0.5"
-                  min="1"
-                  max="1000"
-                  required
-                  value={totalBudgetPerTeam}
-                  onChange={(e) => setTotalBudgetPerTeam(Number(e.target.value))}
-                  className="w-full bg-slate-950 text-slate-100 pl-10 pr-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-semibold min-h-[46px]"
-                />
-              </div>
-            </div>
-
-            {/* Base Player Price */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">
-                Base Player Price ($M)
-              </label>
-              <div className="relative">
-                <DollarSign className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0.1"
-                  max="100"
-                  required
-                  value={basePlayerPrice}
-                  onChange={(e) => setBasePlayerPrice(Number(e.target.value))}
-                  className="w-full bg-slate-950 text-slate-100 pl-10 pr-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-semibold min-h-[46px]"
-                />
-              </div>
-            </div>
-
-            {/* Minimum Bid Increment */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">
-                Minimum Bid Increment ($M)
-              </label>
-              <select
-                value={minBidIncrement}
-                onChange={(e) => setMinBidIncrement(Number(e.target.value))}
-                className="w-full bg-slate-950 text-slate-100 px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-semibold min-h-[46px]"
-              >
-                <option value={0.1}>$0.10M</option>
-                <option value={0.25}>$0.25M</option>
-                <option value={0.5}>$0.50M</option>
-                <option value={1.0}>$1.00M</option>
-                <option value={2.0}>$2.00M</option>
-                <option value={5.0}>$5.00M</option>
-              </select>
-            </div>
-
-            {/* Reauction Enabled Toggle */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">Reauction Unsold Players</label>
-              <button
-                type="button"
-                onClick={() => setReauctionEnabled(!reauctionEnabled)}
-                className={`w-full px-4 py-3 rounded-xl border text-xs font-bold flex items-center justify-between transition-all min-h-[46px] ${
-                  reauctionEnabled
-                    ? 'bg-amber-500/10 border-amber-500/50 text-amber-400'
-                    : 'bg-slate-950 border-slate-800 text-slate-400'
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Reauction Unsold Players</span>
-                </span>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${reauctionEnabled ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'}`}>
-                  {reauctionEnabled ? 'Enabled' : 'Disabled'}
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* CARD 3: SQUAD & TEAM CAPACITY */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-            <Users className="w-5 h-5 text-amber-400" />
-            <h2 className="text-base font-extrabold text-slate-100">3. Squad & Team Capacity Limits</h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {/* Maximum Teams */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">
-                Maximum Teams Capacity
-              </label>
-              <select
-                value={maxTeams}
-                onChange={(e) => setMaxTeams(Number(e.target.value))}
-                className="w-full bg-slate-950 text-slate-100 px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-semibold min-h-[46px]"
-              >
-                {[2, 4, 6, 8, 10, 12, 16, 20, 24, 32].map((num) => (
-                  <option key={num} value={num}>
-                    {num} Teams
-                  </option>
-                ))}
-              </select>
-              <p className="text-[10px] text-slate-400">Joined teams count: {joinedTeamsCount}</p>
-            </div>
-
-            {/* Maximum Squad Size */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">
-                Max Squad Size (Roster)
-              </label>
-              <input
-                type="number"
-                min="5"
-                max="50"
-                required
-                value={maxSquadSize}
-                onChange={(e) => setMaxSquadSize(Number(e.target.value))}
-                className="w-full bg-slate-950 text-slate-100 px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-semibold min-h-[46px]"
-              />
-              <p className="text-[10px] text-slate-400">Players per manager team</p>
-            </div>
-
-            {/* Esports Active Player Count */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">
-                Esports Active Players Count
-              </label>
-              <input
-                type="number"
-                min="1"
-                max={maxSquadSize}
-                required
-                value={esportsActiveCount}
-                onChange={(e) => setEsportsActiveCount(Number(e.target.value))}
-                className="w-full bg-slate-950 text-slate-100 px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-semibold min-h-[46px]"
-              />
-              <p className="text-[10px] text-slate-400">Active starting lineup for BGMI/FreeFire</p>
-            </div>
-          </div>
-        </div>
-
-        {/* CARD 4: ROSTER SCORING & WAIVERS */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-            <Zap className="w-5 h-5 text-amber-400" />
-            <h2 className="text-base font-extrabold text-slate-100">4. Roster Scoring & Waiver Settings</h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Scoring Roster Type */}
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-bold text-slate-200 block">Scoring Roster Type</label>
-              <select
-                value={scoringRosterType}
-                onChange={(e) => setScoringRosterType(e.target.value as 'TOP_11' | 'ALL_PLAYERS')}
-                className="w-full bg-slate-950 text-slate-100 px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-semibold min-h-[46px]"
-              >
-                <option value="TOP_11">TOP_11 (Count Top Performers)</option>
-                <option value="ALL_PLAYERS">ALL_PLAYERS (Count Full Squad Score)</option>
-              </select>
-            </div>
-
-            {/* Waiver Budget */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">
-                Default Waiver Budget ($)
-              </label>
-              <input
-                type="number"
-                min="0"
-                max="1000"
-                required
-                value={waiverBudget}
-                onChange={(e) => setWaiverBudget(Number(e.target.value))}
-                className="w-full bg-slate-950 text-slate-100 px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-semibold min-h-[46px]"
-              />
-            </div>
-
-            {/* Weekly Waiver Limit */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">
-                Weekly Waiver Add Limit
-              </label>
-              <input
-                type="number"
-                min="0"
-                max="50"
-                required
-                value={weeklyWaiverLimit}
-                onChange={(e) => setWeeklyWaiverLimit(Number(e.target.value))}
-                className="w-full bg-slate-950 text-slate-100 px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-semibold min-h-[46px]"
-              />
-            </div>
-
-            {/* Waiver Lock Duration */}
-            <div className="space-y-1.5 sm:col-span-2 lg:col-span-4">
-              <label className="text-xs font-bold text-slate-200 block">
-                Waiver Lock Duration (Hours)
-              </label>
-              <div className="relative">
-                <Clock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                <input
-                  type="number"
-                  min="0"
-                  max="168"
-                  required
-                  value={waiverLockHours}
-                  onChange={(e) => setWaiverLockHours(Number(e.target.value))}
-                  className="w-full bg-slate-950 text-slate-100 pl-10 pr-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-semibold min-h-[46px]"
-                />
-              </div>
-              <p className="text-[10px] text-slate-400">Hours dropped players remain locked before becoming free agents.</p>
-            </div>
-          </div>
-        </div>
-
-        {/* CARD 5: PLAYER TRADING & ROSTER EXCHANGE SETTINGS */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div className="flex items-center gap-2">
-              <ArrowLeftRight className="w-5 h-5 text-amber-400" />
-              <h2 className="text-base font-extrabold text-slate-100">5. Player Trading & Roster Exchange</h2>
-            </div>
-            <span className={`px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase ${tradesEnabled ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}`}>
-              {tradesEnabled ? 'Trading Active' : 'Trading Disabled'}
-            </span>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-950 border border-slate-800/80">
-              <div className="space-y-1">
-                <span className="text-sm font-bold text-slate-100 block">Enable Player Trading (Trades)</span>
-                <p className="text-xs text-slate-400">
-                  Allow franchise managers to propose and negotiate player-for-player trades during the season.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setTradesEnabled(!tradesEnabled)}
-                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  tradesEnabled ? 'bg-amber-500' : 'bg-slate-800'
-                }`}
-              >
-                <span
-                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-slate-950 shadow ring-0 transition duration-200 ease-in-out ${
-                    tradesEnabled ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </div>
-
-            {/* League Trade Rules Summary */}
-            <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/60 space-y-2.5">
-              <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block">Standard League Trade Rules:</span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-400">
-                <div className="flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  <span><strong>Player-for-Player:</strong> Direct player swaps only</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  <span><strong>No Budget/CR:</strong> No cash or purse exchange</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  <span><strong>Weekly Limit:</strong> Max 3 trades per team per week</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  <span><strong>Offer Flow:</strong> Propose → Accept / Reject / Counter</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  <span><strong>No Forced Trades:</strong> Both managers must agree</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  <span><strong>No Trade Deadline:</strong> Open trading throughout season</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* STICKY BOTTOM SAVE ACTION BAR FOR MOBILE */}
-        <div className="fixed bottom-0 left-0 right-0 p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md border-t border-slate-800/80 z-40 flex items-center justify-center">
-          <div className="max-w-4xl w-full flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setCurrentTab('lobby')}
-              className="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs border border-slate-700 min-h-[46px]"
-            >
-              Cancel
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setCurrentTab('lobby')} className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] px-3.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)]">
+              <ArrowLeft className="h-4 w-4" /> Lobby
             </button>
+            <button type="button" onClick={loadLeagueData} className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] px-3.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)]">
+              <RefreshCw className="h-4 w-4" /> Refresh
+            </button>
+          </div>
+        </div>
 
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="flex-1 max-w-md bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black py-3.5 px-6 rounded-xl shadow-lg shadow-amber-500/20 cursor-pointer disabled:opacity-50 transition-all text-sm flex items-center justify-center gap-2 min-h-[46px]"
-            >
-              {isSaving ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin text-slate-950" />
-                  <span>Saving to Supabase...</span>
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4" />
-                  <span>Save League Settings</span>
-                </>
-              )}
+        <div className="mt-4 grid grid-cols-2 gap-px border border-[var(--border)] bg-[var(--border)] sm:grid-cols-4">
+          {[
+            ['STATUS', dbLeague?.status || activeLeague.status],
+            ['TEAMS', `${joinedTeamsCount} / ${maxTeams}`],
+            ['SQUAD', `${maxSquadSize} players`],
+            ['INVITE', dbLeague?.invite_code || activeLeague.inviteCode],
+          ].map(([label, value]) => (
+            <div key={label} className="bg-[var(--canvas)] p-3">
+              <div className="text-[9px] font-black tracking-[0.14em] text-[var(--text-muted)]">{label}</div>
+              <div className="mt-1 truncate text-sm font-black text-[var(--text-primary)]">{value}</div>
+            </div>
+          ))}
+        </div>
+      </header>
+
+      {errorMsg && <div className="flex items-start gap-2 border border-[var(--critical)]/40 bg-[var(--primary-bg)] p-3 text-sm text-[var(--critical)]"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{errorMsg}</div>}
+      {successMsg && <div className="flex items-center gap-2 border border-[var(--accent)]/40 bg-[var(--primary-bg)] p-3 text-sm font-bold text-[var(--accent)]"><Check className="h-4 w-4" />{successMsg}</div>}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <section className={`${panelClass} p-4 sm:p-5`}>
+          <SectionHeader icon={<Trophy className="h-5 w-5" />} title="League identity" description="Basic league information. Sport and format remain fixed after creation." />
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className={labelClass}>League name</label>
+              <input className={`${inputClass} mt-2`} value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div>
+              <label className={labelClass}>Sport</label>
+              <div className={`${inputClass} mt-2 flex items-center text-[var(--text-muted)]`}>{sport.replace('_', ' ')}</div>
+            </div>
+            <div>
+              <label className={labelClass}>Format</label>
+              <div className={`${inputClass} mt-2 flex items-center text-[var(--text-muted)]`}>{mode}</div>
+            </div>
+          </div>
+        </section>
+
+        <section className={`${panelClass} p-4 sm:p-5`}>
+          <SectionHeader icon={<Users className="h-5 w-5" />} title="Teams & roster" description="Set league capacity and the number of players each manager can own." />
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>Maximum teams</label>
+              <select className={`${inputClass} mt-2`} value={maxTeams} onChange={(e) => setMaxTeams(Number(e.target.value))}>
+                {[2,4,6,8,10,12,16,20,24,32].map((v) => <option key={v} value={v}>{v} teams</option>)}
+              </select>
+              <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">{joinedTeamsCount} currently joined</p>
+            </div>
+            <div>
+              <label className={labelClass}>Squad size</label>
+              <input type="number" min={5} max={50} className={`${inputClass} mt-2`} value={maxSquadSize} onChange={(e) => setMaxSquadSize(Number(e.target.value))} />
+              <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">Maximum players per manager</p>
+            </div>
+            {isEsports && (
+              <div className="sm:col-span-2">
+                <label className={labelClass}>Active lineup players</label>
+                <input type="number" min={1} max={maxSquadSize} className={`${inputClass} mt-2`} value={esportsActiveCount} onChange={(e) => setEsportsActiveCount(Number(e.target.value))} />
+              </div>
+            )}
+          </div>
+        </section>
+
+        {isAuction && (
+          <section className={`${panelClass} p-4 sm:p-5`}>
+            <SectionHeader icon={<Gavel className="h-5 w-5" />} title="Auction rules" description="Control bidding behaviour and the default purse used when teams are created." />
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label className={labelClass}>Auction mode</label>
+                <div className="mt-2 grid grid-cols-2 border border-[var(--border)] bg-[var(--border)] gap-px">
+                  {(['LIVE','MANUAL'] as const).map((value) => (
+                    <button key={value} type="button" onClick={() => setAuctionMode(value)} className={`min-h-[46px] px-3 text-xs font-black ${auctionMode === value ? 'bg-[var(--accent)] text-black' : 'bg-[var(--canvas)] text-[var(--text-muted)]'}`}>
+                      {value === 'LIVE' ? 'Live bidding' : 'Manual assignment'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className={labelClass}>Team purse (CR)</label>
+                <div className="relative mt-2"><DollarSign className="absolute left-3 top-3.5 h-4 w-4 text-[var(--text-muted)]" /><input type="number" min={1} step={0.5} className={`${inputClass} pl-9`} value={totalBudgetPerTeam} onChange={(e) => setTotalBudgetPerTeam(Number(e.target.value))} /></div>
+              </div>
+              <div>
+                <label className={labelClass}>Base player price (CR)</label>
+                <input type="number" min={0.1} step={0.1} className={`${inputClass} mt-2`} value={basePlayerPrice} onChange={(e) => setBasePlayerPrice(Number(e.target.value))} />
+              </div>
+              <div>
+                <label className={labelClass}>Minimum bid increment (CR)</label>
+                <select className={`${inputClass} mt-2`} value={minBidIncrement} onChange={(e) => setMinBidIncrement(Number(e.target.value))}>
+                  {[0.1,0.25,0.5,1,2,5].map((v) => <option key={v} value={v}>{v} CR</option>)}
+                </select>
+              </div>
+              <div className="flex items-end"><Toggle enabled={reauctionEnabled} onClick={() => setReauctionEnabled(!reauctionEnabled)} label="Reauction unsold players" description="Keep skipped/unsold players available for another phase." /></div>
+            </div>
+          </section>
+        )}
+
+        <section className={`${panelClass} p-4 sm:p-5`}>
+          <SectionHeader icon={<Zap className="h-5 w-5" />} title="Fantasy scoring" description="Choose which owned players count and, for football, which scoring ruleset drives automatic points." />
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>Counting roster</label>
+              <select className={`${inputClass} mt-2`} value={scoringRosterType} onChange={(e) => setScoringRosterType(e.target.value as 'TOP_11' | 'ALL_PLAYERS')}>
+                <option value="TOP_11">Starting / active lineup only</option>
+                <option value="ALL_PLAYERS">Entire squad</option>
+              </select>
+            </div>
+            {isFootball && (
+              <div>
+                <label className={labelClass}>Football scoring system</label>
+                <select className={`${inputClass} mt-2`} value={footballScoringRuleset} onChange={(e) => setFootballScoringRuleset(e.target.value as 'CLASSIC_FPL' | 'AUCTIONROOM_CUSTOM')}>
+                  <option value="CLASSIC_FPL">Classic FPL</option>
+                  <option value="AUCTIONROOM_CUSTOM">AuctionVerse Custom</option>
+                </select>
+                <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">Changing this recalculates synced football points for the league.</p>
+              </div>
+            )}
+          </div>
+          <div className="mt-4 border border-[var(--border)] bg-[var(--canvas)] p-3 text-xs leading-5 text-[var(--text-muted)]">
+            Captain = <strong className="text-[var(--text-primary)]">2×</strong> and Vice-Captain = <strong className="text-[var(--text-primary)]">1.5×</strong>. Match scoring begins only after the league becomes Season Active.
+          </div>
+        </section>
+
+        <section className={`${panelClass} p-4 sm:p-5`}>
+          <SectionHeader icon={<ArrowLeftRight className="h-5 w-5" />} title="Transfers & waivers" description="Season-management controls for roster changes after the auction or draft is complete." />
+          <div className="mt-4 space-y-4">
+            <Toggle enabled={tradesEnabled} onClick={() => setTradesEnabled(!tradesEnabled)} label="Player trading" description="Allow player-for-player trades. No purse or budget exchange." />
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div><label className={labelClass}>Waiver purse</label><input type="number" min={0} className={`${inputClass} mt-2`} value={waiverBudget} onChange={(e) => setWaiverBudget(Number(e.target.value))} /></div>
+              <div><label className={labelClass}>Weekly waiver limit</label><input type="number" min={0} className={`${inputClass} mt-2`} value={weeklyWaiverLimit} onChange={(e) => setWeeklyWaiverLimit(Number(e.target.value))} /></div>
+              <div><label className={labelClass}>Waiver lock (hours)</label><div className="relative mt-2"><Clock className="absolute left-3 top-3.5 h-4 w-4 text-[var(--text-muted)]" /><input type="number" min={0} className={`${inputClass} pl-9`} value={waiverLockHours} onChange={(e) => setWaiverLockHours(Number(e.target.value))} /></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section className={`${panelClass} p-4 sm:p-5`}>
+          <div className="flex items-start gap-3">
+            <RotateCcw className="mt-0.5 h-5 w-5 text-[var(--accent)]" />
+            <div>
+              <h2 className="text-sm font-black uppercase tracking-[0.08em] text-[var(--text-primary)]">What changes immediately?</h2>
+              <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">League name, roster rules, scoring rules, trades and waiver settings update for everyone after save. Existing purchased/drafted players are not deleted by this page.</p>
+            </div>
+          </div>
+        </section>
+
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border)] bg-[var(--canvas)]/95 px-3 py-3 backdrop-blur sm:px-4">
+          <div className="mx-auto flex max-w-5xl items-center justify-end gap-2">
+            <button type="button" onClick={() => setCurrentTab('lobby')} className="min-h-[44px] border border-[var(--border)] px-4 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)]">Cancel</button>
+            <button type="submit" disabled={isSaving} className="inline-flex min-h-[44px] min-w-[180px] items-center justify-center gap-2 bg-[var(--accent)] px-5 text-xs font-black text-black disabled:opacity-50">
+              {isSaving ? <><RefreshCw className="h-4 w-4 animate-spin" /> Saving…</> : <><Save className="h-4 w-4" /> Save settings</>}
             </button>
           </div>
         </div>
