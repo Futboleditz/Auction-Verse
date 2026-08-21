@@ -12,6 +12,7 @@ import {
   fetchUserTeamInLeagueFromDb,
 } from '../lib/db';
 import { WaiverBidding } from './WaiverBidding';
+import { TradeCenterPanel } from './TradeCenterPanel';
 
 interface AuctionLeaguePageProps {
   activeLeague: League;
@@ -165,19 +166,7 @@ export const AuctionLeaguePage: React.FC<AuctionLeaguePageProps> = ({
           )}
 
           {hubTab === 'trades' && (
-            <div className="grid gap-3 lg:grid-cols-2">
-              <div className="border border-[var(--border)] bg-[var(--main-surface)] p-5">
-                <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Trade Center</div>
-                <h3 className="mt-2 text-xl font-black text-white">Propose a player-for-player trade</h3>
-                <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">Trade controls remain manager-specific. Other managers cannot browse your private negotiations.</p>
-                <button onClick={() => setCurrentTab('roster')} className="mt-4 min-h-[42px] border border-[var(--accent)] bg-[var(--accent)] px-4 text-[10px] font-black uppercase tracking-[0.09em] text-[#080a08]">Open Trade Center</button>
-              </div>
-              <div className="border border-[var(--border)] bg-[var(--main-surface)] p-5">
-                <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Your Trade History</div>
-                <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">Only transactions involving your manager account belong here. No league-wide private trade history is exposed.</p>
-                <div className="mt-4 border-t border-[var(--border)] pt-4 text-xs text-[var(--text-muted)]">No persisted trade history is available yet.</div>
-              </div>
-            </div>
+            <TradeCenterPanel leagueId={activeLeague.id} user={user} enabled={activeLeague.tradesEnabled !== false} />
           )}
         </section>
       )}
