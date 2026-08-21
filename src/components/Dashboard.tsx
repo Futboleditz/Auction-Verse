@@ -1,23 +1,20 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
-import { Activity, Check, Copy, Gauge, Shield, Trophy, Users, Wallet, Zap } from 'lucide-react';
-import { League, Team, Player } from '../types';
-import { Profile } from '../lib/supabase';
 import {
-  DbLeague,
-  JoinedTeamWithManager,
-  DetailedAuctionBid,
-  fetchTeamsWithManagersFromDb,
-  fetchProfileByIdFromDb,
-  fetchUserLeaguesFromDb,
-  fetchRecentBidsForLeagueFromDb,
-} from '../lib/db';
-import { Button } from './ui/Button';
-import { getSportTerminology } from '../lib/utils';
-
-const Panel = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <div className={`bg-[var(--main-surface)] border border-[var(--border)] ${className}`}>{children}</div>
-);
+  Archive,
+  ArrowRight,
+  CalendarClock,
+  CheckCircle2,
+  Clock3,
+  Compass,
+  LogIn,
+  Plus,
+  Radio,
+  Trophy,
+} from 'lucide-react';
+import { League, Player, Team } from '../types';
+import { Profile, supabase } from '../lib/supabase';
+import { DbLeague, fetchUserLeaguesFromDb } from '../lib/db';
 
 interface DashboardProps {
   activeLeague: League | null;
@@ -32,164 +29,338 @@ interface DashboardProps {
   setActiveLeagueId: (id: string) => void;
 }
 
+type TournamentStatus = 'LIVE' | 'UPCOMING' | 'COMPLETED';
+
+type DashboardTournament = {
+  id: string;
+  name: string;
+  season_label: string | null;
+  dashboard_status: TournamentStatus;
+  is_launch_available: boolean;
+};
+
+const SectionHeading = ({
+  eyebrow,
+  title,
+  description,
+  icon: Icon,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  icon: React.ElementType;
+}) => (
+  <div className="mb-4 flex items-start justify-between gap-4">
+    <div>
+      <div className="mb-1.5 flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.18em] text-[var(--accent)]">
+        <Icon className="h-3.5 w-3.5" />
+        {eyebrow}
+      </div>
+      <h2 className="text-xl font-black tracking-[-0.025em] text-white sm:text-2xl">{title}</h2>
+      <p className="mt-1 max-w-2xl text-xs leading-5 text-[var(--text-secondary)]">{description}</p>
+    </div>
+  </div>
+);
+
+const TournamentMark = ({ name }: { name: string }) => {
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase();
+
+  return (
+    <div className="grid h-12 w-12 shrink-0 place-items-center border border-[var(--border)] bg-[#0b0e11] text-sm font-black tracking-[0.08em] text-white">
+      {initials || 'AV'}
+    </div>
+  );
+};
+
 export const Dashboard: React.FC<DashboardProps> = ({
-  activeLeague,
-  myTeam,
   setCurrentTab,
   onOpenCreateLeague,
   onOpenJoinLeague,
   user,
+  setActiveLeagueId,
 }) => {
+  const [tournaments, setTournaments] = useState<DashboardTournament[]>([]);
   const [userLeagues, setUserLeagues] = useState<DbLeague[]>([]);
-  const [leagueTeams, setLeagueTeams] = useState<JoinedTeamWithManager[]>([]);
-  const [recentBids, setRecentBids] = useState<DetailedAuctionBid[]>([]);
-  const [isCopied, setIsCopied] = useState(false);
-  const [commissionerName, setCommissionerName] = useState('Host');
-
-  const terms = getSportTerminology(activeLeague?.sport || '');
+  const [isLoading, setIsLoading] = useState(true);
 
   const loadDashboardData = useCallback(async () => {
-    if (user?.id) {
-      const dbLeagues = await fetchUserLeaguesFromDb(user.id);
-      setUserLeagues(dbLeagues);
-    }
+    setIsLoading(true);
 
-    if (activeLeague?.id) {
-      const teamsWithMgrs = await fetchTeamsWithManagersFromDb(activeLeague.id);
-      setLeagueTeams(teamsWithMgrs);
-      const bids = await fetchRecentBidsForLeagueFromDb(activeLeague.id, 8);
-      setRecentBids(bids);
+    try {
+      const tournamentPromise = supabase
+        .from('football_competitions')
+        .select('id, name, season_label, dashboard_status, dashboard_visible, is_launch_available')
+        .eq('dashboard_visible', true)
+        .order('name', { ascending: true });
 
-      if (activeLeague.commissionerId) {
-        const commProf = await fetchProfileByIdFromDb(activeLeague.commissionerId);
-        if (commProf) setCommissionerName(commProf);
+      const leaguePromise = user?.id ? fetchUserLeaguesFromDb(user.id) : Promise.resolve([] as DbLeague[]);
+      const [{ data, error }, leagues] = await Promise.all([tournamentPromise, leaguePromise]);
+
+      if (error) {
+        console.warn('[Dashboard] Tournament catalog error:', error.message);
+        setTournaments([]);
+      } else {
+        setTournaments((data || []) as DashboardTournament[]);
       }
+
+      setUserLeagues(leagues || []);
+    } catch (error) {
+      console.error('[Dashboard] Failed to load tournament dashboard:', error);
+      setTournaments([]);
+      setUserLeagues([]);
+    } finally {
+      setIsLoading(false);
     }
-  }, [user?.id, activeLeague?.id, activeLeague?.commissionerId]);
+  }, [user?.id]);
 
   useEffect(() => {
     loadDashboardData();
   }, [loadDashboardData]);
 
-  const handleCopyInviteCode = () => {
-    if (!activeLeague?.inviteCode) return;
-    navigator.clipboard.writeText(activeLeague.inviteCode);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 1800);
+  const liveTournaments = useMemo(
+    () => tournaments.filter((tournament) => tournament.dashboard_status === 'LIVE'),
+    [tournaments],
+  );
+
+  const upcomingTournaments = useMemo(
+    () => tournaments.filter((tournament) => tournament.dashboard_status === 'UPCOMING'),
+    [tournaments],
+  );
+
+  const completedTournaments = useMemo(
+    () => tournaments.filter((tournament) => tournament.dashboard_status === 'COMPLETED'),
+    [tournaments],
+  );
+
+  const joinedLiveTournaments = useMemo(() => {
+    if (!user?.id) return [];
+
+    return liveTournaments
+      .map((tournament) => {
+        const matchingLeagues = userLeagues.filter(
+          (league) => league.football_competition_id === tournament.id,
+        );
+        return { tournament, leagues: matchingLeagues };
+      })
+      .filter((entry) => entry.leagues.length > 0);
+  }, [liveTournaments, userLeagues, user?.id]);
+
+  const openJoinedTournament = (leagues: DbLeague[]) => {
+    const preferredLeague =
+      leagues.find((league) => league.status === 'SEASON_ACTIVE') ||
+      leagues.find((league) => league.status === 'LIVE_AUCTION') ||
+      leagues[0];
+
+    if (!preferredLeague) return;
+    setActiveLeagueId(preferredLeague.id);
+    setCurrentTab(leagues.length > 1 ? 'leagues' : 'lobby');
   };
 
-  if (!activeLeague) {
+  if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto py-20 px-4">
-        <Panel className="p-8 sm:p-12 text-center border-t-2 border-t-[var(--accent)]">
-          <div className="w-14 h-14 mx-auto mb-5 border border-[var(--border)] bg-[var(--secondary-surface)] flex items-center justify-center">
-            <Shield className="w-6 h-6 text-[var(--accent)]" />
+      <div className="space-y-8 py-2 animate-pulse">
+        <div className="border border-[var(--border)] bg-[var(--primary-bg)] p-6 sm:p-8">
+          <div className="h-3 w-28 bg-[var(--secondary-surface)]" />
+          <div className="mt-4 h-10 w-2/3 max-w-xl bg-[var(--secondary-surface)]" />
+          <div className="mt-3 h-4 w-1/2 max-w-md bg-[var(--secondary-surface)]" />
+        </div>
+        {[1, 2, 3].map((section) => (
+          <div key={section}>
+            <div className="mb-4 h-7 w-52 bg-[var(--secondary-surface)]" />
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {[1, 2, 3].map((card) => (
+                <div key={card} className="h-48 border border-[var(--border)] bg-[var(--main-surface)]" />
+              ))}
+            </div>
           </div>
-          <p className="text-[10px] uppercase tracking-[0.25em] text-[var(--accent)] font-black mb-2">Auction Verse</p>
-          <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-[var(--text-primary)]">Build Your First League</h2>
-          <p className="mt-3 text-sm text-[var(--text-secondary)] max-w-xl mx-auto">Create a private competition or enter an invite code to join an existing room.</p>
-          <div className="mt-7 flex flex-col sm:flex-row justify-center gap-3">
-            <Button onClick={onOpenCreateLeague}>Create League</Button>
-            <Button variant="secondary" onClick={() => onOpenJoinLeague()}>Join League</Button>
-          </div>
-        </Panel>
+        ))}
       </div>
     );
   }
 
-  const isLive = activeLeague.status === 'LIVE_AUCTION';
-  const statusLabel = activeLeague.status.replaceAll('_', ' ');
-
   return (
-    <div className="space-y-5">
-      <section className="relative overflow-hidden border border-[var(--border)] bg-[var(--primary-bg)]">
-        <div className="absolute inset-y-0 left-0 w-1.5 bg-[var(--accent)]" />
-        <div className="p-5 sm:p-7 lg:p-8 grid lg:grid-cols-[1fr_auto] gap-6 items-end">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap mb-4">
-              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--accent)]">{activeLeague.sport}</span>
-              <span className="w-1 h-1 bg-[var(--text-muted)] rounded-full" />
-              <span className={`text-[10px] font-black uppercase tracking-[0.18em] ${isLive ? 'text-[var(--critical)]' : 'text-[var(--text-secondary)]'}`}>{statusLabel}</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-[-0.04em] text-[var(--text-primary)] leading-none truncate">{activeLeague.name}</h1>
-            <div className="mt-4 flex items-center gap-3 text-xs text-[var(--text-secondary)] flex-wrap">
-              <span>Commissioner <strong className="text-[var(--text-primary)]">{commissionerName}</strong></span>
-              <span className="hidden sm:inline text-[var(--text-muted)]">•</span>
-              <span>{userLeagues.length} league{userLeagues.length === 1 ? '' : 's'} in your account</span>
-            </div>
+    <div className="space-y-9 pb-10">
+      <section className="relative overflow-hidden border border-[var(--border)] bg-[var(--primary-bg)] px-5 py-7 sm:px-7 sm:py-9 lg:px-9">
+        <div className="absolute inset-y-0 left-0 w-1 bg-[var(--accent)]" />
+        <div className="max-w-3xl">
+          <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.2em] text-[var(--accent)]">
+            <Trophy className="h-3.5 w-3.5" /> Tournament Hub
           </div>
-
-          <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-2 w-full lg:w-auto">
-            <Button onClick={() => setCurrentTab(isLive ? 'auction' : 'lobby')} className="bg-[var(--accent)] text-[var(--canvas)] hover:bg-[var(--accent-hover)] font-black uppercase tracking-wider">
-              {isLive ? <Zap className="w-4 h-4 mr-2" /> : <Trophy className="w-4 h-4 mr-2" />}
-              {isLive ? 'Enter Auction' : 'Open League'}
-            </Button>
-            <Button variant="secondary" onClick={handleCopyInviteCode} className="font-bold uppercase tracking-wider">
-              {isCopied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
-              {isCopied ? 'Copied' : activeLeague.inviteCode}
-            </Button>
+          <h1 className="mt-3 text-3xl font-black tracking-[-0.04em] text-white sm:text-5xl">Find your next competition.</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+            Follow the tournaments you are already playing, discover competitions that are live now, and see what is coming next.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <button
+              onClick={onOpenCreateLeague}
+              className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--accent)] bg-[var(--accent)] px-4 text-[10px] font-black uppercase tracking-[0.09em] text-[#080a08] transition hover:bg-[var(--accent-hover)]"
+            >
+              <Plus className="h-3.5 w-3.5" /> Create League
+            </button>
+            <button
+              onClick={() => onOpenJoinLeague()}
+              className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] bg-[var(--secondary-surface)] px-4 text-[10px] font-black uppercase tracking-[0.09em] text-white transition hover:border-[var(--accent)]/45"
+            >
+              <LogIn className="h-3.5 w-3.5" /> Join League
+            </button>
           </div>
         </div>
       </section>
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 border-y border-l border-[var(--border)] bg-[var(--main-surface)]">
-        {[
-          { label: 'Teams Joined', value: `${leagueTeams.length}/${activeLeague.maxTeams}`, icon: Users },
-          { label: 'Your Budget', value: `${myTeam?.remaining_budget ?? 0} ${terms.currencyUnit}`, icon: Wallet },
-          { label: 'Squad Limit', value: `${activeLeague.maxSquadSize}`, icon: Gauge },
-          { label: 'Invite Code', value: activeLeague.inviteCode, icon: Copy },
-        ].map(({ label, value, icon: Icon }) => (
-          <div key={label} className="p-4 sm:p-5 border-r border-b xl:border-b-0 border-[var(--border)] min-w-0">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[9px] uppercase tracking-[0.17em] font-black text-[var(--text-muted)]">{label}</span>
-              <Icon className="w-4 h-4 text-[var(--accent)] shrink-0" />
-            </div>
-            <div className="mt-3 text-xl sm:text-2xl font-black text-[var(--text-primary)] truncate">{value}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid lg:grid-cols-[1.45fr_0.55fr] gap-5">
-        <Panel>
-          <div className="px-4 sm:px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-[var(--accent)]" />
-              <h2 className="text-xs font-black uppercase tracking-[0.18em] text-[var(--text-primary)]">Market Activity</h2>
-            </div>
-            <span className="text-[9px] uppercase tracking-widest text-[var(--text-muted)]">Latest bids</span>
-          </div>
-
-          {recentBids.length ? (
-            <div className="divide-y divide-[var(--border)]">
-              {recentBids.map((bid, index) => (
-                <div key={bid.id} className="grid grid-cols-[32px_1fr_auto] sm:grid-cols-[36px_1fr_auto_160px] items-center gap-3 px-4 sm:px-5 py-3.5 hover:bg-[var(--secondary-surface)] transition-colors">
-                  <div className="text-[10px] font-black text-[var(--text-muted)] tabular-nums">{String(index + 1).padStart(2, '0')}</div>
-                  <div className="min-w-0">
-                    <div className="font-extrabold text-sm text-[var(--text-primary)] truncate">{bid.player_name}</div>
-                    <div className="sm:hidden text-[10px] uppercase tracking-wider text-[var(--text-muted)] truncate">{bid.team_name}</div>
-                  </div>
-                  <div className="font-mono font-black text-sm text-[var(--accent)] whitespace-nowrap">{Number(bid.bid_amount).toFixed(1)} {terms.currencyUnit}</div>
-                  <div className="hidden sm:block text-right text-[10px] uppercase tracking-wider font-bold text-[var(--text-secondary)] truncate">{bid.team_name}</div>
+      {joinedLiveTournaments.length > 0 && (
+        <section>
+          <SectionHeading
+            eyebrow="Your competitions"
+            title="Your Live Tournaments"
+            description="Only tournaments where you currently have a joined AuctionVerse league appear here."
+            icon={Radio}
+          />
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {joinedLiveTournaments.map(({ tournament, leagues }) => (
+              <button
+                key={tournament.id}
+                onClick={() => openJoinedTournament(leagues)}
+                className="group flex min-h-[176px] flex-col justify-between border border-[var(--border)] bg-[var(--main-surface)] p-5 text-left transition hover:border-[var(--accent)]/55 hover:bg-[var(--secondary-surface)]"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <TournamentMark name={tournament.name} />
+                  <span className="inline-flex items-center gap-1.5 border border-red-500/25 bg-red-500/10 px-2 py-1 text-[8px] font-black uppercase tracking-[0.12em] text-red-400">
+                    <span className="h-1.5 w-1.5 rounded-full bg-red-400" /> Live
+                  </span>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="p-10 text-center text-sm text-[var(--text-muted)]">No bidding activity yet.</div>
-          )}
-        </Panel>
+                <div className="mt-5">
+                  <div className="text-lg font-black tracking-[-0.02em] text-white">{tournament.name}</div>
+                  <div className="mt-1 flex items-center justify-between gap-3">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.11em] text-[var(--text-muted)]">
+                      {tournament.season_label || 'Current season'} · {leagues.length} joined league{leagues.length === 1 ? '' : 's'}
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-[var(--accent)] transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
-        <Panel className="p-5 sm:p-6 flex flex-col justify-between min-h-[220px]">
-          <div>
-            <p className="text-[9px] uppercase tracking-[0.2em] font-black text-[var(--accent)]">Command Center</p>
-            <h3 className="mt-2 text-2xl font-black uppercase tracking-tight text-[var(--text-primary)]">Your League</h3>
-            <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">Jump straight into the room, review your squad, or manage the competition from one place.</p>
+      <section>
+        <SectionHeading
+          eyebrow="Live now"
+          title="Live Competitions"
+          description="Tournaments currently open on AuctionVerse. Start a new league or join one with an invite code."
+          icon={Compass}
+        />
+        {liveTournaments.length > 0 ? (
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {liveTournaments.map((tournament) => (
+              <div key={tournament.id} className="flex min-h-[210px] flex-col justify-between border border-[var(--border)] bg-[var(--main-surface)] p-5">
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <TournamentMark name={tournament.name} />
+                    <span className="inline-flex items-center gap-1.5 border border-[var(--accent)]/25 bg-[var(--accent)]/8 px-2 py-1 text-[8px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">
+                      <Radio className="h-3 w-3" /> Live now
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-xl font-black tracking-[-0.025em] text-white">{tournament.name}</h3>
+                  <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    Football · {tournament.season_label || 'Current season'}
+                  </p>
+                </div>
+
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  <button
+                    onClick={onOpenCreateLeague}
+                    className="min-h-[40px] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[9px] font-black uppercase tracking-[0.08em] text-[#080a08] transition hover:bg-[var(--accent-hover)]"
+                  >
+                    Create League
+                  </button>
+                  <button
+                    onClick={() => onOpenJoinLeague()}
+                    className="min-h-[40px] border border-[var(--border)] bg-[var(--secondary-surface)] px-3 text-[9px] font-black uppercase tracking-[0.08em] text-white transition hover:border-[var(--accent)]/45"
+                  >
+                    Join League
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-2">
-            <button onClick={() => setCurrentTab('lobby')} className="border border-[var(--border)] bg-[var(--secondary-surface)] hover:border-[var(--accent)] px-3 py-3 text-[10px] font-black uppercase tracking-wider text-[var(--text-primary)] transition-colors">Lobby</button>
-            <button onClick={() => setCurrentTab('roster')} className="border border-[var(--border)] bg-[var(--secondary-surface)] hover:border-[var(--accent)] px-3 py-3 text-[10px] font-black uppercase tracking-wider text-[var(--text-primary)] transition-colors">My Squad</button>
+        ) : (
+          <div className="border border-[var(--border)] bg-[var(--main-surface)] p-8 text-sm text-[var(--text-muted)]">No tournaments are live right now.</div>
+        )}
+      </section>
+
+      <section>
+        <SectionHeading
+          eyebrow="Next up"
+          title="Upcoming Tournaments"
+          description="These competitions are listed for visibility only. They become interactive when AuctionVerse marks them live."
+          icon={CalendarClock}
+        />
+        {upcomingTournaments.length > 0 ? (
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {upcomingTournaments.map((tournament) => (
+              <div key={tournament.id} className="flex min-h-[180px] cursor-default flex-col justify-between border border-[var(--border)] bg-[var(--main-surface)] p-5 opacity-80">
+                <div className="flex items-start justify-between gap-4">
+                  <TournamentMark name={tournament.name} />
+                  <span className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--secondary-surface)] px-2 py-1 text-[8px] font-black uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    <Clock3 className="h-3 w-3" /> Upcoming
+                  </span>
+                </div>
+                <div className="mt-5">
+                  <h3 className="text-lg font-black tracking-[-0.02em] text-white">{tournament.name}</h3>
+                  <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.11em] text-[var(--text-muted)]">
+                    Football · {tournament.season_label || 'Upcoming season'}
+                  </p>
+                  <div className="mt-4 border-t border-[var(--border)] pt-3 text-[9px] font-black uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                    Available when tournament goes live
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
-        </Panel>
-      </div>
+        ) : (
+          <div className="border border-[var(--border)] bg-[var(--main-surface)] p-8 text-sm text-[var(--text-muted)]">No upcoming tournaments announced yet.</div>
+        )}
+      </section>
+
+      <section>
+        <SectionHeading
+          eyebrow="Archive"
+          title="Completed Tournaments"
+          description="Only finished real-world tournaments appear here. Completed user leagues do not create tournament cards."
+          icon={Archive}
+        />
+        {completedTournaments.length > 0 ? (
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {completedTournaments.map((tournament) => (
+              <div key={tournament.id} className="flex min-h-[168px] flex-col justify-between border border-[var(--border)] bg-[var(--main-surface)] p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <TournamentMark name={tournament.name} />
+                  <span className="inline-flex items-center gap-1.5 border border-emerald-500/20 bg-emerald-500/8 px-2 py-1 text-[8px] font-black uppercase tracking-[0.12em] text-emerald-400">
+                    <CheckCircle2 className="h-3 w-3" /> Completed
+                  </span>
+                </div>
+                <div className="mt-5">
+                  <h3 className="text-lg font-black tracking-[-0.02em] text-white">{tournament.name}</h3>
+                  <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.11em] text-[var(--text-muted)]">
+                    {tournament.season_label || 'Completed tournament'}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="border border-[var(--border)] bg-[var(--main-surface)] p-7 text-xs text-[var(--text-muted)]">
+            Completed tournaments will appear here automatically once their tournament status is moved to completed.
+          </div>
+        )}
+      </section>
     </div>
   );
 };
