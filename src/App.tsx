@@ -26,7 +26,7 @@ import { JoinLeagueModal } from './components/JoinLeagueModal';
 import { UserAuthModal } from './components/UserAuthModal';
 import { League, Player, Team } from './types';
 import { supabase, ensureUserProfile, Profile } from './lib/supabase';
-import { fetchLeaguesFromDb, createLeagueInDb, DbLeague } from './lib/db';
+import { fetchLeaguesFromDb, createLeagueInDb, DbLeague, fetchUserTeamInLeagueFromDb } from './lib/db';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
@@ -34,7 +34,7 @@ export default function App() {
   const [leagues, setLeagues] = useState<League[]>([]);
   const [activeLeagueId, setActiveLeagueId] = useState<string | null>(null);
   const [teams, setTeams] = useState<Team[]>([]);
-  const [players, setPlayers] = useState<Player[]>([]);
+  const [players] = useState<Player[]>([]);
   const [isCreateLeagueOpen, setIsCreateLeagueOpen] = useState<boolean>(false);
   const [isJoinLeagueOpen, setIsJoinLeagueOpen] = useState<boolean>(false);
   const [joinInviteCode, setJoinInviteCode] = useState<string>('');
@@ -87,6 +87,7 @@ export default function App() {
         setLeagues(mappedLeagues);
         return mappedLeagues;
       }
+      setLeagues([]);
     } catch (err) {
       console.error('[App] Error refreshing leagues list:', err);
     }
@@ -98,6 +99,32 @@ export default function App() {
   const handleOpenJoinLeague = (code?: string) => { setJoinInviteCode(code || ''); setIsJoinLeagueOpen(true); };
   const handleSuccessJoined = async () => { await refreshLeaguesList(); if (selectedTournament) setCurrentTab('tournament'); else setCurrentTab('leagues'); };
   const activeLeague = leagues.find((l) => l.id === activeLeagueId) || null;
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadMyTeam = async () => {
+      if (!activeLeague?.id || !user?.id) { setTeams([]); return; }
+      const row = await fetchUserTeamInLeagueFromDb(activeLeague.id, user.id);
+      if (cancelled) return;
+      if (!row) { setTeams([]); return; }
+      const mapped: Team = {
+        id: row.id,
+        leagueId: row.league_id,
+        managerName: profile?.username || user.email?.split('@')[0] || 'Manager',
+        teamName: row.team_name,
+        avatar: row.team_logo_url || '',
+        budget: Number(row.budget || 0),
+        remainingBudget: Number(row.remaining_budget || 0),
+        playersCount: Number(row.players_count || 0),
+        maxPlayers: activeLeague.maxSquadSize,
+        playerIds: [],
+        isReady: Boolean(row.is_ready),
+      };
+      setTeams([mapped]);
+    };
+    loadMyTeam();
+    return () => { cancelled = true; };
+  }, [activeLeague?.id, activeLeague?.maxSquadSize, user?.id, user?.email, profile?.username]);
 
   useEffect(() => {
     if (!activeLeague) return;
@@ -112,7 +139,7 @@ export default function App() {
     max_squad_size: activeLeague.maxSquadSize,
     sport: activeLeague.sport === 'Football' ? 'FOOTBALL' : activeLeague.sport === 'BGMI' ? 'BGMI' : activeLeague.sport === 'Free Fire' ? 'FREE_FIRE' : 'CRICKET',
   } as unknown as DbLeague) : null;
-  const myTeam = teams.find((t) => t.id === 'team-1') || null;
+  const myTeam = teams[0] || null;
 
   const handleCreateLeague = async (newLeague: League) => {
     const sportDbMap: Record<string, 'FOOTBALL' | 'CRICKET' | 'BGMI' | 'FREE_FIRE'> = { Football: 'FOOTBALL', Cricket: 'CRICKET', BGMI: 'BGMI', 'Free Fire': 'FREE_FIRE' };
@@ -146,10 +173,7 @@ export default function App() {
 
     if (newLeague.sport === 'Football' && newLeague.mode === 'AUCTION') {
       if (!newLeague.initialPlayerPoolIds?.length) throw new Error('Select at least one player for the auction pool.');
-      const { error: poolError } = await supabase.rpc('save_league_player_pool', {
-        p_league_id: savedDbLeague.id,
-        p_player_ids: newLeague.initialPlayerPoolIds,
-      });
+      const { error: poolError } = await supabase.rpc('save_league_player_pool', { p_league_id: savedDbLeague.id, p_player_ids: newLeague.initialPlayerPoolIds });
       if (poolError) throw poolError;
     }
 
@@ -179,7 +203,6 @@ export default function App() {
       {currentTab === 'summary' && activeLeague && <AuctionSummary activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} />}
       {currentTab === 'fantasy' && activeLeague && ((activeLeague.sport || '').toUpperCase().includes('CRICKET') ? <CricketFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /> : (activeLeague.sport || '').toUpperCase().includes('BGMI') ? <BgmiFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /> : (activeLeague.sport || '').toUpperCase().replace('_', ' ').includes('FREE FIRE') ? <FreeFireFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /> : <FootballFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} />)}
       {currentTab === 'leagues' && <LeagueHub leagues={leagues} activeLeagueId={activeLeagueId || ''} setActiveLeagueId={setActiveLeagueId} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} setCurrentTab={setTab} />}
-
       <CreateLeagueModal isOpen={isCreateLeagueOpen} onClose={() => setIsCreateLeagueOpen(false)} onCreateLeague={handleCreateLeague} presetCompetition={selectedTournament ? { id: selectedTournament.id, name: selectedTournament.name } : null} />
       <JoinLeagueModal isOpen={isJoinLeagueOpen} onClose={() => setIsJoinLeagueOpen(false)} user={user} onOpenAuthModal={() => setIsAuthModalOpen(true)} onSuccessJoined={handleSuccessJoined} initialInviteCode={joinInviteCode} />
       <UserAuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} user={user} profile={profile} onProfileUpdated={(updatedProfile) => setProfile(updatedProfile)} />
