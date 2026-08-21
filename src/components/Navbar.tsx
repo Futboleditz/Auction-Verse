@@ -3,15 +3,11 @@ import {
   Activity,
   Bell,
   BookOpen,
-  Compass,
   Gavel,
   LogIn,
   Plus,
   Settings,
-  Shield,
-  Trophy,
   User as UserIcon,
-  Users,
   X,
 } from 'lucide-react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
@@ -69,18 +65,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: '2', title: activeLeague?.name || 'Active League', desc: `Status: ${activeLeague?.status?.replace('_', ' ') || 'UPCOMING'}`, time: 'Live' },
   ];
 
-  const fantasyAvailable = Boolean(activeLeague);
-
   const tabs = [
     { id: 'dashboard', label: 'Dashboard', icon: Activity, requiresLeague: false },
-    { id: 'leagues', label: 'My Leagues', icon: Shield, requiresLeague: false },
-    { id: 'lobby', label: 'League Hub', icon: Trophy, requiresLeague: true },
     { id: 'auction', label: 'Auctions', icon: Gavel, badge: activeLeague?.status === 'LIVE_AUCTION' ? 'LIVE' : undefined, requiresLeague: true },
     { id: 'draft', label: 'Drafts', icon: Gavel, requiresLeague: true },
-    ...(fantasyAvailable ? [{ id: 'fantasy', label: 'Fantasy', icon: Trophy, requiresLeague: true }] : []),
-    { id: 'roster', label: 'My Squad', icon: Users, requiresLeague: true },
-    { id: 'summary', label: 'Standings', icon: Trophy, requiresLeague: true },
-    { id: 'catalog', label: 'Player Pool', icon: Compass, requiresLeague: true },
     { id: 'rules', label: 'Rules', icon: BookOpen, requiresLeague: true },
     { id: 'settings', label: 'Settings', icon: Settings, requiresLeague: false },
   ];
