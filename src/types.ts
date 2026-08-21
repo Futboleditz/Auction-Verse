@@ -13,7 +13,7 @@ export interface Player {
   sport: SportType;
   realTeam: string;
   countryOrCity?: string;
-  basePrice: number; // In millions or points
+  basePrice: number;
   currentBid: number;
   highestBidderTeamId: string | null;
   status: 'UNSOLD' | 'ON_BLOCK' | 'SOLD';
@@ -35,7 +35,7 @@ export interface Team {
   managerName: string;
   teamName: string;
   avatar: string;
-  budget: number; // Original budget
+  budget: number;
   remainingBudget: number;
   playersCount: number;
   maxPlayers: number;
@@ -68,6 +68,7 @@ export interface League {
   weeklyWaiverLimit?: number;
   waiverLockHours?: number;
   footballCompetitionId?: string | null;
+  initialPlayerPoolIds?: string[];
   createdAt: string;
 }
 
