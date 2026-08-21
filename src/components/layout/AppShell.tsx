@@ -52,6 +52,15 @@ export const AppShell = ({
       <main className="relative mx-auto w-full max-w-[1500px] px-3 py-4 sm:px-5 sm:py-5 lg:px-7 lg:py-6">
         {children}
       </main>
+      <footer className="relative border-t border-[var(--border)] bg-[var(--primary-bg)]">
+        <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-3 px-3 py-5 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-5 lg:px-7">
+          <span>© 2026 AuctionVerse</span>
+          <div className="flex items-center gap-4">
+            <a href="/privacy/" className="transition-colors hover:text-white">Privacy Policy</a>
+            <a href="/terms/" className="transition-colors hover:text-white">Terms of Service</a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
