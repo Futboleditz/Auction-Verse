@@ -42,6 +42,11 @@ const getTournamentImage = (name: string) => {
   return null;
 };
 
+const isPremierLeagueTournament = (name: string) => name.trim().toLowerCase().includes('premier league');
+const isLaLigaTournament = (name: string) => {
+  const normalized = name.trim().toLowerCase();
+  return normalized.includes('la liga') || normalized.includes('laliga');
+};
 const isUclTournament = (name: string) => {
   const normalized = name.trim().toLowerCase();
   return normalized.includes('champions league') || normalized === 'ucl' || normalized.includes('uefa champions');
@@ -76,7 +81,38 @@ const UclStarRing = () => {
   );
 };
 
+const EnglandFlag = () => (
+  <svg viewBox="0 0 60 40" className="h-8 w-10 overflow-hidden rounded-[4px] shadow-sm" aria-hidden="true">
+    <rect width="60" height="40" fill="#fff" />
+    <rect x="25" width="10" height="40" fill="#CE1124" />
+    <rect y="15" width="60" height="10" fill="#CE1124" />
+  </svg>
+);
+
+const SpainFlag = () => (
+  <svg viewBox="0 0 60 40" className="h-8 w-10 overflow-hidden rounded-[4px] shadow-sm" aria-hidden="true">
+    <rect width="60" height="40" fill="#AA151B" />
+    <rect y="10" width="60" height="20" fill="#F1BF00" />
+  </svg>
+);
+
 const TournamentMark = ({ name }: { name: string }) => {
+  if (isPremierLeagueTournament(name)) {
+    return (
+      <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-[#0B1119]/90 shadow-[0_0_24px_rgba(206,17,36,0.2)] backdrop-blur-sm">
+        <EnglandFlag />
+      </div>
+    );
+  }
+
+  if (isLaLigaTournament(name)) {
+    return (
+      <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-[#0B1119]/90 shadow-[0_0_24px_rgba(241,191,0,0.18)] backdrop-blur-sm">
+        <SpainFlag />
+      </div>
+    );
+  }
+
   if (isUclTournament(name)) {
     return (
       <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-[#0B1119]/90 text-white shadow-[0_0_24px_rgba(5,108,237,0.22)] backdrop-blur-sm">
