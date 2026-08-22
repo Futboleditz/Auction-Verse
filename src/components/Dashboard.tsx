@@ -32,11 +32,13 @@ type DashboardTournament = {
 
 const PREMIER_LEAGUE_IMAGE = 'https://images.unsplash.com/photo-1610201417828-29dd1173d62f?auto=format&fit=crop&fm=jpg&q=80&w=1600';
 const LA_LIGA_IMAGE = 'https://images.pexels.com/photos/270085/pexels-photo-270085.jpeg?auto=compress&cs=tinysrgb&w=1200';
+const UCL_IMAGE = '/ucl-stadium.svg';
 
 const getTournamentImage = (name: string) => {
   const normalized = name.trim().toLowerCase();
   if (normalized.includes('premier league')) return PREMIER_LEAGUE_IMAGE;
   if (normalized.includes('la liga') || normalized.includes('laliga')) return LA_LIGA_IMAGE;
+  if (normalized.includes('champions league') || normalized === 'ucl' || normalized.includes('uefa champions')) return UCL_IMAGE;
   return null;
 };
 
