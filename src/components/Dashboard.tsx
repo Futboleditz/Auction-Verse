@@ -42,6 +42,11 @@ const getTournamentImage = (name: string) => {
   return null;
 };
 
+const isUclTournament = (name: string) => {
+  const normalized = name.trim().toLowerCase();
+  return normalized.includes('champions league') || normalized === 'ucl' || normalized.includes('uefa champions');
+};
+
 const SectionHeading = ({ eyebrow, title, description, icon: Icon }: { eyebrow: string; title: string; description: string; icon: React.ElementType }) => (
   <div className="mb-5">
     <div className="mb-2 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]"><Icon className="h-3.5 w-3.5" />{eyebrow}</div>
@@ -50,7 +55,36 @@ const SectionHeading = ({ eyebrow, title, description, icon: Icon }: { eyebrow: 
   </div>
 );
 
+const UclStarRing = () => {
+  const stars = [
+    [80, 50], [71.2, 71.2], [50, 80], [28.8, 71.2],
+    [20, 50], [28.8, 28.8], [50, 20], [71.2, 28.8],
+  ];
+
+  return (
+    <svg viewBox="0 0 100 100" className="h-9 w-9" aria-hidden="true">
+      <g fill="currentColor">
+        {stars.map(([x, y], index) => (
+          <path
+            key={index}
+            d="M0,-8.5 L1.9,-1.9 L8.5,0 L1.9,1.9 L0,8.5 L-1.9,1.9 L-8.5,0 L-1.9,-1.9 Z"
+            transform={`translate(${x},${y})`}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+};
+
 const TournamentMark = ({ name }: { name: string }) => {
+  if (isUclTournament(name)) {
+    return (
+      <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-[#0B1119]/90 text-white shadow-[0_0_24px_rgba(5,108,237,0.22)] backdrop-blur-sm">
+        <UclStarRing />
+      </div>
+    );
+  }
+
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 3).map((word) => word[0]).join('').toUpperCase();
   return <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-white/10 bg-[#252A32] font-mono text-sm font-bold tracking-[0.08em] text-[var(--text-primary)]">{initials || 'AV'}</div>;
 };
