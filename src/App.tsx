@@ -17,6 +17,7 @@ import { FootballFantasyView } from './components/FootballFantasyView';
 import { CricketFantasyView } from './components/CricketFantasyView';
 import { BgmiFantasyView } from './components/BgmiFantasyView';
 import { FreeFireFantasyView } from './components/FreeFireFantasyView';
+import { UniversalPerformanceExplorer } from './components/UniversalPerformanceExplorer';
 import { LeagueHub } from './components/LeagueHub';
 import { LeagueLobby } from './components/LeagueLobby';
 import { CommissionerSettings } from './components/CommissionerSettings';
@@ -186,6 +187,21 @@ export default function App() {
   const openTournament = (tournament: TournamentSelection) => { setSelectedTournament(tournament); setCurrentTab('tournament'); };
   const setTab = (tab: string) => { if (tab === 'dashboard') setSelectedTournament(null); setCurrentTab(tab); };
 
+  const renderFantasy = () => {
+    if (!activeLeague) return null;
+    const sport = (activeLeague.sport || '').toUpperCase().replace(' ', '_');
+    if (sport.includes('CRICKET')) {
+      return <div className="space-y-5"><CricketFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /><UniversalPerformanceExplorer leagueId={activeLeague.id} sport="CRICKET" mode={activeLeague.mode} /></div>;
+    }
+    if (sport.includes('BGMI')) {
+      return <div className="space-y-5"><BgmiFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /><UniversalPerformanceExplorer leagueId={activeLeague.id} sport="BGMI" mode={activeLeague.mode} /></div>;
+    }
+    if (sport.includes('FREE_FIRE')) {
+      return <div className="space-y-5"><FreeFireFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /><UniversalPerformanceExplorer leagueId={activeLeague.id} sport="FREE_FIRE" mode={activeLeague.mode} /></div>;
+    }
+    return <FootballFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} />;
+  };
+
   return (
     <AppShell activeTab={currentTab} setCurrentTab={setTab} activeLeague={activeLeague} leagues={leagues} setActiveLeagueId={setActiveLeagueId} myTeam={myTeam} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} user={user} profile={profile} onOpenAuthModal={() => setIsAuthModalOpen(true)}>
       {currentTab === 'dashboard' && <Dashboard activeLeague={activeLeague} teams={teams} myTeam={myTeam} players={players} setCurrentTab={setTab} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} user={user} profile={profile} setActiveLeagueId={setActiveLeagueId} onOpenTournament={openTournament} />}
@@ -201,7 +217,7 @@ export default function App() {
       {currentTab === 'catalog' && <PlayerCatalog players={players} onNominatePlayer={() => {}} setCurrentTab={setTab} />}
       {currentTab === 'roster' && activeLeague && <TeamRoster activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} />}
       {currentTab === 'summary' && activeLeague && <AuctionSummary activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} />}
-      {currentTab === 'fantasy' && activeLeague && ((activeLeague.sport || '').toUpperCase().includes('CRICKET') ? <CricketFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /> : (activeLeague.sport || '').toUpperCase().includes('BGMI') ? <BgmiFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /> : (activeLeague.sport || '').toUpperCase().replace('_', ' ').includes('FREE FIRE') ? <FreeFireFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} /> : <FootballFantasyView activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setTab} />)}
+      {currentTab === 'fantasy' && renderFantasy()}
       {currentTab === 'leagues' && <LeagueHub leagues={leagues} activeLeagueId={activeLeagueId || ''} setActiveLeagueId={setActiveLeagueId} onOpenCreateLeague={() => setIsCreateLeagueOpen(true)} onOpenJoinLeague={handleOpenJoinLeague} setCurrentTab={setTab} />}
       <CreateLeagueModal isOpen={isCreateLeagueOpen} onClose={() => setIsCreateLeagueOpen(false)} onCreateLeague={handleCreateLeague} presetCompetition={selectedTournament ? { id: selectedTournament.id, name: selectedTournament.name } : null} />
       <JoinLeagueModal isOpen={isJoinLeagueOpen} onClose={() => setIsJoinLeagueOpen(false)} user={user} onOpenAuthModal={() => setIsAuthModalOpen(true)} onSuccessJoined={handleSuccessJoined} initialInviteCode={joinInviteCode} />
