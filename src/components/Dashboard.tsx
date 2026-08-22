@@ -30,7 +30,7 @@ type DashboardTournament = {
   is_launch_available: boolean;
 };
 
-const PREMIER_LEAGUE_IMAGE = 'https://unsplash.com/photos/9p4LkGgpP4Y/download?force=true&w=1200';
+const PREMIER_LEAGUE_IMAGE = 'https://images.unsplash.com/photo-1610201417828-29dd1173d62f?auto=format&fit=crop&fm=jpg&q=80&w=1600';
 const LA_LIGA_IMAGE = 'https://images.pexels.com/photos/270085/pexels-photo-270085.jpeg?auto=compress&cs=tinysrgb&w=1200';
 
 const getTournamentImage = (name: string) => {
