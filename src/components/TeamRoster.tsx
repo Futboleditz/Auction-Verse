@@ -20,6 +20,15 @@ interface TeamRosterProps {
   setCurrentTab: (tab: string) => void;
 }
 
+const roleGroup = (role: string | null | undefined) => {
+  const value = String(role || '').toUpperCase();
+  if (value.includes('GOAL') || value === 'GK' || value === 'G' || value.includes('KEEPER')) return 'GK';
+  if (value.includes('DEF') || ['D', 'CB', 'LB', 'RB', 'LWB', 'RWB'].includes(value)) return 'DEF';
+  if (value.includes('MID') || ['M', 'CM', 'CAM', 'CDM', 'LM', 'RM'].includes(value)) return 'MID';
+  if (value.includes('FOR') || value.includes('ATT') || ['F', 'FW', 'ST', 'CF', 'LW', 'RW'].includes(value)) return 'FWD';
+  return 'OTHER';
+};
+
 export const TeamRoster: React.FC<TeamRosterProps> = ({ activeLeague, user, setCurrentTab }) => {
   const leagueId = activeLeague.id;
   const [league, setLeague] = useState<DbLeague | null>(null);
@@ -77,6 +86,14 @@ export const TeamRoster: React.FC<TeamRosterProps> = ({ activeLeague, user, setC
   const isMyTeam = Boolean(myTeam && selectedTeamId === myTeam.id);
   const maxSquadSize = league?.max_squad_size || (activeLeague as any).maxSquadSize || 15;
 
+  const grouped = useMemo(() => ({
+    FWD: squad.filter((p) => roleGroup(p.player_role) === 'FWD'),
+    MID: squad.filter((p) => roleGroup(p.player_role) === 'MID'),
+    DEF: squad.filter((p) => roleGroup(p.player_role) === 'DEF'),
+    GK: squad.filter((p) => roleGroup(p.player_role) === 'GK'),
+    OTHER: squad.filter((p) => roleGroup(p.player_role) === 'OTHER'),
+  }), [squad]);
+
   const changeTeam = async (teamId: string) => {
     setSelectedTeamId(teamId);
     setLoading(true);
@@ -94,159 +111,102 @@ export const TeamRoster: React.FC<TeamRosterProps> = ({ activeLeague, user, setC
     await loadSquad(myTeam.id);
   };
 
-  if (loading && teams.length === 0) {
-    return <div className="mx-auto max-w-5xl px-4 py-10 text-sm text-[var(--text-muted)]">Loading team management…</div>;
-  }
+  const PlayerCard = ({ member, compact = false }: { member: DetailedSquadMember; compact?: boolean }) => {
+    const club = clubNames[member.real_team || ''] || 'Club unavailable';
+    const isCaptain = member.leadership_role === 'CAPTAIN';
+    const isViceCaptain = member.leadership_role === 'VICE_CAPTAIN';
+    return (
+      <div className={`group relative flex flex-col items-center ${compact ? 'w-16 sm:w-20' : 'w-20 sm:w-24 md:w-28'}`}>
+        <div className={`relative flex items-center justify-center overflow-hidden rounded-xl border-2 bg-[#2f3844] transition-all ${compact ? 'h-12 w-12 sm:h-14 sm:w-14' : 'h-16 w-16 sm:h-18 sm:w-18 md:h-20 md:w-20'} ${isCaptain || isViceCaptain ? 'border-[#056ced]/60 shadow-[0_0_18px_rgba(5,108,237,0.18)]' : 'border-white/10 group-hover:border-white/30'}`}>
+          <Shield className={`${compact ? 'h-5 w-5' : 'h-7 w-7'} text-white/25`} />
+          <div className="absolute inset-x-0 bottom-0 bg-[#242c36]/95 py-0.5 text-center text-[8px] font-black uppercase tracking-[0.08em] text-white/80 sm:text-[9px]">{member.player_role || roleGroup(member.player_role)}</div>
+          {isCaptain && <span className="absolute right-0 top-0 rounded-bl-md bg-[#ff004c] px-1.5 py-0.5 text-[8px] font-black text-white">C</span>}
+          {isViceCaptain && <span className="absolute right-0 top-0 rounded-bl-md bg-[#056ced] px-1.5 py-0.5 text-[8px] font-black text-white">VC</span>}
+        </div>
+        <div className="mt-2 w-full text-center">
+          <div className="truncate text-[11px] font-black leading-tight text-white sm:text-xs md:text-sm">{member.player_name}</div>
+          <div className="mt-1 truncate font-mono text-[9px] text-[#b0b8c4] sm:text-[10px]">{club} · {member.acquired_price} CR</div>
+        </div>
+        {isMyTeam && !compact && (
+          <div className="mt-2 flex gap-1">
+            <button onClick={() => setLeadership(member, isCaptain ? 'NONE' : 'CAPTAIN')} className={`rounded-md border px-1.5 py-1 text-[8px] font-black transition ${isCaptain ? 'border-[#ff004c] bg-[#ff004c] text-white' : 'border-white/10 bg-white/5 text-white/80 hover:border-white/25'}`}><Crown className="inline h-2.5 w-2.5" /> C</button>
+            <button onClick={() => setLeadership(member, isViceCaptain ? 'NONE' : 'VICE_CAPTAIN')} className={`rounded-md border px-1.5 py-1 text-[8px] font-black transition ${isViceCaptain ? 'border-[#056ced] bg-[#056ced] text-white' : 'border-white/10 bg-white/5 text-white/80 hover:border-white/25'}`}><Star className="inline h-2.5 w-2.5" /> VC</button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  if (loading && teams.length === 0) return <div className="mx-auto max-w-5xl p-8 text-sm text-[var(--text-muted)]">Loading team management…</div>;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 pb-12">
+    <div className="mx-auto w-full max-w-[1400px] space-y-5 pb-12">
       <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
-        <button
-          onClick={() => setCurrentTab('auction-league')}
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg px-2 text-xs font-bold text-[var(--text-muted)] transition hover:bg-white/5 hover:text-white"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to league
-        </button>
-        <div className="hidden text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)] sm:block">
-          {league?.name || 'League'}
-        </div>
+        <button onClick={() => setCurrentTab('auction-league')} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg px-2 text-xs font-bold text-[#b0b8c4] transition hover:bg-white/5 hover:text-white"><ArrowLeft className="h-4 w-4" />Back to league</button>
+        <div className="hidden text-[10px] font-bold uppercase tracking-[0.14em] text-[#b0b8c4] sm:block">{league?.name || 'League'}</div>
       </div>
 
-      <section className="overflow-hidden rounded-xl border border-white/10 bg-[#0f141a] shadow-2xl shadow-black/10">
+      <section className="overflow-hidden rounded-xl border border-white/10 bg-[#242c36]">
         <div className="flex flex-col gap-5 border-b border-white/10 px-5 py-6 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div>
-            <div className="mb-2 text-[10px] font-black uppercase tracking-[0.16em] text-[var(--accent)]">Team management</div>
+            <div className="mb-2 text-[10px] font-black uppercase tracking-[0.16em] text-[#056ced]">Squad management</div>
             <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">My Team</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
-              View your drafted roster and manage Captain or Vice-Captain assignments.
-            </p>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#b0b8c4]">View the real drafted squad and manage Captain or Vice-Captain assignments.</p>
           </div>
-
           <div className="w-full sm:w-auto sm:min-w-[260px]">
-            <label className="mb-2 block text-[10px] font-black uppercase tracking-[0.12em] text-[var(--text-muted)]">Viewing squad</label>
-            <select
-              value={selectedTeamId}
-              onChange={(e) => changeTeam(e.target.value)}
-              className="min-h-[46px] w-full rounded-lg border border-white/10 bg-[#171c23] px-3 text-sm font-bold text-white outline-none transition focus:border-white/25"
-            >
-              {teams.map((team) => (
-                <option key={team.id} value={team.id}>{team.team_name}{team.id === myTeam?.id ? ' (My Team)' : ''}</option>
-              ))}
+            <label className="mb-2 block text-[10px] font-black uppercase tracking-[0.12em] text-[#b0b8c4]">Viewing squad</label>
+            <select value={selectedTeamId} onChange={(e) => changeTeam(e.target.value)} className="min-h-[46px] w-full rounded-lg border border-white/10 bg-[#1b222b] px-3 text-sm font-bold text-white outline-none focus:border-[#056ced]">
+              {teams.map((team) => <option key={team.id} value={team.id}>{team.team_name}{team.id === myTeam?.id ? ' (My Team)' : ''}</option>)}
             </select>
-          </div>
-        </div>
-
-        <div className="grid gap-px bg-white/5 sm:grid-cols-3">
-          <div className="bg-[#11171e] px-5 py-4">
-            <div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--text-muted)]">Squad</div>
-            <div className="mt-1 text-xl font-black text-white">{squad.length}<span className="text-sm text-[var(--text-muted)]">/{maxSquadSize}</span></div>
-          </div>
-          <div className="bg-[#11171e] px-5 py-4">
-            <div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--text-muted)]">Captain</div>
-            <div className="mt-1 truncate text-sm font-black text-white">{squad.find((m) => m.leadership_role === 'CAPTAIN')?.player_name || 'Not selected'}</div>
-          </div>
-          <div className="bg-[#11171e] px-5 py-4">
-            <div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--text-muted)]">Vice-Captain</div>
-            <div className="mt-1 truncate text-sm font-black text-white">{squad.find((m) => m.leadership_role === 'VICE_CAPTAIN')?.player_name || 'Not selected'}</div>
           </div>
         </div>
       </section>
 
       {error && <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">{error}</div>}
 
-      <section className="overflow-hidden rounded-xl border border-white/10 bg-[#171c23]">
-        <div className="flex items-center justify-between border-b border-white/10 bg-[#141a21] px-4 py-4 sm:px-5">
-          <div>
-            <div className="text-base font-black text-white">{selectedTeam?.team_name || 'Team'}</div>
-            <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
-              {squad.length}/{maxSquadSize} players {isMyTeam ? '· Your squad' : '· League squad'}
-            </div>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <section className="relative overflow-hidden rounded-xl border border-white/10 bg-[#242c36] lg:col-span-8">
+          <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at center, #ffffff 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+          <div className="relative z-10 flex items-center justify-between border-b border-white/5 bg-[#242c36]/90 px-4 py-4 backdrop-blur-sm sm:px-5">
+            <div className="flex items-center gap-2"><Shield className="h-5 w-5 text-[#056ced]" /><div><div className="text-sm font-black text-white">{selectedTeam?.team_name || 'Team'}</div><div className="text-[10px] uppercase tracking-[0.08em] text-[#b0b8c4]">Pitch-style squad view</div></div></div>
+            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#b0b8c4]">{squad.length}/{maxSquadSize} players</div>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[var(--accent)]">
-            <Users className="h-5 w-5" />
-          </div>
-        </div>
 
-        {squad.length ? (
-          <div className="divide-y divide-white/5">
+          <div className="relative z-10 flex min-h-[560px] flex-col justify-around gap-6 p-4 sm:p-6">
+            {(['FWD', 'MID', 'DEF', 'GK'] as const).map((group) => (
+              <div key={group}>
+                <div className="mb-3 text-center font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-white/30">{group === 'GK' ? 'Goalkeepers' : group === 'DEF' ? 'Defenders' : group === 'MID' ? 'Midfielders' : 'Forwards'}</div>
+                <div className="flex flex-wrap justify-center gap-3 sm:gap-5">
+                  {grouped[group].map((member) => <PlayerCard key={member.id} member={member} compact={group === 'GK' && grouped[group].length > 2} />)}
+                  {!grouped[group].length && <div className="flex h-14 min-w-[84px] items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 text-[9px] font-bold uppercase tracking-[0.08em] text-white/20">No {group}</div>}
+                </div>
+              </div>
+            ))}
+            {!!grouped.OTHER.length && <div><div className="mb-3 text-center font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-white/30">Other roles</div><div className="flex flex-wrap justify-center gap-4">{grouped.OTHER.map((member) => <PlayerCard key={member.id} member={member} />)}</div></div>}
+          </div>
+        </section>
+
+        <aside className="overflow-hidden rounded-xl border border-white/10 bg-[#1b222b] lg:col-span-4">
+          <div className="flex items-center justify-between border-b border-white/10 bg-[#242c36] px-4 py-4">
+            <div><div className="text-sm font-black text-white">Squad details</div><div className="mt-1 text-[10px] uppercase tracking-[0.08em] text-[#b0b8c4]">Real auction data</div></div>
+            <Users className="h-5 w-5 text-[#056ced]" />
+          </div>
+          <div className="grid grid-cols-3 gap-px bg-white/5">
+            <div className="bg-[#171c22] p-3"><div className="text-[8px] font-black uppercase tracking-[0.08em] text-[#b0b8c4]">Players</div><div className="mt-1 text-lg font-black text-white">{squad.length}</div></div>
+            <div className="bg-[#171c22] p-3"><div className="text-[8px] font-black uppercase tracking-[0.08em] text-[#b0b8c4]">Captain</div><div className="mt-1 truncate text-xs font-black text-white">{squad.find((m) => m.leadership_role === 'CAPTAIN')?.player_name || '—'}</div></div>
+            <div className="bg-[#171c22] p-3"><div className="text-[8px] font-black uppercase tracking-[0.08em] text-[#b0b8c4]">Vice-Captain</div><div className="mt-1 truncate text-xs font-black text-white">{squad.find((m) => m.leadership_role === 'VICE_CAPTAIN')?.player_name || '—'}</div></div>
+          </div>
+          <div className="max-h-[620px] divide-y divide-white/5 overflow-y-auto">
             {squad.map((member) => {
               const club = clubNames[member.real_team || ''] || 'Club unavailable';
               const isCaptain = member.leadership_role === 'CAPTAIN';
               const isViceCaptain = member.leadership_role === 'VICE_CAPTAIN';
-
-              return (
-                <div key={member.id} className="group grid gap-4 px-4 py-4 transition hover:bg-white/[0.025] sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:px-5">
-                  <div className="flex min-w-0 items-center gap-4">
-                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#252a32] text-[var(--text-muted)]">
-                      <Shield className="h-5 w-5" />
-                      {isCaptain && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[9px] font-black text-black">C</span>}
-                      {isViceCaptain && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-400 px-1 text-[8px] font-black text-black">VC</span>}
-                    </div>
-
-                    <div className="min-w-0">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <div className="truncate text-sm font-black text-white sm:text-base">{member.player_name}</div>
-                        {isCaptain && <Crown className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />}
-                        {isViceCaptain && <Star className="h-3.5 w-3.5 shrink-0 text-emerald-400" />}
-                      </div>
-                      <div className="mt-1 truncate text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">{member.player_role} · {club}</div>
-                    </div>
-                  </div>
-
-                  <div className="sm:text-right">
-                    <div className="text-[9px] font-black uppercase tracking-[0.1em] text-[var(--text-muted)]">Auction price</div>
-                    <div className="mt-1 text-lg font-black text-white">{member.acquired_price} <span className="text-xs text-[var(--text-muted)]">CR</span></div>
-                  </div>
-
-                  {isMyTeam ? (
-                    <div className="flex gap-2 sm:justify-end">
-                      <button
-                        onClick={() => setLeadership(member, isCaptain ? 'NONE' : 'CAPTAIN')}
-                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 text-[10px] font-black transition ${
-                          isCaptain
-                            ? 'border-[var(--accent)] bg-[var(--accent)] text-black'
-                            : 'border-white/10 bg-white/[0.025] text-white hover:border-white/25 hover:bg-white/5'
-                        }`}
-                      >
-                        <Crown className="h-3 w-3" />
-                        {isCaptain ? 'Captain' : 'Set C'}
-                      </button>
-                      <button
-                        onClick={() => setLeadership(member, isViceCaptain ? 'NONE' : 'VICE_CAPTAIN')}
-                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 text-[10px] font-black transition ${
-                          isViceCaptain
-                            ? 'border-emerald-400 bg-emerald-400 text-black'
-                            : 'border-white/10 bg-white/[0.025] text-white hover:border-white/25 hover:bg-white/5'
-                        }`}
-                      >
-                        <Star className="h-3 w-3" />
-                        {isViceCaptain ? 'Vice-Captain' : 'Set VC'}
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex min-h-[36px] items-center sm:justify-end">
-                      {isCaptain ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.08em] text-[var(--accent)]"><Crown className="h-3 w-3" />Captain</span>
-                      ) : isViceCaptain ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.08em] text-emerald-300"><Star className="h-3 w-3" />Vice-Captain</span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]"><CheckCircle2 className="h-4 w-4" />Squad player</span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
+              return <div key={member.id} className="grid grid-cols-[1fr_auto] gap-3 px-4 py-3 transition hover:bg-white/[0.025]"><div className="min-w-0"><div className="flex items-center gap-2"><div className="truncate text-sm font-black text-white">{member.player_name}</div>{isCaptain && <Crown className="h-3.5 w-3.5 text-[#ff004c]" />}{isViceCaptain && <Star className="h-3.5 w-3.5 text-[#056ced]" />}</div><div className="mt-1 truncate font-mono text-[9px] uppercase tracking-[0.06em] text-[#b0b8c4]">{member.player_role} · {club}</div></div><div className="text-right"><div className="font-mono text-xs font-black text-white">{member.acquired_price} CR</div>{!isMyTeam && <div className="mt-1 text-[8px] font-black uppercase tracking-[0.06em] text-[#b0b8c4]">{isCaptain ? 'Captain' : isViceCaptain ? 'Vice-Captain' : <CheckCircle2 className="ml-auto h-3.5 w-3.5" />}</div>}</div></div>;
             })}
+            {!squad.length && <div className="p-8 text-center text-sm text-[#b0b8c4]">No players in this squad yet.</div>}
           </div>
-        ) : (
-          <div className="px-5 py-12 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[var(--text-muted)]"><Users className="h-5 w-5" /></div>
-            <div className="mt-4 text-sm font-bold text-white">No players in this squad yet.</div>
-            <div className="mt-1 text-xs text-[var(--text-muted)]">Drafted players will appear here automatically.</div>
-          </div>
-        )}
-      </section>
+        </aside>
+      </div>
     </div>
   );
 };
