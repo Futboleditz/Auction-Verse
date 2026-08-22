@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Key, Plus, ShieldCheck, Trophy, Users } from 'lucide-react';
 import { League } from '../types';
+import { UpcomingFixtures } from './UpcomingFixtures';
 
 interface LeagueHubProps {
   leagues: League[];
@@ -20,6 +21,7 @@ export const LeagueHub: React.FC<LeagueHubProps> = ({
   setCurrentTab,
 }) => {
   const [joinCode, setJoinCode] = useState('');
+  const selectedLeague = leagues.find((league) => league.id === activeLeagueId) ?? leagues[0] ?? null;
 
   const handleJoinByCode = (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,6 +183,8 @@ export const LeagueHub: React.FC<LeagueHubProps> = ({
           })}
         </div>
       )}
+
+      <UpcomingFixtures league={selectedLeague} />
     </div>
   );
 };
