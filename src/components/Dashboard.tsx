@@ -30,6 +30,16 @@ type DashboardTournament = {
   is_launch_available: boolean;
 };
 
+const PREMIER_LEAGUE_IMAGE = 'https://unsplash.com/photos/9p4LkGgpP4Y/download?force=true&w=1200';
+const LA_LIGA_IMAGE = 'https://images.pexels.com/photos/270085/pexels-photo-270085.jpeg?auto=compress&cs=tinysrgb&w=1200';
+
+const getTournamentImage = (name: string) => {
+  const normalized = name.trim().toLowerCase();
+  if (normalized.includes('premier league')) return PREMIER_LEAGUE_IMAGE;
+  if (normalized.includes('la liga') || normalized.includes('laliga')) return LA_LIGA_IMAGE;
+  return null;
+};
+
 const SectionHeading = ({ eyebrow, title, description, icon: Icon }: { eyebrow: string; title: string; description: string; icon: React.ElementType }) => (
   <div className="mb-5">
     <div className="mb-2 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]"><Icon className="h-3.5 w-3.5" />{eyebrow}</div>
@@ -89,25 +99,30 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onOpenTournament }) 
     return <div className="space-y-6 animate-pulse"><div className="h-44 rounded-xl border border-white/10 bg-[#171C23]" /><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{[1,2,3].map((i)=><div key={i} className="h-48 rounded-xl border border-white/10 bg-[#171C23]" />)}</div></div>;
   }
 
-  const renderCard = (tournament: DashboardTournament, statusLabel: string, Icon: React.ElementType, muted = false) => (
-    <button
-      key={tournament.id}
-      onClick={() => openTournament(tournament)}
-      className={`group flex min-h-[184px] w-full flex-col justify-between rounded-xl border border-white/10 bg-[#171C23] p-5 text-left transition-colors duration-200 hover:border-[#056CED]/50 hover:bg-[#1B2027] ${muted ? 'opacity-75' : ''}`}
-    >
-      <div className="flex items-start justify-between gap-4">
-        <TournamentMark name={tournament.name} />
-        <span className="inline-flex items-center gap-1.5 rounded border border-white/10 bg-[#252A32] px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]"><Icon className="h-3 w-3 text-[#056CED]" />{statusLabel}</span>
-      </div>
-      <div className="mt-5">
-        <h3 className="text-lg font-semibold text-[var(--text-primary)]">{tournament.name}</h3>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">Football · {tournament.season_label || 'Current season'}</span>
-          <ArrowRight className="h-4 w-4 text-[#056CED] transition-transform group-hover:translate-x-0.5" />
+  const renderCard = (tournament: DashboardTournament, statusLabel: string, Icon: React.ElementType, muted = false) => {
+    const image = getTournamentImage(tournament.name);
+    return (
+      <button
+        key={tournament.id}
+        onClick={() => openTournament(tournament)}
+        className={`group relative flex min-h-[210px] w-full flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-[#171C23] p-5 text-left transition-colors duration-200 hover:border-[#056CED]/50 ${muted ? 'opacity-75' : ''}`}
+      >
+        {image && <img src={image} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
+        {image && <div className="absolute inset-0 bg-gradient-to-t from-[#090F15] via-[#0F141A]/80 to-[#0F141A]/35" />}
+        <div className="relative z-10 flex items-start justify-between gap-4">
+          <TournamentMark name={tournament.name} />
+          <span className="inline-flex items-center gap-1.5 rounded border border-white/10 bg-[#171C23]/85 px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)] backdrop-blur-sm"><Icon className="h-3 w-3 text-[#056CED]" />{statusLabel}</span>
         </div>
-      </div>
-    </button>
-  );
+        <div className="relative z-10 mt-8">
+          <h3 className="text-xl font-semibold text-white drop-shadow-sm">{tournament.name}</h3>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[#C6C6CB]">Football · {tournament.season_label || 'Current season'}</span>
+            <ArrowRight className="h-4 w-4 text-[#AFC6FF] transition-transform group-hover:translate-x-0.5" />
+          </div>
+        </div>
+      </button>
+    );
+  };
 
   const EmptyState = ({ children }: { children: React.ReactNode }) => (
     <div className="rounded-xl border border-white/10 bg-[#171C23] p-8 text-sm text-[var(--text-muted)]">{children}</div>
@@ -138,7 +153,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onOpenTournament }) 
 
       <section>
         <SectionHeading eyebrow="Archive" title="Completed Tournaments" description="Finished real-world tournaments only. Completed user leagues do not create tournament cards." icon={Archive} />
-        {completedTournaments.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{completedTournaments.map((t) => renderCard(t, 'Completed', Archive, true))}</div> : <EmptyState>No completed tournaments in the archive yet.</EmptyState>}
+        {completedTournaments.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{completedTournaments.map((t) => renderCard(t, 'Completed', Archive))}</div> : <EmptyState>No completed tournaments in the archive yet.</EmptyState>}
       </section>
     </div>
   );
