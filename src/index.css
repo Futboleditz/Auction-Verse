@@ -2,19 +2,19 @@
 
 @layer base {
   :root {
-    --canvas: #07090B;
-    --primary-bg: #0A0D10;
-    --main-surface: #0E1216;
-    --secondary-surface: #12171C;
-    --raised-surface: #161B20;
-    --border: #222930;
-    --text-primary: #F4F5F6;
-    --text-secondary: #9AA1AA;
-    --text-muted: #656D77;
-    --accent: #B6F31F;
-    --accent-hover: #9FDB17;
-    --warning: #F5A623;
-    --critical: #FF4D3D;
+    --canvas: #0F141A;
+    --primary-bg: #171C23;
+    --main-surface: #1B2027;
+    --secondary-surface: #252A32;
+    --raised-surface: #30353D;
+    --border: #45474B;
+    --text-primary: #DEE2EC;
+    --text-secondary: #C6C6CB;
+    --text-muted: #909095;
+    --accent: #056CED;
+    --accent-hover: #1F7DF0;
+    --warning: #FFB59A;
+    --critical: #FFB4AB;
   }
 
   * {
@@ -28,13 +28,26 @@
   body {
     margin: 0;
     min-width: 320px;
-    background:
-      radial-gradient(circle at 12% -10%, rgba(182, 243, 31, 0.065), transparent 26rem),
-      var(--canvas);
+    background: var(--canvas);
     color: var(--text-primary);
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: Lexend, Inter, ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono,
+  [class*="font-mono"] {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
   button,
@@ -50,24 +63,25 @@
 
   ::selection {
     background: var(--accent);
-    color: #07090b;
+    color: #F8F8FF;
   }
 
   ::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #090c0f;
+    background: #090F15;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #293038;
-    border: 2px solid #090c0f;
+    background: #30353D;
+    border: 2px solid #090F15;
+    border-radius: 8px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a444d;
+    background: #45474B;
   }
 }

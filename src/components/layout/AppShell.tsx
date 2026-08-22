@@ -35,7 +35,6 @@ export const AppShell = ({
 }: AppShellProps) => {
   return (
     <div className="min-h-screen bg-[var(--canvas)] text-[var(--text-primary)]">
-      <div className="pointer-events-none fixed inset-0 opacity-30 [background-image:linear-gradient(rgba(255,255,255,0.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.018)_1px,transparent_1px)] [background-size:48px_48px]" />
       <Navbar
         currentTab={activeTab}
         setCurrentTab={setCurrentTab}
@@ -49,15 +48,15 @@ export const AppShell = ({
         profile={profile}
         onOpenAuthModal={onOpenAuthModal}
       />
-      <main className="relative mx-auto w-full max-w-[1500px] px-3 py-4 sm:px-5 sm:py-5 lg:px-7 lg:py-6">
+      <main className="relative mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-7 lg:px-12 lg:py-10">
         {children}
       </main>
-      <footer className="relative border-t border-[var(--border)] bg-[var(--primary-bg)]">
-        <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-3 px-3 py-5 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-5 lg:px-7">
+      <footer className="border-t border-white/5 bg-[#090f15]">
+        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-12">
           <span>© 2026 AuctionVerse</span>
           <div className="flex items-center gap-4">
-            <a href="/privacy/" className="transition-colors hover:text-white">Privacy Policy</a>
-            <a href="/terms/" className="transition-colors hover:text-white">Terms of Service</a>
+            <a href="/privacy/" className="transition-colors hover:text-[var(--text-primary)]">Privacy Policy</a>
+            <a href="/terms/" className="transition-colors hover:text-[var(--text-primary)]">Terms of Service</a>
           </div>
         </div>
       </footer>
