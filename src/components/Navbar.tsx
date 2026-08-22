@@ -60,11 +60,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const displayUsername = profile?.username || (user ? `user_${user.id.slice(0, 6)}` : 'Guest User');
   const userAvatar = user?.user_metadata?.avatar_url || myTeam?.avatar;
 
-  const notifications = [
-    { id: '1', title: 'Welcome to Auction Verse', desc: 'Your fantasy league command center is ready.', time: 'Now' },
-    { id: '2', title: activeLeague?.name || 'Active League', desc: `Status: ${activeLeague?.status?.replace('_', ' ') || 'UPCOMING'}`, time: 'Live' },
-  ];
-
   const tabs = [
     { id: 'dashboard', label: 'Dashboard', icon: Activity, requiresLeague: false },
     { id: 'auction', label: 'Auctions', icon: Gavel, badge: activeLeague?.status === 'LIVE_AUCTION' ? 'LIVE' : undefined, requiresLeague: true },
@@ -115,7 +110,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="relative">
               <button onClick={() => setShowNotifications((value) => !value)} className="relative grid h-10 w-10 place-items-center border border-[var(--border)] bg-[var(--primary-bg)] text-[var(--text-secondary)] transition hover:border-[var(--accent)]/40 hover:text-white" aria-label="Notifications">
                 <Bell className="h-4 w-4" />
-                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               </button>
               {showNotifications && (
                 <div className="absolute right-0 mt-2 w-[min(320px,calc(100vw-24px))] border border-[var(--border)] bg-[#0a0d10] p-3 shadow-2xl">
@@ -123,16 +117,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white">Notifications</span>
                     <button onClick={() => setShowNotifications(false)} className="text-[var(--text-muted)] hover:text-white"><X className="h-4 w-4" /></button>
                   </div>
-                  <div className="space-y-2">
-                    {notifications.map((item) => (
-                      <div key={item.id} className="border border-[var(--border)] bg-[var(--main-surface)] p-3">
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="truncate text-xs font-extrabold text-white">{item.title}</span>
-                          <span className="text-[9px] font-bold uppercase text-[var(--accent)]">{item.time}</span>
-                        </div>
-                        <p className="mt-1 text-[11px] text-[var(--text-secondary)]">{item.desc}</p>
-                      </div>
-                    ))}
+                  <div className="border border-[var(--border)] bg-[var(--main-surface)] p-4 text-center">
+                    <div className="text-xs font-extrabold text-white">No new notifications</div>
+                    <p className="mt-1 text-[11px] leading-5 text-[var(--text-secondary)]">Real league alerts will appear here when notification data is connected.</p>
                   </div>
                 </div>
               )}
