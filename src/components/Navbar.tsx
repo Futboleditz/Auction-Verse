@@ -38,7 +38,7 @@ const AuctionVerseBrand = () => (
       <div className="truncate text-[16px] font-extrabold tracking-[-0.025em] text-white sm:text-[18px]" style={{ fontFamily: "'Unbounded', 'Inter', system-ui, sans-serif" }}>
         AuctionVerse
       </div>
-      <div className="mt-1.5 hidden text-[8px] font-semibold uppercase tracking-[0.34em] text-[#878C94] sm:block">Own The Game</div>
+      <div className="mt-1.5 text-[7px] font-semibold uppercase tracking-[0.28em] text-[#878C94] sm:text-[8px] sm:tracking-[0.34em]">Own The Game</div>
     </div>
   </div>
 );
