@@ -3,7 +3,7 @@ import { User as SupabaseUser } from '@supabase/supabase-js';
 import { ArrowLeft, ArrowLeftRight, Gavel, LayoutGrid, Shuffle, Trophy, Users } from 'lucide-react';
 import { League } from '../types';
 import { Profile } from '../lib/supabase';
-import { DbTeam, DetailedSquadMember, JoinedTeamWithManager, fetchSquadMembersWithDetailsFromDb, fetchTeamsWithManagersFromDb, fetchUserTeamInLeagueFromDb } from '../lib/db';
+import { DbTeam, JoinedTeamWithManager, fetchTeamsWithManagersFromDb, fetchUserTeamInLeagueFromDb } from '../lib/db';
 import { WaiverBidding } from './WaiverBidding';
 import { TradeCenterPanel } from './TradeCenterPanel';
 import { AllTeamsSquadBoard } from './AllTeamsSquadBoard';
@@ -21,13 +21,11 @@ export const AuctionLeaguePage:React.FC<AuctionLeaguePageProps>=({activeLeague,u
   const [compareMode,setCompareMode]=useState<CompareMode>('all');
   const [teams,setTeams]=useState<JoinedTeamWithManager[]>([]);
   const [myTeam,setMyTeam]=useState<DbTeam|null>(null);
-  const [mySquad,setMySquad]=useState<DetailedSquadMember[]>([]);
-  const [loading,setLoading]=useState(true);
   const [compareA,setCompareA]=useState('');
   const [compareB,setCompareB]=useState('');
 
   useEffect(()=>{if(activeLeague.waiversEnabled===false&&hubTab==='waivers')setHubTab('trades');},[activeLeague.waiversEnabled,hubTab]);
-  useEffect(()=>{let cancelled=false;const load=async()=>{setLoading(true);try{const allTeams=await fetchTeamsWithManagersFromDb(activeLeague.id);const own=user?.id?await fetchUserTeamInLeagueFromDb(activeLeague.id,user.id):null;const squad=own?await fetchSquadMembersWithDetailsFromDb(own.id):[];if(cancelled)return;setTeams(allTeams);setMyTeam(own);setMySquad(squad);setCompareA(own?.id||allTeams[0]?.id||'');setCompareB(allTeams.find(t=>t.id!==(own?.id||allTeams[0]?.id))?.id||'');}finally{if(!cancelled)setLoading(false);}};load();return()=>{cancelled=true};},[activeLeague.id,user?.id]);
+  useEffect(()=>{let cancelled=false;const load=async()=>{const allTeams=await fetchTeamsWithManagersFromDb(activeLeague.id);const own=user?.id?await fetchUserTeamInLeagueFromDb(activeLeague.id,user.id):null;if(cancelled)return;setTeams(allTeams);setMyTeam(own);setCompareA(own?.id||allTeams[0]?.id||'');setCompareB(allTeams.find(t=>t.id!==(own?.id||allTeams[0]?.id))?.id||'');};load();return()=>{cancelled=true};},[activeLeague.id,user?.id]);
 
   const status=(activeLeague.status||'UPCOMING').replaceAll('_',' ');
   const teamMap=useMemo(()=>new Map(teams.map(t=>[t.id,t])),[teams]);
