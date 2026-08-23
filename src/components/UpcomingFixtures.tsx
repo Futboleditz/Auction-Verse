@@ -13,6 +13,8 @@ const statusClasses: Record<UpcomingFixture['status'], string> = {
   Completed: 'border-[var(--border)] bg-[var(--main-surface)] text-[var(--text-muted)]',
 };
 
+const IST_TIME_ZONE = 'Asia/Kolkata';
+
 export const UpcomingFixtures: React.FC<UpcomingFixturesProps> = ({ league }) => {
   const [fixtures, setFixtures] = useState<UpcomingFixture[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -85,11 +87,11 @@ export const UpcomingFixtures: React.FC<UpcomingFixturesProps> = ({ league }) =>
                   <div className="flex flex-wrap gap-4 text-xs text-[var(--text-secondary)] sm:justify-end">
                     <span className="flex items-center gap-1.5">
                       <CalendarDays className="h-3.5 w-3.5" />
-                      {hasValidDate ? date.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) : 'Date TBA'}
+                      {hasValidDate ? date.toLocaleDateString('en-IN', { timeZone: IST_TIME_ZONE, day: '2-digit', month: 'short', year: 'numeric' }) : 'Date TBA'}
                     </span>
                     <span className="flex items-center gap-1.5">
                       <Clock3 className="h-3.5 w-3.5" />
-                      {hasValidDate ? date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : 'Time TBA'}
+                      {hasValidDate ? `${date.toLocaleTimeString('en-IN', { timeZone: IST_TIME_ZONE, hour: 'numeric', minute: '2-digit', hour12: true })} IST` : 'Time TBA'}
                     </span>
                   </div>
 
