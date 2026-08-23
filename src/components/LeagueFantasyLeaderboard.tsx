@@ -1,66 +1,90 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Trophy } from 'lucide-react';
+import { ArrowDown, ArrowUp, Minus, Trophy } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { fetchLeagueByIdFromDb, fetchTeamsWithManagersFromDb } from '../lib/db';
+
+type PointRow = {
+  team_id: string | null;
+  player_id: string;
+  match_id: string;
+  credited_points: number | null;
+  base_points: number | null;
+  multiplier_snapshot: number | null;
+};
+
+type FixtureRow = {
+  id: string;
+  gameweek: number | null;
+  match_date: string;
+  status: string;
+};
 
 type Row = {
   teamId: string;
   teamName: string;
   manager: string;
-  points: number;
+  gwPoints: number;
+  totalPoints: number;
   countedPlayers: number;
+  rank: number;
+  movement: number | null;
 };
+
+const credited = (row: PointRow) => row.credited_points != null
+  ? Number(row.credited_points)
+  : Number(row.base_points || 0) * Number(row.multiplier_snapshot || 1);
 
 export const LeagueFantasyLeaderboard: React.FC<{ leagueId: string }> = ({ leagueId }) => {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasPointRows, setHasPointRows] = useState(false);
   const [rosterType, setRosterType] = useState<'TOP_11' | 'ALL_PLAYERS'>('TOP_11');
+  const [gameweeks, setGameweeks] = useState<number[]>([]);
+  const [selectedGameweek, setSelectedGameweek] = useState<number | null>(null);
+  const [points, setPoints] = useState<PointRow[]>([]);
+  const [fixtures, setFixtures] = useState<FixtureRow[]>([]);
+  const [teams, setTeams] = useState<any[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       setLoading(true);
       try {
-        const [league, teams, pointsResult] = await Promise.all([
-          fetchLeagueByIdFromDb(leagueId),
+        const league = await fetchLeagueByIdFromDb(leagueId);
+        if (!league || cancelled) return;
+
+        const [teamRows, pointResult, fixtureResult] = await Promise.all([
           fetchTeamsWithManagersFromDb(leagueId),
           supabase
             .from('football_fantasy_points')
-            .select('team_id,player_id,credited_points,base_points,multiplier_snapshot')
+            .select('team_id,player_id,match_id,credited_points,base_points,multiplier_snapshot')
             .eq('league_id', leagueId),
+          league.football_competition_id
+            ? supabase
+                .from('football_matches')
+                .select('id,gameweek,match_date,status')
+                .eq('competition_id', league.football_competition_id)
+                .order('match_date', { ascending: true })
+            : Promise.resolve({ data: [] as FixtureRow[] } as any),
         ]);
         if (cancelled) return;
 
-        const scoringRosterType = league?.scoring_roster_type === 'ALL_PLAYERS' ? 'ALL_PLAYERS' : 'TOP_11';
-        setRosterType(scoringRosterType);
-        const pointRows = pointsResult.data || [];
+        const pointRows = (pointResult.data || []) as PointRow[];
+        const fixtureRows = (fixtureResult.data || []) as FixtureRow[];
+        const availableWeeks = Array.from(new Set(fixtureRows.map((f) => f.gameweek).filter((v): v is number => typeof v === 'number'))).sort((a, b) => a - b);
+        const pointMatchIds = new Set(pointRows.map((p) => p.match_id));
+        const scoredWeeks = fixtureRows
+          .filter((f) => pointMatchIds.has(f.id) && typeof f.gameweek === 'number')
+          .map((f) => f.gameweek as number);
+        const latestWeek = scoredWeeks.length ? Math.max(...scoredWeeks) : (availableWeeks.length ? availableWeeks[0] : null);
+
+        setRosterType(league.scoring_roster_type === 'ALL_PLAYERS' ? 'ALL_PLAYERS' : 'TOP_11');
         setHasPointRows(pointRows.length > 0);
-
-        const byTeam = new Map<string, { points: number; players: Set<string> }>();
-        pointRows.forEach((row: any) => {
-          if (!row.team_id) return;
-          const bucket = byTeam.get(row.team_id) || { points: 0, players: new Set<string>() };
-          const credited = row.credited_points != null
-            ? Number(row.credited_points)
-            : Number(row.base_points || 0) * Number(row.multiplier_snapshot || 1);
-          bucket.points += credited;
-          bucket.players.add(row.player_id);
-          byTeam.set(row.team_id, bucket);
-        });
-
-        const leaderboard = teams.map((team) => {
-          const bucket = byTeam.get(team.id) || { points: 0, players: new Set<string>() };
-          return {
-            teamId: team.id,
-            teamName: team.team_name,
-            manager: team.manager_username || 'manager',
-            points: Math.round(bucket.points * 10) / 10,
-            countedPlayers: bucket.players.size,
-          };
-        }).sort((a, b) => b.points - a.points || a.teamName.localeCompare(b.teamName));
-
-        setRows(leaderboard);
+        setTeams(teamRows);
+        setPoints(pointRows);
+        setFixtures(fixtureRows);
+        setGameweeks(availableWeeks);
+        setSelectedGameweek((current) => current && availableWeeks.includes(current) ? current : latestWeek);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -69,32 +93,108 @@ export const LeagueFantasyLeaderboard: React.FC<{ leagueId: string }> = ({ leagu
     return () => { cancelled = true; };
   }, [leagueId]);
 
-  const leaderPoints = useMemo(() => rows[0]?.points ?? 0, [rows]);
+  useEffect(() => {
+    if (!teams.length) {
+      setRows([]);
+      return;
+    }
+
+    const fixtureMap = new Map(fixtures.map((f) => [f.id, f]));
+    const currentWeek = selectedGameweek;
+
+    const buildTotals = (maxGw: number | null, exactGw: number | null) => {
+      const map = new Map<string, { total: number; players: Set<string> }>();
+      points.forEach((row) => {
+        if (!row.team_id) return;
+        const fixture = fixtureMap.get(row.match_id);
+        const gw = fixture?.gameweek ?? null;
+        if (maxGw != null && (gw == null || gw > maxGw)) return;
+        if (exactGw != null && gw !== exactGw) return;
+        const bucket = map.get(row.team_id) || { total: 0, players: new Set<string>() };
+        bucket.total += credited(row);
+        bucket.players.add(row.player_id);
+        map.set(row.team_id, bucket);
+      });
+      return map;
+    };
+
+    const cumulative = buildTotals(currentWeek, null);
+    const gameweekOnly = buildTotals(null, currentWeek);
+    const previous = currentWeek != null && currentWeek > 1 ? buildTotals(currentWeek - 1, null) : new Map<string, { total: number; players: Set<string> }>();
+
+    const previousOrder = [...teams]
+      .map((team) => ({ teamId: team.id, points: previous.get(team.id)?.total || 0, teamName: team.team_name }))
+      .sort((a, b) => b.points - a.points || a.teamName.localeCompare(b.teamName));
+    const previousRank = new Map(previousOrder.map((row, index) => [row.teamId, index + 1]));
+
+    const leaderboard = teams
+      .map((team) => ({
+        teamId: team.id,
+        teamName: team.team_name,
+        manager: team.manager_username || 'manager',
+        gwPoints: Math.round((gameweekOnly.get(team.id)?.total || 0) * 10) / 10,
+        totalPoints: Math.round((cumulative.get(team.id)?.total || 0) * 10) / 10,
+        countedPlayers: cumulative.get(team.id)?.players.size || 0,
+      }))
+      .sort((a, b) => b.totalPoints - a.totalPoints || b.gwPoints - a.gwPoints || a.teamName.localeCompare(b.teamName));
+
+    setRows(leaderboard.map((row, index) => {
+      const rank = index + 1;
+      const oldRank = currentWeek != null && currentWeek > 1 ? previousRank.get(row.teamId) || rank : null;
+      return { ...row, rank, movement: oldRank == null ? null : oldRank - rank };
+    }));
+  }, [teams, points, fixtures, selectedGameweek]);
+
+  const leaderPoints = useMemo(() => rows[0]?.totalPoints ?? 0, [rows]);
 
   if (loading) return <div className="h-44 animate-pulse border border-[var(--border)] bg-[var(--main-surface)]" />;
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Live league scoring</div>
-          <h2 className="mt-1 text-2xl font-black text-white">Leaderboard</h2>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
-            {rosterType === 'TOP_11' ? 'The league Top 11 selection is applied when points are generated.' : 'Every eligible squad player counts.'} Captain and Vice-Captain multipliers are snapshotted per match, so later C/VC changes do not rewrite old scores.
+          <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Matchday standings</div>
+          <h2 className="mt-1 text-2xl font-black text-white">Points Table</h2>
+          <p className="mt-1 max-w-2xl text-xs text-[var(--text-muted)]">
+            {rosterType === 'TOP_11' ? 'The league Top 11 selection is applied when points are generated.' : 'Every eligible squad player counts.'} Captain and Vice-Captain multipliers are snapshotted per match, so later changes cannot rewrite an already-scored fixture.
           </p>
         </div>
-        <Trophy className="h-5 w-5 text-[var(--accent)]" />
+        <div className="flex items-center gap-2">
+          {gameweeks.length > 0 && (
+            <select
+              value={selectedGameweek ?? ''}
+              onChange={(e) => setSelectedGameweek(e.target.value ? Number(e.target.value) : null)}
+              className="min-h-[38px] border border-[var(--border)] bg-[var(--secondary-surface)] px-3 text-xs font-bold text-white"
+            >
+              {gameweeks.map((gw) => <option key={gw} value={gw}>GW {gw}</option>)}
+            </select>
+          )}
+          <Trophy className="h-5 w-5 text-[var(--accent)]" />
+        </div>
       </div>
-      {!hasPointRows && <div className="border border-[var(--border)] bg-[var(--secondary-surface)] p-3 text-xs text-[var(--text-muted)]">No football fantasy points have been generated yet. Teams are shown at 0 until synced match data produces points.</div>}
-      <div className="divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--main-surface)]">
-        {rows.map((row, index) => (
-          <div key={row.teamId} className="grid grid-cols-[38px_1fr_auto] items-center gap-3 px-4 py-3">
-            <span className={`text-sm font-black ${index === 0 && leaderPoints > 0 ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>#{index + 1}</span>
-            <div className="min-w-0"><div className="truncate text-sm font-extrabold text-white">{row.teamName}</div><div className="mt-0.5 text-[10px] text-[var(--text-muted)]">@{row.manager} · {row.countedPlayers} scoring players</div></div>
-            <span className="text-sm font-black tabular-nums text-[var(--accent)]">{row.points} pts</span>
+
+      {!hasPointRows && <div className="border border-[var(--border)] bg-[var(--secondary-surface)] p-3 text-xs text-[var(--text-muted)]">No football fantasy points have been generated yet. Teams remain at 0 until a completed stats sync produces scoring rows.</div>}
+
+      <div className="overflow-x-auto border border-[var(--border)] bg-[var(--main-surface)]">
+        <div className="min-w-[620px]">
+          <div className="grid grid-cols-[54px_1fr_110px_110px_74px] gap-3 border-b border-[var(--border)] px-4 py-2 text-[9px] font-black uppercase tracking-[0.1em] text-[var(--text-muted)]">
+            <span>Rank</span><span>Team</span><span className="text-right">GW Pts</span><span className="text-right">Total</span><span className="text-right">Move</span>
           </div>
-        ))}
-        {!rows.length && <div className="p-6 text-sm text-[var(--text-muted)]">No teams have joined this league yet.</div>}
+          <div className="divide-y divide-[var(--border)]">
+            {rows.map((row) => (
+              <div key={row.teamId} className="grid grid-cols-[54px_1fr_110px_110px_74px] items-center gap-3 px-4 py-3">
+                <span className={`text-sm font-black ${row.rank === 1 && leaderPoints > 0 ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>#{row.rank}</span>
+                <div className="min-w-0"><div className="truncate text-sm font-extrabold text-white">{row.teamName}</div><div className="mt-0.5 text-[10px] text-[var(--text-muted)]">@{row.manager} · {row.countedPlayers} scoring players</div></div>
+                <span className="text-right text-sm font-black tabular-nums text-white">{row.gwPoints}</span>
+                <span className="text-right text-sm font-black tabular-nums text-[var(--accent)]">{row.totalPoints}</span>
+                <span className="flex justify-end">
+                  {row.movement == null || row.movement === 0 ? <Minus className="h-4 w-4 text-[var(--text-muted)]" /> : row.movement > 0 ? <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-400"><ArrowUp className="h-4 w-4" />{row.movement}</span> : <span className="inline-flex items-center gap-1 text-xs font-black text-red-400"><ArrowDown className="h-4 w-4" />{Math.abs(row.movement)}</span>}
+                </span>
+              </div>
+            ))}
+            {!rows.length && <div className="p-6 text-sm text-[var(--text-muted)]">No teams have joined this league yet.</div>}
+          </div>
+        </div>
       </div>
     </div>
   );
