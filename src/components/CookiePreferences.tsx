@@ -21,7 +21,17 @@ export const CookiePreferences: React.FC = () => {
     setOpen(false);
   };
 
-  if (!open) return null;
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="fixed bottom-2 left-2 z-[80] border border-[var(--border)] bg-[#0f1722]/95 px-2.5 py-1.5 text-[9px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] shadow-lg hover:text-white"
+      >
+        Privacy choices
+      </button>
+    );
+  }
 
   return (
     <div className="fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-2xl border border-[var(--border)] bg-[#0f1722] p-4 shadow-2xl sm:p-5" role="dialog" aria-modal="true" aria-labelledby="cookie-title">
