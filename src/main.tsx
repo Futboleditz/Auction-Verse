@@ -7,12 +7,15 @@ import { initializeAnalytics } from './lib/analytics';
 import { CookiePreferences } from './components/CookiePreferences';
 import { NetworkStatusNotice } from './components/NetworkStatusNotice';
 import { AuthLifecycleController } from './components/AuthLifecycleController';
+import { AppErrorBoundary } from './components/AppErrorBoundary';
 
 initializeAnalytics();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <AppErrorBoundary>
+      <App />
+    </AppErrorBoundary>
     <CookiePreferences />
     <NetworkStatusNotice />
     <AuthLifecycleController />
