@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import {
   Settings,
@@ -10,9 +10,11 @@ import {
   Crown,
   ChevronRight,
   Info,
+  Trash2,
+  AlertTriangle,
 } from 'lucide-react';
 import { League } from '../types';
-import { Profile } from '../lib/supabase';
+import { Profile, deleteCurrentAccount } from '../lib/supabase';
 
 interface UserSettingsProps {
   user: SupabaseUser | null;
@@ -31,11 +33,30 @@ export const UserSettings: React.FC<UserSettingsProps> = ({
   onOpenAuthModal,
   setCurrentTab,
 }) => {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteText, setDeleteText] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
   const isCommissioner = Boolean(
     user && activeLeague?.commissionerId && activeLeague.commissionerId === user.id
   );
 
   const username = profile?.username || (user ? `user_${user.id.slice(0, 6)}` : 'Guest');
+
+  const handleDeleteAccount = async () => {
+    if (!user || deleteText.trim() !== 'DELETE') return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteCurrentAccount();
+      window.location.assign('/');
+    } catch {
+      setDeleteError('Account deletion could not be completed. Nothing was hidden from you; please try again later.');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-3 py-5 sm:px-4 sm:py-7">
@@ -152,6 +173,61 @@ export const UserSettings: React.FC<UserSettingsProps> = ({
             >
               Manage league <ChevronRight className="h-3.5 w-3.5" />
             </button>
+          </div>
+        </section>
+      )}
+
+      {user && (
+        <section className="border border-red-500/25 bg-red-500/[0.035]">
+          <div className="flex items-start gap-3 border-b border-red-500/20 p-4 sm:p-5">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
+            <div>
+              <h2 className="text-sm font-black text-white">Delete account & personal data</h2>
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--text-muted)]">
+                This permanently removes your Supabase login and anonymizes your AuctionVerse profile and team identity. Historical match, auction, trade and league records remain non-personal so existing competitions are not corrupted.
+              </p>
+            </div>
+          </div>
+          <div className="p-4 sm:p-5">
+            {!showDeleteConfirm ? (
+              <button
+                type="button"
+                onClick={() => { setShowDeleteConfirm(true); setDeleteError(null); }}
+                className="inline-flex min-h-[42px] items-center gap-2 border border-red-500/40 bg-red-500/10 px-4 text-[10px] font-black uppercase tracking-[0.1em] text-red-200 hover:bg-red-500/15"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Delete my account
+              </button>
+            ) : (
+              <div className="max-w-xl space-y-3">
+                <p className="text-xs text-red-100">Type <strong>DELETE</strong> to confirm. This action cannot be undone.</p>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    value={deleteText}
+                    onChange={(e) => setDeleteText(e.target.value)}
+                    autoComplete="off"
+                    className="min-h-[42px] flex-1 border border-red-500/30 bg-[#10151b] px-3 text-sm font-bold text-white outline-none focus:border-red-400"
+                    placeholder="DELETE"
+                  />
+                  <button
+                    type="button"
+                    disabled={deleting || deleteText.trim() !== 'DELETE'}
+                    onClick={handleDeleteAccount}
+                    className="min-h-[42px] border border-red-500 bg-red-500 px-4 text-[10px] font-black uppercase tracking-[0.1em] text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {deleting ? 'Deleting…' : 'Delete permanently'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => { setShowDeleteConfirm(false); setDeleteText(''); setDeleteError(null); }}
+                    className="min-h-[42px] border border-[var(--border)] px-4 text-[10px] font-black uppercase tracking-[0.1em] text-[var(--text-secondary)]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+                {deleteError && <p className="text-xs font-semibold text-red-300">{deleteError}</p>}
+              </div>
+            )}
           </div>
         </section>
       )}
