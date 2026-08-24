@@ -3,23 +3,35 @@ import { createClient } from '@supabase/supabase-js';
 
 const env = (import.meta as any).env || {};
 
-export const supabaseUrl = env.VITE_SUPABASE_URL || 'https://ikivpztvhxwrbxzjqada.supabase.co';
-const rawKey = env.VITE_SUPABASE_ANON_KEY || '';
-const defaultAnonKey = 'sb_publishable_z6Rsyoi0SMttNa5lo15q6g_7yM1cuc0';
-export const supabaseAnonKey = (rawKey && !rawKey.startsWith('http')) ? rawKey : defaultAnonKey;
+const requiredEnv = (name: 'VITE_SUPABASE_URL' | 'VITE_SUPABASE_ANON_KEY') => {
+  const value = String(env[name] || '').trim();
+  if (!value) {
+    throw new Error(`AuctionVerse configuration error: ${name} is required.`);
+  }
+  return value;
+};
+
+export const supabaseUrl = requiredEnv('VITE_SUPABASE_URL');
+export const supabaseAnonKey = requiredEnv('VITE_SUPABASE_ANON_KEY');
+
+if (!/^https:\/\//i.test(supabaseUrl)) {
+  throw new Error('AuctionVerse configuration error: VITE_SUPABASE_URL must use HTTPS.');
+}
 
 export const supabaseAuthOptions = {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
-    storageKey: 'supabase.auth.token',
-    storage: typeof window !== 'undefined' ? window.localStorage : undefined,
+    storageKey: 'auctionverse.auth',
+    // A browser SPA cannot use HttpOnly cookies without a server auth layer. Session
+    // storage limits token persistence to the current tab instead of leaving the
+    // Supabase session in long-lived localStorage.
+    storage: typeof window !== 'undefined' ? window.sessionStorage : undefined,
   },
 };
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, supabaseAuthOptions);
-
 
 export interface Profile {
   id: string;
@@ -31,59 +43,36 @@ export interface Profile {
   updated_at: string;
 }
 
-/**
- * Trigger Google OAuth Sign-In via Supabase Auth
- */
+/** Trigger Google OAuth sign-in through Supabase Auth. */
 export async function signInWithGoogle() {
-  console.log('[Auth] Initiating signInWithOAuth for provider google...');
   const response = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
       redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
     },
   });
-  console.log('[Auth] signInWithOAuth response:', response);
   if (response.error) throw response.error;
   return response.data;
 }
 
-/**
- * Sign in with Email and Password
- */
+/** Sign in with email/password. Password handling stays inside Supabase Auth. */
 export async function signInWithEmail(email: string, pass: string) {
-  console.log('[Auth] Calling signInWithPassword for email:', email);
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password: pass,
   });
 
-  // User requested debug logs
-  console.log("Login response:", data);
-  console.log("Session:", data?.session ?? null);
-  console.log("User:", data?.user ?? null);
-  console.log("Error:", error ?? null);
-
-  if (error) {
-    console.error('[Auth] signInWithPassword error:', error);
-    throw error;
-  }
+  if (error) throw error;
 
   if (data?.user) {
-    try {
-      await ensureUserProfile(data.user);
-    } catch (pErr) {
-      console.warn('[Auth] ensureUserProfile error during signIn:', pErr);
-    }
+    await ensureUserProfile(data.user);
   }
 
   return { data, error, session: data?.session ?? null, user: data?.user ?? null };
 }
 
-/**
- * Sign up with Email and Password
- */
+/** Sign up with email/password. Passwords are sent only to Supabase Auth. */
 export async function signUpWithEmail(email: string, pass: string, fullName?: string) {
-  console.log('[Auth] Calling signUp for email:', email);
   const { data, error } = await supabase.auth.signUp({
     email,
     password: pass,
@@ -94,97 +83,58 @@ export async function signUpWithEmail(email: string, pass: string, fullName?: st
     },
   });
 
-  console.log("SignUp response:", data);
-  console.log("SignUp Session:", data?.session ?? null);
-  console.log("SignUp User:", data?.user ?? null);
-  console.log("SignUp Error:", error ?? null);
+  if (error) throw error;
 
-  if (error) {
-    if (
-      error.message?.toLowerCase().includes('already registered') ||
-      error.message?.toLowerCase().includes('already exists')
-    ) {
-      console.log('[Auth] User already registered, switching to signInWithEmail...');
-      return await signInWithEmail(email, pass);
-    }
-    console.error('[Auth] signUp error:', error);
-    throw error;
+  if (data?.user) {
+    await ensureUserProfile(data.user);
   }
 
-  let finalSession = data?.session ?? null;
-  let finalUser = data?.user ?? null;
-
-  // If signUp succeeded but returned no session, attempt auto signInWithPassword
-  if (!finalSession && finalUser) {
-    console.log('[Auth] signUp returned user without session. Attempting auto signInWithPassword...');
-    try {
-      const loginRes = await supabase.auth.signInWithPassword({
-        email,
-        password: pass,
-      });
-      if (loginRes.data?.session) {
-        finalSession = loginRes.data.session;
-        finalUser = loginRes.data.user;
-      }
-    } catch (lErr) {
-      console.warn('[Auth] Auto signInWithPassword after signUp failed:', lErr);
-    }
-  }
-
-  if (finalUser) {
-    try {
-      await ensureUserProfile(finalUser);
-    } catch (pErr) {
-      console.warn('[Auth] ensureUserProfile error during signUp:', pErr);
-    }
-  }
-
-  return { data, error, session: finalSession, user: finalUser };
+  return { data, error, session: data?.session ?? null, user: data?.user ?? null };
 }
 
-/**
- * Sign out current user session
- */
+/** Request a Supabase-managed password recovery link. */
+export async function sendPasswordResetEmail(email: string) {
+  const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+  if (error) throw error;
+}
+
+/** Complete password recovery after Supabase validates the recovery link. */
+export async function updatePassword(newPassword: string) {
+  const { data, error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) throw error;
+  return data;
+}
+
+/** Sign out the current session. */
 export async function signOut() {
-  console.log('[Auth] Calling signOut...');
   const response = await supabase.auth.signOut();
-  console.log('[Auth] signOut response:', response);
   if (response.error) throw response.error;
 }
 
-/**
- * Fetch profile from public.profiles table
- */
+/** Fetch the caller's profile. RLS enforces ownership. */
 export async function fetchUserProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('*')
+    .select('id,email,username,full_name,last_username_change_at,created_at,updated_at')
     .eq('id', userId)
     .single();
 
   if (error) {
-    if (error.code === 'PGRST116') {
-      // Row not found
-      return null;
-    }
-    console.error('Error fetching profile:', error);
+    if (error.code === 'PGRST116') return null;
     return null;
   }
   return data as Profile;
 }
 
-/**
- * Ensures a profile row exists in public.profiles for the given user.
- * If not found, creates one automatically via upsert.
- */
+/** Ensure a profile row exists for the authenticated Supabase user. */
 export async function ensureUserProfile(user: { id: string; email?: string; user_metadata?: any }): Promise<Profile | null> {
-  if (!user || !user.id) return null;
+  if (!user?.id) return null;
 
   try {
-    let existing = await fetchUserProfile(user.id);
+    const existing = await fetchUserProfile(user.id);
     if (existing) return existing;
 
-    console.log('[Auth] Profile missing for user, creating automatically in public.profiles...', user.id);
     const email = user.email || '';
     const username = `user_${user.id.slice(0, 8)}`;
     const fullName = user.user_metadata?.full_name || user.user_metadata?.name || (email ? email.split('@')[0] : 'Manager');
@@ -193,28 +143,22 @@ export async function ensureUserProfile(user: { id: string; email?: string; user
       .from('profiles')
       .upsert({
         id: user.id,
-        email: email,
-        username: username,
+        email,
+        username,
         full_name: fullName,
         updated_at: new Date().toISOString(),
       }, { onConflict: 'id' })
-      .select()
+      .select('id,email,username,full_name,last_username_change_at,created_at,updated_at')
       .single();
 
-    if (error) {
-      console.warn('[Auth] Could not upsert public.profiles row:', error.message);
-      return null;
-    }
+    if (error) return null;
     return data as Profile;
-  } catch (err) {
-    console.warn('[Auth] Exception in ensureUserProfile:', err);
+  } catch {
     return null;
   }
 }
 
-/**
- * Update username in public.profiles table with timestamp tracking
- */
+/** Update the authenticated user's username. RLS protects the profile row. */
 export async function updateUsername(userId: string, newUsername: string) {
   const { data, error } = await supabase
     .from('profiles')
@@ -224,9 +168,22 @@ export async function updateUsername(userId: string, newUsername: string) {
       updated_at: new Date().toISOString(),
     })
     .eq('id', userId)
-    .select()
+    .select('id,email,username,full_name,last_username_change_at,created_at,updated_at')
     .single();
 
   if (error) throw error;
   return data as Profile;
+}
+
+/** Permanently delete the authenticated account through a verified Edge Function. */
+export async function deleteCurrentAccount() {
+  const { data, error } = await supabase.functions.invoke('delete-account', {
+    body: { confirmation: 'DELETE_MY_ACCOUNT' },
+  });
+  if (error) throw error;
+  if (!data?.success) throw new Error(data?.error || 'Account deletion failed.');
+
+  // Clear the local browser session even if the server-side user was already removed.
+  try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* local cleanup only */ }
+  return data;
 }
