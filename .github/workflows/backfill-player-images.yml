@@ -1,10 +1,6 @@
 name: Backfill Football Player Images
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/backfill-player-images.yml'
   workflow_dispatch:
 
 jobs:
@@ -13,8 +9,16 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Validate required repository secrets
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          test -n "$SUPABASE_URL" || { echo "Missing SUPABASE_URL repository secret"; exit 1; }
+          test -n "$SUPABASE_ANON_KEY" || { echo "Missing SUPABASE_ANON_KEY repository secret"; exit 1; }
       - name: Download player faces and upload to Supabase Storage
         env:
-          SUPABASE_URL: https://ikivpztvhxwrbxzjqada.supabase.co
-          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlraXZwenR2aHh3cmJ4empxYWRhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYwMjI2ODksImV4cCI6MjEwMTU5ODY4OX0.kh1_pnT9nd9cFW6bYrFFI8qCWodnB-lwivO4pKHZY70
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: python scripts/backfill_player_images_ci.py
