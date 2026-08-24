@@ -54,9 +54,13 @@ export const AppShell = ({
       <footer className="border-t border-white/5 bg-[#090f15]">
         <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-12">
           <span>© 2026 AuctionVerse</span>
-          <div className="flex items-center gap-4">
-            <a href="/privacy/" className="transition-colors hover:text-[var(--text-primary)]">Privacy Policy</a>
-            <a href="/terms/" className="transition-colors hover:text-[var(--text-primary)]">Terms of Service</a>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a href="/help/" className="transition-colors hover:text-[var(--text-primary)]">Help</a>
+            <a href="/support/" className="transition-colors hover:text-[var(--text-primary)]">Support</a>
+            <a href="/privacy/" className="transition-colors hover:text-[var(--text-primary)]">Privacy</a>
+            <a href="/terms/" className="transition-colors hover:text-[var(--text-primary)]">Terms</a>
+            <a href="/cookie-policy/" className="transition-colors hover:text-[var(--text-primary)]">Cookies</a>
+            <a href="/security/" className="transition-colors hover:text-[var(--text-primary)]">Security</a>
           </div>
         </div>
       </footer>
