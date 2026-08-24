@@ -19,7 +19,6 @@ export function getAnalyticsConsent(): AnalyticsConsent {
   const value = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
   return value === 'granted' || value === 'denied' ? value : null;
 }
-}
 
 /**
  * Load Google Analytics only after the user explicitly allows optional analytics.
