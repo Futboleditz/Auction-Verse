@@ -16,16 +16,33 @@ if (!/^https:\/\//i.test(supabaseUrl)) {
   throw new Error('AuctionVerse configuration error: VITE_SUPABASE_URL must use HTTPS.');
 }
 
+// Supabase's normal SPA storage is localStorage. The previous security pass moved
+// sessions to a custom sessionStorage key, which unintentionally made existing
+// users look logged out after closing/reopening a tab. That also hid their private
+// leagues and AuctionVerse teams because RLS correctly requires authentication.
+// Migrate an active custom-tab session back to Supabase's standard persistent key
+// before the client initializes so no valid current session is thrown away.
+if (typeof window !== 'undefined') {
+  try {
+    const projectRef = new URL(supabaseUrl).hostname.split('.')[0];
+    const standardKey = `sb-${projectRef}-auth-token`;
+    const customSession = window.sessionStorage.getItem('auctionverse.auth');
+    if (customSession && !window.localStorage.getItem(standardKey)) {
+      window.localStorage.setItem(standardKey, customSession);
+    }
+  } catch {
+    // Storage migration is best-effort only; Supabase can still create a fresh session.
+  }
+}
+
 export const supabaseAuthOptions = {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
-    storageKey: 'auctionverse.auth',
-    // A browser SPA cannot use HttpOnly cookies without a server auth layer. Session
-    // storage limits token persistence to the current tab instead of leaving the
-    // Supabase session in long-lived localStorage.
-    storage: typeof window !== 'undefined' ? window.sessionStorage : undefined,
+    // Use Supabase's default localStorage key so pre-existing authenticated users
+    // remain recognized across refreshes, browser restarts and future deployments.
+    storage: typeof window !== 'undefined' ? window.localStorage : undefined,
   },
 };
 
