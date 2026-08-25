@@ -3,16 +3,14 @@ import { createClient } from '@supabase/supabase-js';
 
 const env = (import.meta as any).env || {};
 
-const requiredEnv = (name: 'VITE_SUPABASE_URL' | 'VITE_SUPABASE_ANON_KEY') => {
-  const value = String(env[name] || '').trim();
-  if (!value) {
-    throw new Error(`AuctionVerse configuration error: ${name} is required.`);
-  }
-  return value;
-};
+// Supabase URL + publishable key are public browser configuration, not service-role
+// secrets. Prefer Vercel/Vite env vars, but keep safe production defaults so a
+// missing Vercel variable can never crash the whole SPA before React renders.
+const DEFAULT_SUPABASE_URL = 'https://ikivpztvhxwrbxzjqada.supabase.co';
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_z6Rsyoi0SMttNa5lo15q6g_7yM1cuc0';
 
-export const supabaseUrl = requiredEnv('VITE_SUPABASE_URL');
-export const supabaseAnonKey = requiredEnv('VITE_SUPABASE_ANON_KEY');
+export const supabaseUrl = String(env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL).trim();
+export const supabaseAnonKey = String(env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_PUBLISHABLE_KEY).trim();
 
 if (!/^https:\/\//i.test(supabaseUrl)) {
   throw new Error('AuctionVerse configuration error: VITE_SUPABASE_URL must use HTTPS.');
