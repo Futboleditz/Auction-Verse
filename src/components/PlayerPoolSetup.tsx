@@ -50,7 +50,12 @@ export const PlayerPoolSetup: React.FC<PlayerPoolSetupProps> = ({
       setError(null);
       try {
         const [{ data: teamData, error: teamError }, { data: playerData, error: playerError }, { data: poolData, error: poolError }] = await Promise.all([
-          supabase.from('football_teams').select('id,name').eq('competition_id', competitionId).order('name'),
+          supabase
+            .from('football_teams')
+            .select('id,name,football_team_competitions!inner(competition_id,season)')
+            .eq('football_team_competitions.competition_id', competitionId)
+            .eq('football_team_competitions.season', '2026/27')
+            .order('name'),
           supabase
             .from('football_players')
             .select('id,name,position,team_id,football_player_competitions!inner(competition_id)')
@@ -67,11 +72,10 @@ export const PlayerPoolSetup: React.FC<PlayerPoolSetupProps> = ({
 
         const loadedPlayers = (playerData || []) as unknown as PlayerRow[];
         const savedIds = new Set((poolData || []).map((row: any) => row.player_id));
-        setTeams((teamData || []) as TeamRow[]);
+        setTeams((teamData || []) as unknown as TeamRow[]);
         setPlayers(loadedPlayers);
         setSavedCount(savedIds.size);
         onCountChange?.(savedIds.size);
-        // First-time setup starts with the whole competition selected locally, but nothing is persisted until Save.
         setSelected(savedIds.size > 0 ? savedIds : new Set(loadedPlayers.map((p) => p.id)));
       } catch (e: any) {
         if (!cancelled) setError(e?.message || 'Failed to load the competition player pool.');
@@ -147,7 +151,6 @@ export const PlayerPoolSetup: React.FC<PlayerPoolSetupProps> = ({
         selected_by: userId,
       }));
 
-      // Keep payloads small enough for reliable browser requests on large football competitions.
       for (let i = 0; i < rows.length; i += 250) {
         const { error: insertError } = await supabase.from('league_player_pool').insert(rows.slice(i, i + 250));
         if (insertError) throw insertError;
