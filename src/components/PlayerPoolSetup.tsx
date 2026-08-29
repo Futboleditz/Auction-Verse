@@ -49,30 +49,42 @@ export const PlayerPoolSetup: React.FC<PlayerPoolSetupProps> = ({
       setLoading(true);
       setError(null);
       try {
-        const [{ data: teamData, error: teamError }, { data: playerData, error: playerError }, { data: poolData, error: poolError }] = await Promise.all([
-          supabase
-            .from('football_teams')
-            .select('id,name,football_team_competitions!inner(competition_id,season)')
-            .eq('football_team_competitions.competition_id', competitionId)
-            .eq('football_team_competitions.season', '2026/27')
-            .order('name'),
-          supabase
-            .from('football_players')
-            .select('id,name,position,team_id,football_player_competitions!inner(competition_id)')
-            .eq('football_player_competitions.competition_id', competitionId)
-            .eq('in_current_squad', true)
-            .order('name'),
+        // Load the canonical clubs for this competition/season first. Player counts
+        // must come from these selected clubs directly, not from stale historical
+        // competition memberships (e.g. UCL qualifying-round players).
+        const { data: teamData, error: teamError } = await supabase
+          .from('football_teams')
+          .select('id,name,football_team_competitions!inner(competition_id,season)')
+          .eq('football_team_competitions.competition_id', competitionId)
+          .eq('football_team_competitions.season', '2026/27')
+          .order('name');
+        if (teamError) throw teamError;
+
+        const loadedTeams = (teamData || []) as unknown as TeamRow[];
+        const teamIds = loadedTeams.map((team) => team.id);
+
+        const [playerResult, poolResult] = await Promise.all([
+          teamIds.length
+            ? supabase
+                .from('football_players')
+                .select('id,name,position,team_id')
+                .in('team_id', teamIds)
+                .eq('in_current_squad', true)
+                .order('name')
+            : Promise.resolve({ data: [] as any[], error: null } as any),
           supabase.from('league_player_pool').select('player_id').eq('league_id', leagueId),
         ]);
 
-        if (teamError) throw teamError;
-        if (playerError) throw playerError;
-        if (poolError) throw poolError;
+        if (playerResult.error) throw playerResult.error;
+        if (poolResult.error) throw poolResult.error;
         if (cancelled) return;
 
-        const loadedPlayers = (playerData || []) as unknown as PlayerRow[];
-        const savedIds = new Set((poolData || []).map((row: any) => row.player_id));
-        setTeams((teamData || []) as unknown as TeamRow[]);
+        const loadedPlayers = (playerResult.data || []) as unknown as PlayerRow[];
+        const loadedPlayerIds = new Set(loadedPlayers.map((p) => p.id));
+        // Ignore saved IDs that no longer belong to the current competition pool.
+        const savedIds = new Set((poolResult.data || []).map((row: any) => row.player_id).filter((id: string) => loadedPlayerIds.has(id)));
+
+        setTeams(loadedTeams);
         setPlayers(loadedPlayers);
         setSavedCount(savedIds.size);
         onCountChange?.(savedIds.size);
