@@ -78,7 +78,7 @@ export const CreateLeagueModal: React.FC<CreateLeagueModalProps> = ({ isOpen, on
       try {
         const { fetchFootballCompetitionsFromDb } = await import('../lib/db');
         const comps = await fetchFootballCompetitionsFromDb();
-        setFootballCompetitions(comps.filter((comp) => comp.name !== 'CONMEBOL Sudamericana').map((comp) => comp.name === 'UEFA Champions League' ? { ...comp, is_launch_available: false } : comp));
+        setFootballCompetitions(comps.filter((comp) => comp.name !== 'CONMEBOL Sudamericana'));
       } finally { setIsFetchingCompetitions(false); }
     };
     loadCompetitions();
@@ -91,16 +91,18 @@ export const CreateLeagueModal: React.FC<CreateLeagueModalProps> = ({ isOpen, on
       setPoolLoading(true); setErrorMsg(null);
       try {
         const [{ data: teams, error: teamsError }, { data: players, error: playersError }] = await Promise.all([
-          supabase.from('football_teams').select('id,name').eq('competition_id', selectedFootballCompetitionId).order('name'),
+          supabase.from('football_teams').select('id,name,football_team_competitions!inner(competition_id,season)').eq('football_team_competitions.competition_id', selectedFootballCompetitionId).eq('football_team_competitions.season', '2026/27').order('name'),
           supabase.from('football_players').select('id,name,position,team_id,football_player_competitions!inner(competition_id)').eq('football_player_competitions.competition_id', selectedFootballCompetitionId).eq('in_current_squad', true).order('name'),
         ]);
         if (teamsError) throw teamsError;
         if (playersError) throw playersError;
         if (cancelled) return;
         const loadedPlayers = (players || []) as unknown as PoolPlayer[];
-        setPoolTeams((teams || []) as PoolTeam[]);
-        setPoolPlayers(loadedPlayers);
-        setSelectedPoolIds(new Set(loadedPlayers.map((p) => p.id)));
+        const competitionTeamIds = new Set((teams || []).map((team: any) => team.id));
+        const eligiblePlayers = loadedPlayers.filter((player) => player.team_id && competitionTeamIds.has(player.team_id));
+        setPoolTeams((teams || []) as unknown as PoolTeam[]);
+        setPoolPlayers(eligiblePlayers);
+        setSelectedPoolIds(new Set(eligiblePlayers.map((p) => p.id)));
       } catch (e: any) {
         if (!cancelled) setErrorMsg(e?.message || 'Could not load players for this competition.');
       } finally { if (!cancelled) setPoolLoading(false); }
