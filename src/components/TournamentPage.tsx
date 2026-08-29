@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import { ArrowLeft, BookOpen, CalendarDays, Gavel, LogIn, Plus, Radio, Trophy, Users } from 'lucide-react';
-import { DbLeague, fetchUserLeaguesFromDb } from '../lib/db';
+import { DbLeague } from '../lib/db';
 import { supabase } from '../lib/supabase';
 
 export type TournamentSelection = {
@@ -133,11 +133,39 @@ export const TournamentPage: React.FC<TournamentPageProps> = ({ tournament, user
     const load = async () => {
       setLoading(true);
       try {
-        const leagues = user?.id ? await fetchUserLeaguesFromDb(user.id) : [];
+        let leagues: DbLeague[] = [];
+        if (user?.id) {
+          const [{ data: managedTeams, error: managedTeamsError }, { data: commissionedLeagues, error: commissionedError }] = await Promise.all([
+            supabase.from('teams').select('league_id').eq('manager_id', user.id),
+            supabase.from('leagues').select('*').eq('commissioner_id', user.id),
+          ]);
+
+          if (managedTeamsError) throw managedTeamsError;
+          if (commissionedError) throw commissionedError;
+
+          const managedLeagueIds = Array.from(new Set((managedTeams || []).map((team: any) => team.league_id).filter(Boolean)));
+          let managedLeagues: DbLeague[] = [];
+          if (managedLeagueIds.length) {
+            const { data, error } = await supabase.from('leagues').select('*').in('id', managedLeagueIds);
+            if (error) throw error;
+            managedLeagues = (data || []) as DbLeague[];
+          }
+
+          const byId = new Map<string, DbLeague>();
+          [...((commissionedLeagues || []) as DbLeague[]), ...managedLeagues].forEach((league) => byId.set(league.id, league));
+          leagues = Array.from(byId.values()).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        }
+
         if (!cancelled) {
-          setUserLeagues(leagues || []);
-          const first = (leagues || []).find((l) => l.football_competition_id === tournament.id);
+          setUserLeagues(leagues);
+          const first = leagues.find((l) => l.football_competition_id === tournament.id);
           setFantasyLeagueId(first?.id || '');
+        }
+      } catch (error) {
+        console.error('[TournamentPage] Failed to load user leagues:', error);
+        if (!cancelled) {
+          setUserLeagues([]);
+          setFantasyLeagueId('');
         }
       } finally {
         if (!cancelled) setLoading(false);
