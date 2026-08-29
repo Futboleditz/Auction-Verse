@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
-import { Archive, ArrowRight, CalendarClock, Clock3, Compass, Radio, Trophy } from 'lucide-react';
+import { Archive, ArrowRight, CalendarClock, Clock3, Compass, Radio, Trophy, Users } from 'lucide-react';
 import { League, Player, Team } from '../types';
 import { Profile, supabase } from '../lib/supabase';
-import { DbLeague, fetchUserLeaguesFromDb } from '../lib/db';
+import { DbLeague } from '../lib/db';
 import { TournamentSelection } from './TournamentPage';
 
 interface DashboardProps {
@@ -28,6 +28,11 @@ type DashboardTournament = {
   season_label: string | null;
   dashboard_status: TournamentStatus;
   is_launch_available: boolean;
+};
+
+type DashboardLeague = DbLeague & {
+  joined_teams_count?: number;
+  user_team_name?: string;
 };
 
 const PREMIER_LEAGUE_IMAGE = 'https://images.unsplash.com/photo-1610201417828-29dd1173d62f?auto=format&fit=crop&fm=jpg&q=80&w=1600';
@@ -125,9 +130,9 @@ const TournamentMark = ({ name }: { name: string }) => {
   return <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-white/10 bg-[#252A32] font-mono text-sm font-bold tracking-[0.08em] text-[var(--text-primary)]">{initials || 'AV'}</div>;
 };
 
-export const Dashboard: React.FC<DashboardProps> = ({ user, onOpenTournament }) => {
+export const Dashboard: React.FC<DashboardProps> = ({ user, onOpenTournament, setActiveLeagueId, setCurrentTab }) => {
   const [tournaments, setTournaments] = useState<DashboardTournament[]>([]);
-  const [userLeagues, setUserLeagues] = useState<DbLeague[]>([]);
+  const [userLeagues, setUserLeagues] = useState<DashboardLeague[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const loadDashboardData = useCallback(async () => {
@@ -138,11 +143,54 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onOpenTournament }) 
         .select('id, name, season_label, dashboard_status, dashboard_visible, is_launch_available')
         .eq('dashboard_visible', true)
         .order('name', { ascending: true });
-      const leaguePromise = user?.id ? fetchUserLeaguesFromDb(user.id) : Promise.resolve([] as DbLeague[]);
-      const [{ data, error }, leagues] = await Promise.all([tournamentPromise, leaguePromise]);
+
+      let leagues: DashboardLeague[] = [];
+      if (user?.id) {
+        // Do not build a PostgREST OR string here. Two explicit ownership queries are
+        // more reliable and guarantee that both commissioners and joined managers
+        // see their leagues now and for future team creations.
+        const [{ data: ownedTeams, error: ownedTeamsError }, { data: commissioned, error: commissionedError }] = await Promise.all([
+          supabase.from('teams').select('league_id,team_name').eq('manager_id', user.id),
+          supabase.from('leagues').select('*').eq('commissioner_id', user.id),
+        ]);
+        if (ownedTeamsError) throw ownedTeamsError;
+        if (commissionedError) throw commissionedError;
+
+        const teamNameMap = new Map<string, string>();
+        (ownedTeams || []).forEach((team: any) => teamNameMap.set(team.league_id, team.team_name));
+        const joinedLeagueIds = Array.from(new Set((ownedTeams || []).map((team: any) => team.league_id).filter(Boolean)));
+
+        let joinedLeagues: any[] = [];
+        if (joinedLeagueIds.length) {
+          const { data, error } = await supabase.from('leagues').select('*').in('id', joinedLeagueIds);
+          if (error) throw error;
+          joinedLeagues = data || [];
+        }
+
+        const byId = new Map<string, any>();
+        [...(commissioned || []), ...joinedLeagues].forEach((league: any) => byId.set(league.id, league));
+        const leagueIds = Array.from(byId.keys());
+        const counts = new Map<string, number>();
+
+        if (leagueIds.length) {
+          const { data: allTeams, error: countError } = await supabase.from('teams').select('league_id').in('league_id', leagueIds);
+          if (countError) throw countError;
+          (allTeams || []).forEach((team: any) => counts.set(team.league_id, (counts.get(team.league_id) || 0) + 1));
+        }
+
+        leagues = Array.from(byId.values())
+          .map((league: any) => ({
+            ...league,
+            joined_teams_count: counts.get(league.id) || 0,
+            user_team_name: teamNameMap.get(league.id),
+          }))
+          .sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      }
+
+      const { data, error } = await tournamentPromise;
       if (error) throw error;
       setTournaments((data || []) as DashboardTournament[]);
-      setUserLeagues(leagues || []);
+      setUserLeagues(leagues);
     } catch (error) {
       console.error('[Dashboard] Failed to load tournament dashboard:', error);
       setTournaments([]);
@@ -166,6 +214,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onOpenTournament }) 
     status: tournament.dashboard_status,
     isLaunchAvailable: tournament.is_launch_available,
   });
+
+  const openLeague = (league: DashboardLeague) => {
+    setActiveLeagueId(league.id);
+    setCurrentTab(league.status === 'UPCOMING' ? 'lobby' : 'auction-league');
+  };
 
   if (isLoading) {
     return <div className="space-y-6 animate-pulse"><div className="h-44 rounded-xl border border-white/10 bg-[#171C23]" /><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{[1,2,3].map((i)=><div key={i} className="h-48 rounded-xl border border-white/10 bg-[#171C23]" />)}</div></div>;
@@ -210,6 +263,26 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onOpenTournament }) 
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">Choose a tournament first. Create, join, rules, auctions, drafts, fantasy points and fixtures now live inside the tournament page instead of cluttering the dashboard.</p>
         </div>
       </section>
+
+      {user && <section>
+        <SectionHeading eyebrow="Your leagues" title="Your AuctionVerse Leagues" description="Every league you created or joined with a manager team appears here automatically." icon={Users} />
+        {userLeagues.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{userLeagues.map((league) => (
+          <button key={league.id} onClick={() => openLeague(league)} className="group rounded-xl border border-white/10 bg-[#171C23] p-5 text-left transition hover:border-[#056CED]/50">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="truncate text-lg font-semibold text-white">{league.name}</div>
+                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#AFC6FF]">{league.sport.replace('_', ' ')} · {league.mode}</div>
+              </div>
+              <span className="shrink-0 rounded border border-white/10 bg-[#0F141A] px-2 py-1 font-mono text-[9px] font-semibold uppercase text-[var(--text-secondary)]">{league.status.replace('_', ' ')}</span>
+            </div>
+            <div className="mt-5 space-y-1 text-xs text-[var(--text-secondary)]">
+              <div>{league.user_team_name ? `Your team: ${league.user_team_name}` : league.commissioner_id === user.id ? 'You are the commissioner' : 'Joined manager'}</div>
+              <div>{league.joined_teams_count || 0}/{league.max_teams} teams joined</div>
+            </div>
+            <div className="mt-4 flex items-center justify-end gap-1 text-xs font-bold text-[#AFC6FF]">Open league <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></div>
+          </button>
+        ))}</div> : <EmptyState>You have not created or joined a league yet.</EmptyState>}
+      </section>}
 
       {joinedLiveTournaments.length > 0 && <section><SectionHeading eyebrow="Your competitions" title="Your Live Tournaments" description="Live tournaments where you already have a joined AuctionVerse league." icon={Radio} /><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{joinedLiveTournaments.map((t) => renderCard(t, 'Joined', Radio))}</div></section>}
 
