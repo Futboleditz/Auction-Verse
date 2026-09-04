@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Bot, Send, Sparkles } from 'lucide-react';
 import { League } from '../types';
 import { supabase } from '../lib/supabase';
+import { fetchSquadMembersWithDetailsFromDb } from '../lib/db';
 
 type AuctionAIProps = {
   activeLeague: League;
@@ -22,7 +23,7 @@ export const AuctionAI: React.FC<AuctionAIProps> = ({ activeLeague, teams, myTea
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const context = useMemo(() => ({
+  const baseContext = useMemo(() => ({
     league: {
       id: activeLeague.id,
       name: activeLeague.name,
@@ -61,24 +62,41 @@ export const AuctionAI: React.FC<AuctionAIProps> = ({ activeLeague, teams, myTea
     setError('');
     setAnswer('');
 
-    const { data, error: invokeError } = await supabase.functions.invoke('auction-ai', {
-      body: { question: text, context },
-    });
+    try {
+      const squad = myTeam?.id ? await fetchSquadMembersWithDetailsFromDb(myTeam.id) : [];
+      const context = {
+        ...baseContext,
+        mySquad: squad.map((member: any) => ({
+          player: member.player_name,
+          role: member.player_role,
+          realTeamId: member.real_team ?? null,
+          acquiredPrice: member.acquired_price ?? null,
+          leadershipRole: member.leadership_role ?? null,
+          fantasyPoints: member.fantasy_points ?? member.total_fantasy_points ?? null,
+        })),
+      };
 
-    if (invokeError) {
-      setError('Auction AI is unavailable right now. Please try again shortly.');
+      const { data, error: invokeError } = await supabase.functions.invoke('auction-ai', {
+        body: { question: text, context },
+      });
+
+      if (invokeError) {
+        setError('Auction AI is unavailable right now. Please try again shortly.');
+        return;
+      }
+
+      if (!data?.answer) {
+        setError(data?.error || 'Auction AI returned no answer.');
+        return;
+      }
+
+      setAnswer(String(data.answer));
+    } catch (requestError) {
+      console.error(requestError);
+      setError('Auction AI could not load enough league data. Please try again.');
+    } finally {
       setLoading(false);
-      return;
     }
-
-    if (!data?.answer) {
-      setError(data?.error || 'Auction AI returned no answer.');
-      setLoading(false);
-      return;
-    }
-
-    setAnswer(String(data.answer));
-    setLoading(false);
   };
 
   return (
@@ -91,7 +109,7 @@ export const AuctionAI: React.FC<AuctionAIProps> = ({ activeLeague, teams, myTea
           </div>
           <h2 className="mt-2 text-2xl font-black text-white">Ask your league assistant</h2>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-[var(--text-muted)]">
-            Get advice from the league data Auction Verse already has. AI never changes official points, H2H results, standings or auction outcomes.
+            Get advice from the league and squad data Auction Verse already has. AI never changes official points, H2H results, standings or auction outcomes.
           </p>
         </div>
         <div className="inline-flex w-fit items-center gap-2 border border-[var(--border)] bg-[var(--secondary-surface)] px-3 py-2 text-[9px] font-black uppercase text-[var(--text-secondary)]">
