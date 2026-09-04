@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
-import { ArrowLeft, CalendarDays, Crown, Star, Swords, Trophy, X } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Crown, Star, Trophy, X } from 'lucide-react';
 import { League } from '../types';
 import { Profile, supabase } from '../lib/supabase';
 import {
@@ -11,8 +11,7 @@ import {
   fetchUserTeamInLeagueFromDb,
   JoinedTeamWithManager,
 } from '../lib/db';
-import { LeagueFantasyLeaderboard } from './LeagueFantasyLeaderboard';
-import { FootballH2H } from './FootballH2H';
+import { FootballStandings } from './FootballStandings';
 
 interface FootballFantasyViewProps {
   activeLeague: League | DbLeague;
@@ -253,7 +252,6 @@ export const FootballFantasyView: React.FC<FootballFantasyViewProps> = ({ active
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [focusedPlayerId, setFocusedPlayerId] = useState<string | null>(null);
-  const [competitionMode, setCompetitionMode] = useState<'OVERALL' | 'H2H'>('OVERALL');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -374,11 +372,7 @@ export const FootballFantasyView: React.FC<FootballFantasyViewProps> = ({ active
     </div>
 
     <section className="border border-[var(--border)] bg-[var(--main-surface)] p-5 sm:p-6">
-      <div className="mb-5 flex w-full max-w-sm border border-[var(--border)] bg-[var(--secondary-surface)] p-1">
-        <button onClick={() => setCompetitionMode('OVERALL')} className={`flex min-h-[38px] flex-1 items-center justify-center gap-2 px-3 text-xs font-black ${competitionMode === 'OVERALL' ? 'bg-[#056ced] text-white' : 'text-[var(--text-muted)] hover:text-white'}`}><Trophy className="h-4 w-4" />Overall</button>
-        <button onClick={() => setCompetitionMode('H2H')} className={`flex min-h-[38px] flex-1 items-center justify-center gap-2 px-3 text-xs font-black ${competitionMode === 'H2H' ? 'bg-[#056ced] text-white' : 'text-[var(--text-muted)] hover:text-white'}`}><Swords className="h-4 w-4" />Head-to-Head</button>
-      </div>
-      {competitionMode === 'OVERALL' ? <LeagueFantasyLeaderboard leagueId={leagueId} /> : <FootballH2H leagueId={leagueId} teams={leagueTeams} />}
+      <FootballStandings key={leagueId} leagueId={leagueId} teams={leagueTeams} h2hSupported={Boolean(league?.football_competition_id)} />
     </section>
 
     {selectedPlayerId && <PlayerRecordModal playerId={selectedPlayerId} ruleset={league?.football_scoring_ruleset || 'CLASSIC_FPL'} stats={stats} points={points} fixtureMap={fixtureMap} playerMap={playerMap} teamMap={teamMap} clubNames={clubNames} onClose={() => setSelectedPlayerId(null)} onOpenMatch={openMatch} />}

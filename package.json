@@ -10,7 +10,8 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "test": "tsx src/lib/runTests.ts",
-    "test:h2h:db": "tsx --test scripts/tests/footballH2H.database.test.ts"
+    "test:h2h:db": "tsx --test scripts/tests/footballH2H.database.test.ts",
+    "test:grades": "tsx --test src/lib/footballGrades.test.ts scripts/tests/footballGrades.database.test.ts scripts/tests/footballGrades.ui.test.tsx"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

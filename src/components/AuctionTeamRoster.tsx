@@ -3,6 +3,7 @@ import { User as SupabaseUser } from '@supabase/supabase-js';
 import { ArrowLeft, Crown, Shield, Star, Users, CircleDollarSign } from 'lucide-react';
 import { League } from '../types';
 import { Profile, supabase } from '../lib/supabase';
+import { TeamGradeSummary } from './FootballGrades';
 import {
   DbLeague,
   DetailedSquadMember,
@@ -169,6 +170,7 @@ export const AuctionTeamRoster: React.FC<AuctionTeamRosterProps> = ({ activeLeag
         </div>
       </header>
 
+      <TeamGradeSummary key={leagueId} leagueId={leagueId} teamId={selectedTeamId} enabled={Boolean(user) && String(activeLeague.sport).toUpperCase() === 'FOOTBALL'} />
       {error && <div className="mb-6 rounded border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">{error}</div>}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
