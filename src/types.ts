@@ -70,6 +70,7 @@ export interface League {
   weeklyWaiverLimit?: number;
   waiverLockHours?: number;
   footballCompetitionId?: string | null;
+  esportsTournamentId?: string | null;
   initialPlayerPoolIds?: string[];
   createdAt: string;
 }
