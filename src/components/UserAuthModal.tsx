@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { LogIn, LogOut, Check, ShieldCheck, Sparkles, AlertCircle, RefreshCw, X, Edit2, Mail } from 'lucide-react';
+import { LogIn, LogOut, Check, ShieldCheck, AlertCircle, RefreshCw, X, Edit2 } from 'lucide-react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import {
   Profile,
-  signInWithGoogle,
   signInWithEmail,
   signUpWithEmail,
   signOut,
@@ -31,7 +30,6 @@ export const UserAuthModal: React.FC<UserAuthModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [isEmailUnconfirmed, setIsEmailUnconfirmed] = useState(false);
-  const [authMode, setAuthMode] = useState<'google' | 'email'>('google');
   const [emailMode, setEmailMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -49,26 +47,10 @@ export const UserAuthModal: React.FC<UserAuthModalProps> = ({
       setErrorMsg('Email address not confirmed. Check your inbox and complete the verification link before signing in.');
     } else if (msg.toLowerCase().includes('invalid api key') || err?.error === 'invalid_api_key') {
       setErrorMsg('Authentication is temporarily unavailable because the application configuration is incomplete.');
-    } else if (msg.toLowerCase().includes('provider is not enabled')) {
-      setErrorMsg('Google sign-in is temporarily unavailable. You can use email sign-in instead.');
     } else if (msg.toLowerCase().includes('invalid login credentials')) {
       setErrorMsg('Invalid email or password.');
     } else {
       setErrorMsg('Authentication failed. Please try again.');
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    setLoading(true);
-    setErrorMsg(null);
-    setInfoMsg(null);
-    setIsEmailUnconfirmed(false);
-    try {
-      await signInWithGoogle();
-    } catch (err: any) {
-      parseAuthError(err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -118,7 +100,6 @@ export const UserAuthModal: React.FC<UserAuthModalProps> = ({
     setInfoMsg(null);
     try {
       await sendPasswordResetEmail(normalized);
-      // Keep the response non-enumerating: do not reveal whether the address exists.
       setInfoMsg('If an account exists for that email, a password reset link has been sent.');
     } catch {
       setErrorMsg('Password reset could not be requested right now. Please try again later.');
@@ -247,42 +228,28 @@ export const UserAuthModal: React.FC<UserAuthModalProps> = ({
             </button>
           </div>
         ) : (
-          <div className="space-y-4">
-            <div className="flex rounded-xl border border-slate-800 bg-slate-950 p-1 text-xs font-semibold">
-              <button onClick={() => setAuthMode('google')} className={`flex-1 rounded-lg py-1.5 ${authMode === 'google' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}`}><Sparkles className="mr-1 inline h-3.5 w-3.5" />Google</button>
-              <button onClick={() => setAuthMode('email')} className={`flex-1 rounded-lg py-1.5 ${authMode === 'email' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}`}><Mail className="mr-1 inline h-3.5 w-3.5" />Email</button>
+          <form onSubmit={handleEmailAuth} className="space-y-3">
+            <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1 text-[11px]">
+              <button type="button" onClick={() => setEmailMode('login')} className={`rounded py-1 font-semibold ${emailMode === 'login' ? 'bg-slate-800 text-slate-100' : 'text-slate-400'}`}>Sign In</button>
+              <button type="button" onClick={() => setEmailMode('signup')} className={`rounded py-1 font-semibold ${emailMode === 'signup' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}`}>Create Account</button>
             </div>
 
-            {authMode === 'google' ? (
-              <button onClick={handleGoogleSignIn} disabled={loading} className="flex w-full items-center justify-center gap-3 rounded-xl bg-amber-500 px-4 py-3 text-xs font-bold text-slate-950 transition hover:bg-amber-400">
-                {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                Continue with Google
-              </button>
-            ) : (
-              <form onSubmit={handleEmailAuth} className="space-y-3">
-                <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1 text-[11px]">
-                  <button type="button" onClick={() => setEmailMode('login')} className={`rounded py-1 font-semibold ${emailMode === 'login' ? 'bg-slate-800 text-slate-100' : 'text-slate-400'}`}>Sign In</button>
-                  <button type="button" onClick={() => setEmailMode('signup')} className={`rounded py-1 font-semibold ${emailMode === 'signup' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}`}>Create Account</button>
-                </div>
-
-                {emailMode === 'signup' && (
-                  <div><label className="mb-1 block text-[10px] font-semibold text-slate-300">Full Name</label><input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={80} autoComplete="name" className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500" required /></div>
-                )}
-                <div><label className="mb-1 block text-[10px] font-semibold text-slate-300">Email Address</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500" required /></div>
-                <div><label className="mb-1 block text-[10px] font-semibold text-slate-300">Password</label><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} autoComplete={emailMode === 'signup' ? 'new-password' : 'current-password'} className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500" required /></div>
-
-                <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-xs font-bold text-slate-950 transition hover:bg-emerald-400">
-                  {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
-                  {emailMode === 'login' ? 'Sign In' : 'Create Account'}
-                </button>
-
-                {emailMode === 'login' && <button type="button" disabled={loading} onClick={handlePasswordReset} className="w-full text-center text-xs text-amber-400 hover:underline">Forgot password?</button>}
-                <button type="button" onClick={() => setEmailMode(emailMode === 'login' ? 'signup' : 'login')} className="w-full text-center text-xs text-slate-400 hover:text-slate-200">
-                  {emailMode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Sign In'}
-                </button>
-              </form>
+            {emailMode === 'signup' && (
+              <div><label className="mb-1 block text-[10px] font-semibold text-slate-300">Full Name</label><input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={80} autoComplete="name" className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500" required /></div>
             )}
-          </div>
+            <div><label className="mb-1 block text-[10px] font-semibold text-slate-300">Email Address</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500" required /></div>
+            <div><label className="mb-1 block text-[10px] font-semibold text-slate-300">Password</label><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} autoComplete={emailMode === 'signup' ? 'new-password' : 'current-password'} className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500" required /></div>
+
+            <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-xs font-bold text-slate-950 transition hover:bg-emerald-400">
+              {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
+              {emailMode === 'login' ? 'Sign In' : 'Create Account'}
+            </button>
+
+            {emailMode === 'login' && <button type="button" disabled={loading} onClick={handlePasswordReset} className="w-full text-center text-xs text-amber-400 hover:underline">Forgot password?</button>}
+            <button type="button" onClick={() => setEmailMode(emailMode === 'login' ? 'signup' : 'login')} className="w-full text-center text-xs text-slate-400 hover:text-slate-200">
+              {emailMode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Sign In'}
+            </button>
+          </form>
         )}
       </div>
     </div>
