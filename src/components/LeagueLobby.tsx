@@ -16,7 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { League } from '../types';
-import { Profile } from '../lib/supabase';
+import { Profile, supabase } from '../lib/supabase';
 import {
   DbLeague,
   JoinedTeamWithManager,
@@ -86,6 +86,65 @@ export const LeagueLobby: React.FC<LeagueLobbyProps> = ({
   useEffect(() => {
     loadLobbyData(true);
   }, [loadLobbyData]);
+
+  const enterStartedAuction = useCallback((leagueRow?: Partial<DbLeague> | null) => {
+    if (leagueRow) {
+      setDbLeague((previous) => previous ? ({ ...previous, ...leagueRow } as DbLeague) : (leagueRow as DbLeague));
+    }
+    setAuctionSetupOpen(false);
+    onUpdateLeagueInState?.({ ...activeLeague, status: 'LIVE_AUCTION' });
+    setCurrentTab('auction');
+  }, [activeLeague, onUpdateLeagueInState, setCurrentTab]);
+
+  useEffect(() => {
+    if (!activeLeague?.id) return;
+
+    let disposed = false;
+    let redirectStarted = false;
+
+    const redirectIfStarted = (leagueRow: Partial<DbLeague> | null | undefined) => {
+      if (disposed || redirectStarted || leagueRow?.status !== 'LIVE_AUCTION') return;
+      redirectStarted = true;
+      enterStartedAuction(leagueRow);
+    };
+
+    const channel = supabase
+      .channel(`league-lobby-${activeLeague.id}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'leagues', filter: `id=eq.${activeLeague.id}` },
+        (payload) => {
+          const updated = payload.new as DbLeague;
+          setDbLeague((previous) => previous ? { ...previous, ...updated } : updated);
+          redirectIfStarted(updated);
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'teams', filter: `league_id=eq.${activeLeague.id}` },
+        () => { void loadLobbyData(false); },
+      )
+      .subscribe();
+
+    // Realtime is the primary path. This small fallback check prevents a manager
+    // getting stuck in the lobby if their websocket briefly drops at the exact
+    // moment the commissioner starts the auction.
+    const fallback = window.setInterval(async () => {
+      if (disposed || redirectStarted) return;
+      try {
+        const latest = await fetchLeagueByIdFromDb(activeLeague.id);
+        redirectIfStarted(latest);
+      } catch {
+        // Keep waiting; normal lobby error handling remains unchanged.
+      }
+    }, 2000);
+
+    return () => {
+      disposed = true;
+      window.clearInterval(fallback);
+      void supabase.removeChannel(channel);
+    };
+  }, [activeLeague.id, enterStartedAuction, loadLobbyData]);
 
   const status = dbLeague?.status || activeLeague.status || 'UPCOMING';
   const commissionerId = dbLeague?.commissioner_id || activeLeague.commissionerId;
@@ -249,10 +308,7 @@ export const LeagueLobby: React.FC<LeagueLobbyProps> = ({
       )}
 
       {dbLeague && <AuctionSetupModal league={dbLeague} user={user} profile={profile} isOpen={auctionSetupOpen} onClose={() => setAuctionSetupOpen(false)} onAuctionStarted={() => {
-        setAuctionSetupOpen(false);
-        setDbLeague({ ...dbLeague, status: 'LIVE_AUCTION' });
-        onUpdateLeagueInState?.({ ...activeLeague, status: 'LIVE_AUCTION' });
-        setCurrentTab('auction');
+        enterStartedAuction({ ...dbLeague, status: 'LIVE_AUCTION' });
       }} />}
     </div>
   );
