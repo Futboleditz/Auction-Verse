@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import { AlertCircle, CheckCircle2, Gavel, Lock, Sliders, Users, X } from 'lucide-react';
 import { League } from '../types';
-import { Profile } from '../lib/supabase';
+import { Profile, supabase } from '../lib/supabase';
 import {
   DbLeague,
   JoinedTeamWithManager,
@@ -79,6 +79,33 @@ export const AuctionSetupModal: React.FC<AuctionSetupModalProps> = ({
   const footballPoolReady = !sportName.includes('FOOTBALL') || (poolLoaded && poolCount > 0);
   const canStart = isCommissioner && allTeamsReady && allTeamsValid && configValid && footballPoolReady;
 
+  const broadcastAuctionStarted = async () => {
+    const channel = supabase.channel(`auction-start-${leagueId}`);
+    try {
+      await new Promise<void>((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
+        channel.subscribe((status) => {
+          if (status === 'SUBSCRIBED') finish();
+        });
+        window.setTimeout(finish, 800);
+      });
+      await channel.send({
+        type: 'broadcast',
+        event: 'auction_started',
+        payload: { leagueId, status: 'LIVE_AUCTION', startedAt: new Date().toISOString() },
+      });
+    } catch (e) {
+      console.warn('[AuctionSetupModal] Could not broadcast auction start; DB polling will still recover.', e);
+    } finally {
+      void supabase.removeChannel(channel);
+    }
+  };
+
   const startAuction = async () => {
     if (!canStart || submitting) return;
     setSubmitting(true);
@@ -93,6 +120,7 @@ export const AuctionSetupModal: React.FC<AuctionSetupModalProps> = ({
         reauction_enabled: reauctionEnabled,
       });
       if (!result.success) throw new Error(result.error || 'Failed to start auction.');
+      await broadcastAuctionStarted();
       setConfirming(false);
       onAuctionStarted();
       onClose();
