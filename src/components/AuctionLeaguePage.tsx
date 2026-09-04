@@ -10,6 +10,7 @@ import { AllTeamsSquadBoard } from './AllTeamsSquadBoard';
 import { LeagueFantasyLeaderboard } from './LeagueFantasyLeaderboard';
 import { FootballStandings } from './FootballStandings';
 import { AuctionTeamRoster } from './AuctionTeamRoster';
+import { AuctionAI } from './AuctionAI';
 
 interface AuctionLeaguePageProps { activeLeague:League; user:SupabaseUser|null; profile:Profile|null; setCurrentTab:(tab:string)=>void; onBackToTournament:()=>void; }
 type Tab='team'|'hub'|'leaderboard'|'compare';
@@ -37,7 +38,7 @@ export const AuctionLeaguePage:React.FC<AuctionLeaguePageProps>=({activeLeague,u
 
     <div className="overflow-x-auto border border-[var(--border)] bg-[var(--main-surface)] scrollbar-none"><div className="flex min-w-max">{([['team','My Team',Users],['hub','Tournament Hub',LayoutGrid],['leaderboard','Leaderboard',Trophy],['compare','Compare',ArrowLeftRight]] as const).map(([id,label,Icon])=><button key={id} onClick={()=>setTab(id)} className={`flex min-h-[48px] items-center gap-2 border-b-2 px-4 text-[10px] font-black uppercase ${tab===id?'border-[var(--accent)] text-white':'border-transparent text-[var(--text-muted)]'}`}><Icon className="h-4 w-4"/>{label}</button>)}</div></div>
 
-    {tab==='team'&&<AuctionTeamRoster activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab}/>} 
+    {tab==='team'&&<div className="space-y-5"><AuctionTeamRoster activeLeague={activeLeague} user={user} profile={profile} setCurrentTab={setCurrentTab}/><AuctionAI activeLeague={activeLeague} teams={teams} myTeam={myTeam}/></div>}
 
     {tab==='hub'&&<section className="space-y-4"><div><div className="text-[9px] font-black uppercase text-[var(--accent)]">League operations</div><h2 className="mt-1 text-2xl font-black text-white">Tournament Hub</h2><p className="mt-1 text-xs text-[var(--text-muted)]">Waivers and real player-for-player trades live here.</p></div><div className="grid grid-cols-2 gap-2 border border-[var(--border)] bg-[var(--main-surface)] p-1"><button disabled={activeLeague.waiversEnabled===false} onClick={()=>setHubTab('waivers')} className={`min-h-[42px] text-[10px] font-black uppercase disabled:opacity-35 ${hubTab==='waivers'?'bg-[var(--accent)] text-black':'text-[var(--text-secondary)]'}`}><Shuffle className="mr-2 inline h-4 w-4"/>Waivers</button><button disabled={activeLeague.tradesEnabled===false} onClick={()=>setHubTab('trades')} className={`min-h-[42px] text-[10px] font-black uppercase disabled:opacity-35 ${hubTab==='trades'?'bg-[var(--accent)] text-black':'text-[var(--text-secondary)]'}`}><ArrowLeftRight className="mr-2 inline h-4 w-4"/>Trades</button></div>{hubTab==='waivers'&&(activeLeague.waiversEnabled===false?<Disabled text="Waivers are disabled by the commissioner."/>:myTeam&&activeLeague.footballCompetitionId?<WaiverBidding leagueId={activeLeague.id} teamId={myTeam.id} budget={Number(myTeam.remaining_waiver_budget||0)} competitionId={activeLeague.footballCompetitionId} sport="FOOTBALL"/>:<Disabled text="Waivers become available when your team and competition are ready."/>)}{hubTab==='trades'&&<TradeCenterPanel leagueId={activeLeague.id} user={user} enabled={activeLeague.tradesEnabled!==false}/>}</section>}
 
