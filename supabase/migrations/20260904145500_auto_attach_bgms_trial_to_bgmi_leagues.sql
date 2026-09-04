@@ -22,7 +22,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $$;
+as $$
 begin
   if new.sport = 'BGMI' and new.esports_tournament_id is not null then
     insert into public.league_player_pool (league_id, player_id, selected_by)
