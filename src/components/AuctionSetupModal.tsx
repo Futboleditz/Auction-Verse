@@ -6,6 +6,7 @@ import { Profile, supabase } from '../lib/supabase';
 import {
   DbLeague,
   JoinedTeamWithManager,
+  fetchLeagueByIdFromDb,
   fetchTeamsWithManagersFromDb,
   initializeAuctionSessionInDb,
 } from '../lib/db';
@@ -70,6 +71,57 @@ export const AuctionSetupModal: React.FC<AuctionSetupModalProps> = ({
       loadTeams();
     }
   }, [isOpen, loadTeams]);
+
+  // Every lobby client mounts this component, even when the commissioner-only modal
+  // is closed. Keep a dedicated broadcast listener alive so participant devices can
+  // enter immediately without depending on Postgres Realtime publication settings.
+  useEffect(() => {
+    if (!leagueId || isCommissioner) return;
+
+    let disposed = false;
+    let entered = false;
+    const enterOnce = () => {
+      if (disposed || entered) return;
+      entered = true;
+      onAuctionStarted();
+    };
+
+    const channel = supabase
+      .channel(`auction-start-${leagueId}`)
+      .on('broadcast', { event: 'auction_started' }, ({ payload }) => {
+        if (payload?.leagueId === leagueId && payload?.status === 'LIVE_AUCTION') enterOnce();
+      })
+      .subscribe();
+
+    // Database confirmation is a second independent path. It also covers a manager
+    // who opened the lobby just after the one-time broadcast was sent.
+    const checkStarted = async () => {
+      if (disposed || entered) return;
+      try {
+        const latest = await fetchLeagueByIdFromDb(leagueId);
+        if (latest?.status === 'LIVE_AUCTION') enterOnce();
+      } catch {
+        // Keep the listener alive and retry on the next tick/focus event.
+      }
+    };
+
+    void checkStarted();
+    const poll = window.setInterval(() => { void checkStarted(); }, 750);
+    const onFocus = () => { void checkStarted(); };
+    const onVisibility = () => { if (document.visibilityState === 'visible') void checkStarted(); };
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('online', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      disposed = true;
+      window.clearInterval(poll);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('online', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+      void supabase.removeChannel(channel);
+    };
+  }, [isCommissioner, leagueId, onAuctionStarted]);
 
   if (!isOpen) return null;
 
