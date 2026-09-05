@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LogIn, LogOut, Check, ShieldCheck, AlertCircle, RefreshCw, X, Edit2 } from 'lucide-react';
+import { LogIn, LogOut, Check, ShieldCheck, AlertCircle, RefreshCw, X, Edit2, Repeat2 } from 'lucide-react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import {
   Profile,
@@ -121,6 +121,27 @@ export const UserAuthModal: React.FC<UserAuthModalProps> = ({
     }
   };
 
+  const handleSwitchAccount = async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    setInfoMsg(null);
+    try {
+      await signOut();
+      setEmailMode('login');
+      setEmail('');
+      setPassword('');
+      setFullName('');
+      setIsEditingUsername(false);
+      setInfoMsg('Signed out. Sign in with the account that manages the team you want to control.');
+      // Keep the modal open. App.tsx receives SIGNED_OUT immediately from Supabase,
+      // clears the old user, and then this same modal becomes the sign-in form.
+    } catch {
+      setErrorMsg('Could not switch accounts. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSaveUsername = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !newUsername.trim()) return;
@@ -221,6 +242,11 @@ export const UserAuthModal: React.FC<UserAuthModalProps> = ({
                 )}
               </div>
             </div>
+
+            <button onClick={handleSwitchAccount} disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20">
+              {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Repeat2 className="h-4 w-4" />}
+              Switch Account
+            </button>
 
             <button onClick={handleSignOut} disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-red-500/30 hover:bg-red-500/20 hover:text-red-300">
               {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4 text-red-400" />}
