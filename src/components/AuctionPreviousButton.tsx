@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { RotateCcw } from 'lucide-react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import { League } from '../types';
@@ -14,6 +15,7 @@ export const AuctionPreviousButton: React.FC<AuctionPreviousButtonProps> = ({ ac
   const [message, setMessage] = useState<string | null>(null);
   const [isHost, setIsHost] = useState(false);
   const [hostChecked, setHostChecked] = useState(false);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,7 +60,66 @@ export const AuctionPreviousButton: React.FC<AuctionPreviousButtonProps> = ({ ac
     };
   }, [activeLeague, user?.id]);
 
-  if (!activeLeague || !hostChecked || !isHost) return null;
+  useEffect(() => {
+    if (!hostChecked || !isHost) {
+      setPortalTarget(null);
+      return;
+    }
+
+    let mount: HTMLDivElement | null = null;
+
+    const attachToHostControls = () => {
+      const hostSection = Array.from(document.querySelectorAll('section')).find((section) => {
+        const text = section.textContent || '';
+        return text.includes('Host controls') && text.includes('Commissioner only');
+      });
+
+      if (!hostSection) return false;
+
+      const grids = Array.from(hostSection.querySelectorAll<HTMLElement>('.grid'));
+      const controlsGrid = grids.find((grid) => {
+        const text = grid.textContent || '';
+        return text.includes('Pause') || text.includes('Resume');
+      });
+
+      if (!controlsGrid) return false;
+
+      mount = document.createElement('div');
+      mount.dataset.auctionPreviousMount = 'true';
+      mount.className = 'contents';
+
+      const existingMount = controlsGrid.querySelector<HTMLElement>('[data-auction-previous-mount="true"]');
+      if (existingMount) existingMount.remove();
+
+      const endAuctionButton = Array.from(controlsGrid.children).find((child) =>
+        (child.textContent || '').includes('End Auction')
+      );
+
+      if (endAuctionButton) controlsGrid.insertBefore(mount, endAuctionButton);
+      else controlsGrid.appendChild(mount);
+
+      setPortalTarget(mount);
+      return true;
+    };
+
+    if (!attachToHostControls()) {
+      const observer = new MutationObserver(() => {
+        if (attachToHostControls()) observer.disconnect();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      return () => {
+        observer.disconnect();
+        if (mount?.isConnected) mount.remove();
+      };
+    }
+
+    return () => {
+      if (mount?.isConnected) mount.remove();
+    };
+  }, [hostChecked, isHost]);
+
+  if (!activeLeague || !hostChecked || !isHost || !portalTarget) return null;
 
   const handlePrevious = async () => {
     setLoading(true);
@@ -82,23 +143,24 @@ export const AuctionPreviousButton: React.FC<AuctionPreviousButtonProps> = ({ ac
     }
   };
 
-  return (
-    <div className="fixed bottom-5 right-5 z-[100] flex max-w-[calc(100vw-2.5rem)] flex-col items-end gap-2">
-      {message && (
-        <div className="max-w-sm border border-[var(--border-strong)] bg-[var(--primary-bg)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
-          {message}
-        </div>
-      )}
+  return createPortal(
+    <>
       <button
         type="button"
         onClick={handlePrevious}
         disabled={loading}
-        className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--accent)] bg-[var(--primary-bg)] px-5 py-2.5 text-xs font-bold text-[var(--text-primary)] shadow-2xl transition hover:bg-[var(--secondary-surface)] disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-[40px] items-center justify-center gap-2 border border-[var(--border)] bg-[var(--secondary-surface)] px-4 py-2 text-xs font-bold text-[var(--text-primary)] transition hover:border-[var(--accent)]/45 disabled:cursor-not-allowed disabled:opacity-50"
         aria-label="Restore previous unsold player"
       >
-        <RotateCcw className="h-4 w-4" />
+        <RotateCcw className="h-3.5 w-3.5" />
         {loading ? 'Restoring...' : 'Previous'}
       </button>
-    </div>
+      {message && (
+        <div className="col-span-full text-xs text-[var(--text-secondary)]">
+          {message}
+        </div>
+      )}
+    </>,
+    portalTarget
   );
 };
