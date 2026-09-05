@@ -292,7 +292,7 @@ export const FootballFantasyView: React.FC<FootballFantasyViewProps> = ({ active
           ...squadRows.map((p: any) => p.real_team),
           ...fixtureRows.flatMap((f) => [f.home_team_id, f.away_team_id]),
           ...((playerResult.data || []) as PlayerRow[]).map((p) => p.team_id),
-        ].filter((v): v is string => Boolean(v))));
+        ].filter((v): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v))));
         const teamResult = teamIds.length
           ? await supabase.from('football_teams').select('id,name').in('id', teamIds)
           : { data: [] as any[] } as any;
@@ -357,7 +357,7 @@ export const FootballFantasyView: React.FC<FootballFantasyViewProps> = ({ active
       <section className="border border-[var(--border)] bg-[var(--main-surface)] p-5">
         <div className="flex items-center justify-between"><div><div className="text-[9px] font-black uppercase text-[var(--accent)]">My squad</div><h2 className="mt-1 text-xl font-black text-white">Player points</h2></div><Trophy className="h-5 w-5 text-[var(--accent)]" /></div>
         <div className="mt-4 divide-y divide-[var(--border)] border border-[var(--border)]">
-          {myBreakdown.map((row: any) => <button key={row.id} onClick={() => setSelectedPlayerId(row.player_id)} className="grid w-full grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 text-left transition hover:bg-[var(--secondary-surface)]"><div><div className="flex items-center gap-2 text-sm font-extrabold text-white">{row.player_name}{row.leadership_role === 'CAPTAIN' && <Crown className="h-3.5 w-3.5 text-[var(--accent)]" />}{row.leadership_role === 'VICE_CAPTAIN' && <Star className="h-3.5 w-3.5 text-emerald-400" />}</div><div className="mt-1 text-[10px] text-[var(--text-muted)]">{clubNames[row.real_team] || 'Unknown Club'} · {row.player_role}</div></div><span className="text-sm font-black text-[var(--accent)]">{row.points} pts</span></button>)}
+          {myBreakdown.map((row: any) => <button key={row.id} onClick={() => setSelectedPlayerId(row.player_id)} className="grid w-full grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 text-left transition hover:bg-[var(--secondary-surface)]"><div><div className="flex items-center gap-2 text-sm font-extrabold text-white">{row.player_name}{row.leadership_role === 'CAPTAIN' && <Crown className="h-3.5 w-3.5 text-[var(--accent)]" />}{row.leadership_role === 'VICE_CAPTAIN' && <Star className="h-3.5 w-3.5 text-emerald-400" />}</div><div className="mt-1 text-[10px] text-[var(--text-muted)]">{clubNames[(playerMap.get(row.player_id) as PlayerRow | undefined)?.team_id || row.real_team] || 'Unknown Club'} · {row.player_role}</div></div><span className="text-sm font-black text-[var(--accent)]">{row.points} pts</span></button>)}
           {!myBreakdown.length && <div className="p-6 text-sm text-[var(--text-muted)]">No squad players yet.</div>}
         </div>
       </section>
