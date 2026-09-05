@@ -83,17 +83,22 @@ export const AuctionPreviousButton: React.FC<AuctionPreviousButtonProps> = ({ ac
   };
 
   return (
-    <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center">
+    <div className="fixed bottom-5 right-5 z-[100] flex max-w-[calc(100vw-2.5rem)] flex-col items-end gap-2">
+      {message && (
+        <div className="max-w-sm border border-[var(--border-strong)] bg-[var(--primary-bg)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-xl">
+          {message}
+        </div>
+      )}
       <button
         type="button"
         onClick={handlePrevious}
         disabled={loading}
-        className="inline-flex min-h-[40px] items-center gap-2 border border-[var(--border)] bg-[var(--secondary-surface)] px-4 py-2 text-xs font-bold text-[var(--text-primary)] transition hover:border-[var(--accent)]/45 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--accent)] bg-[var(--primary-bg)] px-5 py-2.5 text-xs font-bold text-[var(--text-primary)] shadow-2xl transition hover:bg-[var(--secondary-surface)] disabled:cursor-not-allowed disabled:opacity-50"
+        aria-label="Restore previous unsold player"
       >
         <RotateCcw className="h-4 w-4" />
         {loading ? 'Restoring...' : 'Previous'}
       </button>
-      {message && <span className="text-xs text-[var(--text-secondary)]">{message}</span>}
     </div>
   );
 };
