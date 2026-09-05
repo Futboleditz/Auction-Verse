@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Navbar } from '../Navbar';
 import { League, Team } from '../../types';
 import { User as SupabaseUser } from '@supabase/supabase-js';
@@ -19,6 +19,26 @@ interface AppShellProps {
   onOpenAuthModal: () => void;
 }
 
+const LAST_TAB_KEY = 'auctionverse:last-tab';
+const LAST_LEAGUE_KEY = 'auctionverse:last-league-id';
+
+const RESTORABLE_TABS = new Set([
+  'dashboard',
+  'auction-league',
+  'lobby',
+  'settings',
+  'league-settings',
+  'auction',
+  'leadership',
+  'draft',
+  'rules',
+  'catalog',
+  'roster',
+  'summary',
+  'fantasy',
+  'leagues',
+]);
+
 export const AppShell = ({
   children,
   activeTab,
@@ -33,6 +53,64 @@ export const AppShell = ({
   profile,
   onOpenAuthModal,
 }: AppShellProps) => {
+  const restoredTabRef = useRef(false);
+  const restoredLeagueRef = useRef(false);
+
+  // Restore the exact app section after a browser refresh. This is intentionally
+  // UI-navigation state only; auction/draft logic and live session state remain
+  // authoritative in Supabase.
+  useEffect(() => {
+    if (restoredTabRef.current) return;
+    restoredTabRef.current = true;
+
+    try {
+      const savedTab = window.localStorage.getItem(LAST_TAB_KEY);
+      if (savedTab && RESTORABLE_TABS.has(savedTab) && savedTab !== activeTab) {
+        setCurrentTab(savedTab);
+      }
+    } catch (error) {
+      console.warn('[AppShell] Could not restore last tab:', error);
+    }
+  }, [activeTab, setCurrentTab]);
+
+  // Leagues load asynchronously on startup, so restore the previous league only
+  // after it is present in the user's accessible league list. This also wins over
+  // App.tsx's temporary "first league" startup default.
+  useEffect(() => {
+    if (restoredLeagueRef.current || leagues.length === 0) return;
+
+    try {
+      const savedLeagueId = window.localStorage.getItem(LAST_LEAGUE_KEY);
+      if (savedLeagueId && leagues.some((league) => league.id === savedLeagueId)) {
+        setActiveLeagueId(savedLeagueId);
+      }
+    } catch (error) {
+      console.warn('[AppShell] Could not restore last league:', error);
+    } finally {
+      restoredLeagueRef.current = true;
+    }
+  }, [leagues, setActiveLeagueId]);
+
+  useEffect(() => {
+    if (!restoredTabRef.current) return;
+    try {
+      if (RESTORABLE_TABS.has(activeTab)) {
+        window.localStorage.setItem(LAST_TAB_KEY, activeTab);
+      }
+    } catch (error) {
+      console.warn('[AppShell] Could not save current tab:', error);
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!restoredLeagueRef.current || !activeLeague?.id) return;
+    try {
+      window.localStorage.setItem(LAST_LEAGUE_KEY, activeLeague.id);
+    } catch (error) {
+      console.warn('[AppShell] Could not save current league:', error);
+    }
+  }, [activeLeague?.id]);
+
   return (
     <div className="min-h-screen bg-[var(--canvas)] text-[var(--text-primary)]">
       <Navbar
