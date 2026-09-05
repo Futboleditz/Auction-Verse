@@ -1,0 +1,46 @@
+name: Fix football club names once
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch football club lookup
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          path = Path('src/components/FootballFantasyView.tsx')
+          text = path.read_text()
+
+          old_filter = "].filter((v): v is string => Boolean(v))));"
+          new_filter = "].filter((v): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v))));"
+          if old_filter not in text:
+              raise SystemExit('team id filter pattern not found')
+          text = text.replace(old_filter, new_filter, 1)
+
+          old_display = "{clubNames[row.real_team] || 'Unknown Club'} · {row.player_role}"
+          new_display = "{clubNames[(playerMap.get(row.player_id) as PlayerRow | undefined)?.team_id || row.real_team] || 'Unknown Club'} · {row.player_role}"
+          if old_display not in text:
+              raise SystemExit('club display pattern not found')
+          text = text.replace(old_display, new_display, 1)
+
+          path.write_text(text)
+          PY
+
+          rm .github/workflows/fix-football-club-names-once.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/components/FootballFantasyView.tsx .github/workflows/fix-football-club-names-once.yml
+          git commit -m "fix: resolve football club names from authoritative player teams"
+          git push origin main
