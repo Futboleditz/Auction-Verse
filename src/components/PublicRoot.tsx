@@ -10,6 +10,7 @@ export const PublicRoot: React.FC = () => {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [enteredApp, setEnteredApp] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -32,8 +33,11 @@ export const PublicRoot: React.FC = () => {
       if (currentUser) {
         const currentProfile = await ensureUserProfile(currentUser);
         if (mounted && currentProfile) setProfile(currentProfile);
+        // A user who signs in from the landing page should enter the app immediately.
+        setEnteredApp(true);
       } else {
         setProfile(null);
+        setEnteredApp(false);
       }
       setAuthReady(true);
     });
@@ -48,11 +52,19 @@ export const PublicRoot: React.FC = () => {
     return <div className="min-h-screen bg-[#080A08]" aria-label="Loading AuctionVerse" />;
   }
 
-  if (user) return <App />;
+  if (user && enteredApp) return <App />;
+
+  const handleEnter = () => {
+    if (user) {
+      setEnteredApp(true);
+      return;
+    }
+    setIsAuthModalOpen(true);
+  };
 
   return (
     <>
-      <LandingPage onOpenAuthModal={() => setIsAuthModalOpen(true)} />
+      <LandingPage onOpenAuthModal={handleEnter} />
       <UserAuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
