@@ -1,23 +1,80 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { DetailedSquadMember, JoinedTeamWithManager, fetchSquadMembersWithDetailsFromDb } from '../lib/db';
+import { supabase } from '../lib/supabase';
 
-export const AllTeamsSquadBoard = ({ teams }: { teams: JoinedTeamWithManager[] }) => {
+type PointRow = {
+  team_id: string | null;
+  player_id: string;
+  credited_points: number | null;
+  base_points: number | null;
+  multiplier_snapshot: number | null;
+};
+
+const credited = (row: PointRow) => row.credited_points != null
+  ? Number(row.credited_points)
+  : Number(row.base_points || 0) * Number(row.multiplier_snapshot || 1);
+
+const fmt = (value: number) => Number.isInteger(value) ? String(value) : value.toFixed(1);
+
+export const AllTeamsSquadBoard = ({ teams, leagueId }: { teams: JoinedTeamWithManager[]; leagueId: string }) => {
   const [squads, setSquads] = useState<Record<string, DetailedSquadMember[]>>({});
+  const [points, setPoints] = useState<PointRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
+
     const load = async () => {
       setLoading(true);
-      const entries = await Promise.all(teams.map(async (team) => [team.id, await fetchSquadMembersWithDetailsFromDb(team.id)] as const));
+      const [entries, pointResult] = await Promise.all([
+        Promise.all(teams.map(async (team) => [team.id, await fetchSquadMembersWithDetailsFromDb(team.id)] as const)),
+        supabase
+          .from('football_fantasy_points')
+          .select('team_id,player_id,credited_points,base_points,multiplier_snapshot')
+          .eq('league_id', leagueId),
+      ]);
+
       if (!cancelled) {
         setSquads(Object.fromEntries(entries));
+        setPoints((pointResult.data || []) as PointRow[]);
         setLoading(false);
       }
     };
+
     load();
-    return () => { cancelled = true; };
-  }, [teams]);
+    const timer = window.setInterval(load, 30_000);
+    window.addEventListener('focus', load);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', load);
+    };
+  }, [teams, leagueId]);
+
+  const playerPoints = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const row of points) {
+      if (!row.team_id) continue;
+      const key = `${row.team_id}:${row.player_id}`;
+      map.set(key, (map.get(key) || 0) + credited(row));
+    }
+    return map;
+  }, [points]);
+
+  const teamPoints = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const row of points) {
+      if (!row.team_id) continue;
+      map.set(row.team_id, (map.get(row.team_id) || 0) + credited(row));
+    }
+    return map;
+  }, [points]);
+
+  const rankedTeams = useMemo(() => [...teams].sort((a, b) => {
+    const diff = (teamPoints.get(b.id) || 0) - (teamPoints.get(a.id) || 0);
+    return diff || a.team_name.localeCompare(b.team_name);
+  }), [teams, teamPoints]);
 
   if (!teams.length) return <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)]">No teams are available to compare yet.</div>;
   if (loading) return <div className="h-56 animate-pulse border border-[var(--border)] bg-[var(--main-surface)]" />;
@@ -27,27 +84,46 @@ export const AllTeamsSquadBoard = ({ teams }: { teams: JoinedTeamWithManager[] }
       <div>
         <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">All teams</div>
         <h3 className="mt-1 text-xl font-black text-white">Squad Board</h3>
-        <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">Scan every squad side-by-side. Captain and vice-captain markers are shown beside each player.</p>
+        <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">Team totals and every player's fantasy points stay visible alongside Captain and Vice-Captain markers.</p>
       </div>
+
       <div className="overflow-x-auto pb-2 scrollbar-none">
         <div className="flex min-w-max gap-3">
-          {teams.map((team, index) => {
+          {rankedTeams.map((team, index) => {
             const squad = squads[team.id] || [];
+            const total = teamPoints.get(team.id) || 0;
+
             return (
               <div key={team.id} className="w-[250px] shrink-0 overflow-hidden border border-[var(--border)] bg-[var(--main-surface)]">
-                <div className="border-b border-[var(--border)] bg-[var(--secondary-surface)] p-4">
+                <div className="border-b border-[var(--border)] bg-[var(--secondary-surface)] p-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0"><div className="truncate text-sm font-black text-white">{team.team_name}</div><div className="mt-1 truncate text-[9px] text-[var(--text-muted)]">@{team.manager_username || 'manager'}</div></div>
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-black text-white">{team.team_name}</div>
+                      <div className="mt-1 truncate text-[9px] text-[var(--text-muted)]">@{team.manager_username || 'manager'}</div>
+                      <div className="mt-2 text-lg font-black tabular-nums text-[var(--accent)]">{fmt(total)} <span className="text-[9px] uppercase tracking-[0.08em] text-[var(--text-muted)]">pts</span></div>
+                    </div>
                     <span className="text-[9px] font-black text-[var(--accent)]">#{index + 1}</span>
                   </div>
                 </div>
+
                 <div className="divide-y divide-[var(--border)]">
-                  {squad.map((player) => (
-                    <div key={player.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
-                      <div className="min-w-0"><div className="truncate text-xs font-extrabold text-white">{player.player_name}</div><div className="mt-0.5 text-[8px] font-bold uppercase tracking-[0.07em] text-[var(--text-muted)]">{player.player_role}</div></div>
-                      <div className="shrink-0 text-[8px] font-black text-[var(--accent)]">{player.leadership_role === 'CAPTAIN' ? 'C' : player.leadership_role === 'VICE_CAPTAIN' ? 'VC' : ''}</div>
-                    </div>
-                  ))}
+                  {squad.map((player) => {
+                    const pts = playerPoints.get(`${team.id}:${player.player_id}`) || 0;
+                    const marker = player.leadership_role === 'CAPTAIN' ? 'C' : player.leadership_role === 'VICE_CAPTAIN' ? 'VC' : '';
+
+                    return (
+                      <div key={player.id} className="grid grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5">
+                        <div className="min-w-0">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <div className="truncate text-xs font-extrabold text-white">{player.player_name}</div>
+                            {marker && <span className="shrink-0 text-[8px] font-black text-[var(--accent)]">{marker}</span>}
+                          </div>
+                          <div className="mt-0.5 text-[8px] font-bold uppercase tracking-[0.07em] text-[var(--text-muted)]">{player.player_role}</div>
+                        </div>
+                        <div className="min-w-[42px] text-right text-xs font-black tabular-nums text-white">{fmt(pts)}</div>
+                      </div>
+                    );
+                  })}
                   {!squad.length && <div className="p-4 text-xs text-[var(--text-muted)]">No players yet.</div>}
                 </div>
               </div>
