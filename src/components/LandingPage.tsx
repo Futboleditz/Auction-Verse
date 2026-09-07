@@ -1,208 +1,110 @@
 import React from 'react';
-import { ArrowRight, CircleDollarSign, Gavel, ShieldCheck, Trophy, Users, Zap } from 'lucide-react';
+import { Gavel, ShieldCheck, Trophy, Users } from 'lucide-react';
 
 type LandingPageProps = {
   onOpenAuthModal: () => void;
 };
 
-const Feature = ({ icon: Icon, title, copy }: { icon: React.ElementType; title: string; copy: string }) => (
-  <div className="group border border-white/10 bg-white/[0.025] p-5 transition hover:border-[#B7FF1A]/35 hover:bg-white/[0.04]">
-    <div className="mb-4 grid h-10 w-10 place-items-center border border-[#B7FF1A]/30 bg-[#B7FF1A]/10 text-[#B7FF1A]">
-      <Icon className="h-5 w-5" />
+const Lime = '#B7FF1A';
+
+const Feature = ({ icon: Icon, line1, line2 }: { icon: React.ElementType; line1: string; line2: string }) => (
+  <div className="flex min-w-[118px] flex-col items-start gap-2">
+    <Icon className="h-7 w-7" style={{ color: Lime }} strokeWidth={2.2} />
+    <div className="text-[11px] font-black uppercase leading-[1.05] tracking-[0.08em] text-white sm:text-[12px]">
+      <div>{line1}</div>
+      <div>{line2}</div>
     </div>
-    <h3 className="text-sm font-black uppercase tracking-[0.08em] text-white">{title}</h3>
-    <p className="mt-2 text-sm leading-6 text-white/55">{copy}</p>
   </div>
 );
 
-const AuctionMockup = () => (
-  <div className="relative mx-auto w-full max-w-[560px]">
-    <div className="absolute -left-10 top-10 h-64 w-64 rounded-full bg-[#B7FF1A]/10 blur-3xl" />
-    <div className="absolute -right-12 bottom-4 h-52 w-52 rounded-full bg-[#B7FF1A]/10 blur-3xl" />
-
-    <div className="relative border border-white/10 bg-[#0B0E0C]/95 p-4 shadow-2xl shadow-black/60 sm:p-6">
-      <div className="flex items-center justify-between border-b border-white/10 pb-4">
-        <div>
-          <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#B7FF1A]">Live Auction</div>
-          <div className="mt-1 text-lg font-black text-white">Build your squad in real time</div>
-        </div>
-        <div className="flex items-center gap-2 border border-[#B7FF1A]/25 bg-[#B7FF1A]/10 px-3 py-2">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-[#B7FF1A]" />
-          <span className="font-mono text-[10px] font-black text-[#B7FF1A]">LIVE</span>
-        </div>
+const PhoneAuction = () => (
+  <div className="absolute right-[7%] top-[15%] z-20 hidden h-[68%] w-[23%] min-w-[250px] max-w-[330px] rotate-[1.5deg] overflow-hidden rounded-[30px] border border-white/15 bg-[#0a0d0b] shadow-[0_28px_80px_rgba(0,0,0,.75)] lg:block">
+    <div className="flex h-full flex-col bg-[linear-gradient(180deg,#0e120e_0%,#080a08_100%)] px-5 py-5">
+      <div className="flex items-center justify-between">
+        <div className="text-sm font-black tracking-[-0.04em] text-white">AV</div>
+        <div className="space-y-1"><span className="block h-[1px] w-5 bg-white/75"/><span className="block h-[1px] w-5 bg-white/75"/><span className="block h-[1px] w-5 bg-white/75"/></div>
       </div>
-
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        <div className="border border-white/10 bg-white/[0.025] p-4">
-          <div className="text-[9px] font-black uppercase tracking-[0.12em] text-white/40">Team wallet</div>
-          <div className="mt-1 font-mono text-2xl font-black text-white">47 CR</div>
-        </div>
-        <div className="border border-white/10 bg-white/[0.025] p-4">
-          <div className="text-[9px] font-black uppercase tracking-[0.12em] text-white/40">Time left</div>
-          <div className="mt-1 font-mono text-2xl font-black text-[#B7FF1A]">00:18</div>
-        </div>
+      <div className="mt-7 text-[24px] font-black uppercase leading-none" style={{ color: Lime }}>Live Auction</div>
+      <div className="mt-6 grid grid-cols-2 gap-3 border-b border-white/10 pb-5">
+        <div><div className="text-[9px] uppercase tracking-[0.16em] text-white/40">Budget</div><div className="mt-1 text-[15px] font-black text-white">£100M</div></div>
+        <div><div className="text-[9px] uppercase tracking-[0.16em] text-white/40">Team Wallet</div><div className="mt-1 text-[15px] font-black" style={{ color: Lime }}>£47M</div></div>
       </div>
-
-      <div className="mt-3 border border-[#B7FF1A]/20 bg-[#B7FF1A]/[0.06] p-5">
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <div className="text-[9px] font-black uppercase tracking-[0.12em] text-white/45">Current bid</div>
-            <div className="mt-1 font-mono text-4xl font-black text-[#B7FF1A]">32 CR</div>
-          </div>
-          <div className="text-right">
-            <div className="text-[9px] font-black uppercase tracking-[0.12em] text-white/40">Highest bidder</div>
-            <div className="mt-1 text-sm font-black text-white">Team Alpha</div>
-          </div>
-        </div>
+      <div className="mt-5 grid grid-cols-[1fr_auto] items-end gap-4">
+        <div><div className="text-[9px] uppercase tracking-[0.16em] text-white/40">Current Bid</div><div className="mt-1 font-mono text-[34px] font-black leading-none" style={{ color: Lime }}>£32M</div></div>
+        <div className="text-right"><div className="font-mono text-[17px] font-black text-white">00:18</div><div className="mt-1 text-[8px] uppercase tracking-[0.15em] text-white/35">Time Left</div></div>
       </div>
-
-      <div className="mt-3 space-y-2">
+      <div className="mt-6 text-[10px] font-black uppercase tracking-[0.14em] text-white">Top Bidders</div>
+      <div className="mt-3 space-y-2 text-[11px]">
         {[
-          ['Team Alpha', '32 CR'],
-          ['FC Legends', '30 CR'],
-          ['Game Changers', '28 CR'],
-          ['Pitch Kings', '26 CR'],
-        ].map(([name, value], index) => (
-          <div key={name} className={`flex items-center justify-between border px-4 py-3 ${index === 0 ? 'border-[#B7FF1A]/25 bg-[#B7FF1A]/10' : 'border-white/10 bg-white/[0.02]'}`}>
-            <span className="text-xs font-bold text-white/80">{name}</span>
-            <span className={`font-mono text-xs font-black ${index === 0 ? 'text-[#B7FF1A]' : 'text-white/55'}`}>{value}</span>
+          ['Team Alpha', '£32M'],
+          ['FC Legends', '£30M'],
+          ['Game Changers', '£28M'],
+          ['Pitch Kings', '£26M'],
+        ].map(([team, bid], i) => (
+          <div key={team} className="flex items-center justify-between px-3 py-2.5" style={i === 0 ? { backgroundColor: Lime, color: '#050605' } : { backgroundColor: 'rgba(255,255,255,.035)', color: 'rgba(255,255,255,.72)' }}>
+            <span className="font-bold">{team}</span><span className="font-mono font-black">{bid}</span>
           </div>
         ))}
       </div>
     </div>
+  </div>
+);
 
-    <div className="absolute -bottom-7 -left-5 hidden w-40 rotate-[-7deg] border border-[#B7FF1A]/30 bg-[#10150D] p-3 shadow-xl shadow-black/50 sm:block">
-      <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[#B7FF1A]">Elite Playmaker</div>
-      <div className="mt-2 text-3xl font-black text-white">91</div>
-      <div className="text-[10px] font-black text-white/45">MID</div>
-      <div className="mt-4 grid grid-cols-3 gap-1 text-center font-mono text-[9px] text-white/60">
-        <span>82 PAC</span><span>85 SHO</span><span>92 PAS</span><span>90 DRI</span><span>65 DEF</span><span>78 PHY</span>
-      </div>
-    </div>
+const PlayerCard = () => (
+  <div className="absolute bottom-[12%] right-[1.5%] z-30 hidden w-[18%] min-w-[200px] max-w-[255px] rotate-[4deg] border-2 bg-[#0a0c09] p-4 shadow-[0_0_42px_rgba(183,255,26,.18)] xl:block" style={{ borderColor: Lime }}>
+    <div className="flex items-start justify-between"><div><div className="text-[30px] font-black leading-none text-white">91</div><div className="mt-1 text-[11px] font-black" style={{ color: Lime }}>MID</div></div><div className="h-5 w-5 border border-white/20"/></div>
+    <div className="mt-5 h-[150px] bg-[radial-gradient(circle_at_50%_30%,rgba(183,255,26,.28),transparent_46%),linear-gradient(135deg,#161c12,#080a08)]"><div className="flex h-full items-end justify-center overflow-hidden"><div className="h-[130px] w-[94px] rounded-t-[45px] bg-[linear-gradient(180deg,rgba(183,255,26,.26),#080808_60%)] shadow-[0_0_35px_rgba(183,255,26,.18)]"/></div></div>
+    <div className="mt-4 text-[10px] font-black uppercase tracking-[0.1em]" style={{ color: Lime }}>Elite Playmaker</div>
+    <div className="mt-3 grid grid-cols-3 gap-y-2 text-center text-[9px] font-black text-white/80"><span>82 PAC</span><span>85 SHO</span><span>92 PAS</span><span>90 DRI</span><span>65 DEF</span><span>78 PHY</span></div>
+  </div>
+);
+
+const GavelArt = () => (
+  <div className="absolute bottom-[11%] right-[31%] z-40 hidden h-[45%] w-[28%] min-w-[320px] lg:block">
+    <div className="absolute bottom-[1%] left-[16%] h-[74px] w-[240px] rounded-[50%] border border-white/10 bg-[#0c0f0c] shadow-[0_0_35px_rgba(183,255,26,.28)]"><div className="absolute inset-x-4 top-[8px] h-[12px] rounded-[50%]" style={{ backgroundColor: Lime, opacity: .7 }}/><div className="absolute inset-x-0 bottom-[8px] text-center text-[11px] font-black uppercase tracking-[0.2em]" style={{ color: Lime }}>Auction Verse</div></div>
+    <div className="absolute bottom-[24%] left-[34%] h-[210px] w-[34px] origin-bottom -rotate-[42deg] rounded-full bg-[linear-gradient(90deg,#111,#2b2f2b_42%,#090909)] shadow-[0_14px_30px_rgba(0,0,0,.6)]"/>
+    <div className="absolute left-[3%] top-[14%] h-[88px] w-[230px] -rotate-[42deg] rounded-[24px] bg-[linear-gradient(180deg,#292d29,#0b0d0b_60%,#050605)] shadow-[0_28px_55px_rgba(0,0,0,.65)]"><div className="absolute left-[96px] top-0 h-full w-[34px]" style={{ backgroundColor: Lime, boxShadow: '0 0 30px rgba(183,255,26,.5)' }}/><div className="absolute -left-3 top-[12px] h-[64px] w-[28px] rounded-full bg-[#090b09]"/><div className="absolute -right-3 top-[12px] h-[64px] w-[28px] rounded-full bg-[#090b09]"/></div>
+  </div>
+);
+
+const SportsBalls = () => (
+  <div className="absolute bottom-[2%] right-[2%] z-50 hidden h-[170px] w-[360px] xl:block">
+    <div className="absolute bottom-0 left-[70px] h-[116px] w-[116px] rounded-full border-[7px] border-white/80 bg-[radial-gradient(circle_at_35%_30%,#ffffff,#9ea49c_45%,#111_46%,#111_58%,#dedede_59%)] shadow-[0_20px_40px_rgba(0,0,0,.65)]"/>
+    <div className="absolute bottom-[14px] left-[185px] h-[70px] w-[70px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#d3553f,#8b1d13_55%,#3a0c08)] shadow-[0_16px_28px_rgba(0,0,0,.55)]"/>
+    <div className="absolute bottom-[2px] right-0 h-[126px] w-[126px] rounded-full bg-[radial-gradient(circle_at_30%_25%,#be7740,#6d3219_62%,#24120b)] shadow-[0_18px_32px_rgba(0,0,0,.58)] before:absolute before:left-1/2 before:top-0 before:h-full before:w-[2px] before:-translate-x-1/2 before:rotate-[22deg] before:bg-black/50"/>
   </div>
 );
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal }) => (
-  <div className="min-h-screen bg-[#080A08] text-white">
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#080A08]/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-4 sm:px-6 lg:px-12">
-        <div className="flex items-center gap-3">
-          <div className="grid h-9 w-9 place-items-center border border-[#B7FF1A]/30 bg-[#B7FF1A]/10 text-sm font-black text-[#B7FF1A]">AV</div>
-          <div className="leading-none">
-            <div className="text-sm font-black uppercase tracking-[0.08em]">Auction</div>
-            <div className="mt-1 text-[10px] font-black uppercase tracking-[0.24em] text-[#B7FF1A]">Verse</div>
-          </div>
-        </div>
-        <button onClick={onOpenAuthModal} className="inline-flex min-h-[42px] items-center gap-2 border border-[#B7FF1A] bg-[#B7FF1A] px-4 text-xs font-black uppercase tracking-[0.08em] text-black transition hover:bg-[#C5FF49]">
-          Enter AuctionVerse <ArrowRight className="h-4 w-4" />
-        </button>
-      </div>
-    </header>
+  <main className="relative min-h-screen overflow-hidden bg-[#050705] text-white" onDoubleClick={onOpenAuthModal}>
+    <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_36%,rgba(183,255,26,.13),transparent_30%),radial-gradient(circle_at_68%_68%,rgba(183,255,26,.08),transparent_34%),linear-gradient(180deg,#070907_0%,#030403_100%)]"/>
+    <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_50%_15%,rgba(255,255,255,.42)_0,rgba(255,255,255,0)_34%),linear-gradient(115deg,transparent_42%,rgba(183,255,26,.08)_48%,transparent_55%)]"/>
+    <div className="absolute inset-x-0 bottom-0 h-[34%] bg-[linear-gradient(180deg,transparent,rgba(0,0,0,.82))]"/>
 
-    <main>
-      <section className="relative overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_20%,rgba(183,255,26,0.10),transparent_30%),linear-gradient(to_bottom,transparent,rgba(183,255,26,0.025))]" />
-        <div className="absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:48px_48px]" />
+    <div className="relative z-10 mx-auto min-h-screen max-w-[1600px] px-6 pb-8 pt-8 sm:px-10 lg:px-14 xl:px-20">
+      <button type="button" onClick={onOpenAuthModal} className="group flex items-center gap-4 text-left" aria-label="Enter AuctionVerse">
+        <div className="text-[42px] font-black leading-none tracking-[-0.08em] text-white transition group-hover:opacity-90 sm:text-[52px]">AV</div>
+        <div className="leading-none"><div className="text-[22px] font-black uppercase tracking-[0.08em] text-white sm:text-[27px]">Auction</div><div className="mt-1 text-[12px] font-black uppercase tracking-[0.28em] text-white/90 sm:text-[14px]">Verse</div></div>
+      </button>
 
-        <div className="relative mx-auto grid min-h-[calc(100vh-64px)] max-w-[1400px] items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[0.92fr_1.08fr] lg:px-12 lg:py-20">
-          <div className="max-w-2xl">
-            <div className="mb-5 inline-flex items-center gap-2 border border-[#B7FF1A]/25 bg-[#B7FF1A]/10 px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-[#B7FF1A]">
-              <Zap className="h-3.5 w-3.5" /> Fantasy sports. Reinvented.
-            </div>
-            <h1 className="text-5xl font-black uppercase leading-[0.91] tracking-[-0.045em] sm:text-6xl lg:text-7xl xl:text-[88px]">
-              Bid. Build.<br />
-              <span className="text-[#B7FF1A]">Compete.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-white/60 sm:text-lg">
-              The ultimate auction fantasy experience with friends. One budget, real auctions, no duplicate players.
-            </p>
+      <section className="relative z-20 mt-[7vh] max-w-[690px] lg:mt-[8vh]">
+        <h1 className="text-[42px] font-black uppercase leading-[0.92] tracking-[-0.045em] sm:text-[58px] lg:text-[68px] xl:text-[76px]"><span className="block text-white">Fantasy Sports.</span><span className="mt-1 block" style={{ color: Lime }}>Reinvented.</span></h1>
+        <div className="mt-7 max-w-[520px] text-[18px] font-bold leading-[1.35] sm:text-[22px]"><span style={{ color: Lime }}>Bid. Build. Compete.</span><div className="mt-1 text-white/92">The ultimate auction fantasy<br className="hidden sm:block"/> experience with friends.</div></div>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button onClick={onOpenAuthModal} className="inline-flex min-h-[52px] items-center justify-center gap-2 border border-[#B7FF1A] bg-[#B7FF1A] px-6 text-sm font-black uppercase tracking-[0.08em] text-black transition hover:bg-[#C5FF49]">
-                Start Playing <ArrowRight className="h-4 w-4" />
-              </button>
-              <a href="#how-it-works" className="inline-flex min-h-[52px] items-center justify-center border border-white/15 bg-white/[0.03] px-6 text-sm font-black uppercase tracking-[0.08em] text-white transition hover:border-white/30 hover:bg-white/[0.05]">
-                How it works
-              </a>
-            </div>
-
-            <div className="mt-10 grid grid-cols-2 gap-px border border-white/10 bg-white/10 sm:grid-cols-4">
-              {[
-                ['Create', 'Your league'],
-                ['Auction', 'Players'],
-                ['Build', 'Your squad'],
-                ['Compete', '& win'],
-              ].map(([top, bottom]) => (
-                <div key={top} className="bg-[#0B0E0C] px-4 py-4">
-                  <div className="text-[9px] font-black uppercase tracking-[0.14em] text-[#B7FF1A]">{top}</div>
-                  <div className="mt-1 text-xs font-black uppercase tracking-[0.05em] text-white/80">{bottom}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <AuctionMockup />
+        <div className="mt-[8vh] grid max-w-[620px] grid-cols-2 gap-x-7 gap-y-7 sm:grid-cols-4 sm:gap-x-8">
+          <Feature icon={Users} line1="Create Your" line2="League"/>
+          <Feature icon={Gavel} line1="Auction" line2="Players"/>
+          <Feature icon={ShieldCheck} line1="Build Your" line2="Squad"/>
+          <Feature icon={Trophy} line1="Compete &" line2="Win"/>
         </div>
       </section>
 
-      <section id="how-it-works" className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:px-12 lg:py-20">
-        <div className="mb-10 max-w-2xl">
-          <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#B7FF1A]">How AuctionVerse works</div>
-          <h2 className="mt-3 text-3xl font-black uppercase tracking-[-0.02em] sm:text-4xl">Real auction strategy. Fantasy scoring.</h2>
-          <p className="mt-3 text-sm leading-6 text-white/55">Create or join a private league, auction real players with a fixed budget, then compete using actual match performances.</p>
-        </div>
+      <PhoneAuction/><PlayerCard/><GavelArt/><SportsBalls/>
 
-        <div className="grid gap-px border border-white/10 bg-white/10 md:grid-cols-2 xl:grid-cols-4">
-          <Feature icon={Users} title="Create your league" copy="Invite friends into a private football, cricket or esports league." />
-          <Feature icon={Gavel} title="Auction players" copy="Bid live with one shared player pool. Every player can belong to only one team." />
-          <Feature icon={ShieldCheck} title="Build your squad" copy="Choose your squad, captain and vice-captain, then manage your lineup." />
-          <Feature icon={Trophy} title="Compete & win" copy="Real performances become fantasy points and update your league standings." />
-        </div>
-      </section>
+      <div className="absolute bottom-[4%] left-[4%] h-[10px] w-[34%] -rotate-[2deg] opacity-80" style={{ backgroundColor: Lime, clipPath: 'polygon(0 35%, 100% 0, 94% 70%, 4% 100%)' }}/>
+      <div className="absolute bottom-[5%] right-[4%] z-[60] hidden -rotate-[2deg] px-5 py-3 text-[13px] font-black uppercase leading-tight tracking-[0.02em] text-black xl:block" style={{ backgroundColor: Lime, clipPath: 'polygon(3% 0,100% 7%,96% 100%,0 86%)' }}><div>One Budget. Real Auctions.</div><div className="text-[15px]">No Duplicate Players.</div></div>
 
-      <section className="border-y border-white/10 bg-[#0B0E0C]">
-        <div className="mx-auto grid max-w-[1400px] gap-px bg-white/10 px-4 sm:px-6 md:grid-cols-3 lg:px-12">
-          <div className="bg-[#0B0E0C] py-8 md:px-8">
-            <CircleDollarSign className="h-5 w-5 text-[#B7FF1A]" />
-            <div className="mt-3 text-sm font-black uppercase">One budget</div>
-            <p className="mt-2 text-sm text-white/50">Every manager has to make real trade-offs instead of stacking the same stars.</p>
-          </div>
-          <div className="bg-[#0B0E0C] py-8 md:px-8">
-            <Gavel className="h-5 w-5 text-[#B7FF1A]" />
-            <div className="mt-3 text-sm font-black uppercase">Real auctions</div>
-            <p className="mt-2 text-sm text-white/50">Live bidding makes team-building competitive before the first match even starts.</p>
-          </div>
-          <div className="bg-[#0B0E0C] py-8 md:px-8">
-            <ShieldCheck className="h-5 w-5 text-[#B7FF1A]" />
-            <div className="mt-3 text-sm font-black uppercase">No duplicate players</div>
-            <p className="mt-2 text-sm text-white/50">Once a player is sold, nobody else in that league can own them.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6 lg:px-12 lg:py-20">
-        <div className="flex flex-col items-start justify-between gap-6 border border-[#B7FF1A]/20 bg-[#B7FF1A]/[0.055] p-6 sm:p-8 lg:flex-row lg:items-center">
-          <div>
-            <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#B7FF1A]">Ready to enter?</div>
-            <h2 className="mt-2 text-2xl font-black uppercase sm:text-3xl">Build the squad nobody else can copy.</h2>
-          </div>
-          <button onClick={onOpenAuthModal} className="inline-flex min-h-[50px] shrink-0 items-center gap-2 border border-[#B7FF1A] bg-[#B7FF1A] px-6 text-sm font-black uppercase tracking-[0.08em] text-black transition hover:bg-[#C5FF49]">
-            Get Started <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      </section>
-    </main>
-
-    <footer className="border-t border-white/10">
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 py-6 text-[10px] font-bold uppercase tracking-[0.12em] text-white/35 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-12">
-        <span>© 2026 AuctionVerse</span>
-        <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <a href="/help/" className="hover:text-white">Help</a>
-          <a href="/support/" className="hover:text-white">Support</a>
-          <a href="/privacy/" className="hover:text-white">Privacy</a>
-          <a href="/terms/" className="hover:text-white">Terms</a>
-        </div>
-      </div>
-    </footer>
-  </div>
+      <button type="button" onClick={onOpenAuthModal} className="absolute bottom-6 right-6 z-[70] border border-[#B7FF1A]/60 bg-black/65 px-4 py-2 text-[10px] font-black uppercase tracking-[0.12em] text-[#B7FF1A] backdrop-blur-sm lg:hidden">Enter AuctionVerse</button>
+    </div>
+  </main>
 );
