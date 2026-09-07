@@ -1,3 +1,4 @@
+import { allFootballRows, footballRowsByIds } from '../lib/footballData';
 import React, { useEffect, useMemo, useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import { ArrowLeft, CalendarDays, Crown, Star, Trophy, X } from 'lucide-react';
@@ -253,11 +254,16 @@ export const FootballFantasyView: React.FC<FootballFantasyViewProps> = ({ active
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [focusedPlayerId, setFocusedPlayerId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    let running = false;
+    setLoading(true);
+    setError(null);
     const load = async () => {
-      setLoading(true);
+      if (cancelled || running || document.visibilityState === 'hidden') return;
+      running = true;
       try {
         const leagueData = await fetchLeagueByIdFromDb(leagueId);
         if (!leagueData || cancelled) return;
@@ -266,9 +272,9 @@ export const FootballFantasyView: React.FC<FootballFantasyViewProps> = ({ active
         const [myTeam, teams, pointResult, fixtureResult] = await Promise.all([
           user?.id ? fetchUserTeamInLeagueFromDb(leagueId, user.id) : Promise.resolve(null),
           fetchTeamsWithManagersFromDb(leagueId),
-          supabase.from('football_fantasy_points').select('match_id,player_id,team_id,base_points,credited_points,multiplier_snapshot,leadership_role_snapshot').eq('league_id', leagueId),
+          allFootballRows<PointRow>((from, to) => supabase.from('football_fantasy_points').select('match_id,player_id,team_id,base_points,credited_points,multiplier_snapshot,leadership_role_snapshot').eq('league_id', leagueId).order('id').range(from, to)),
           leagueData.football_competition_id
-            ? supabase.from('football_matches').select('id,home_team_id,away_team_id,match_date,status,gameweek,round_label,home_score,away_score').eq('competition_id', leagueData.football_competition_id).order('match_date', { ascending: false }).limit(100)
+            ? allFootballRows<Fixture>((from, to) => supabase.from('football_matches').select('id,home_team_id,away_team_id,match_date,status,gameweek,round_label,home_score,away_score').eq('competition_id', leagueData.football_competition_id).lte('match_date', new Date().toISOString()).order('match_date', { ascending: false }).order('id').range(from, to))
             : Promise.resolve({ data: [] as Fixture[] } as any),
         ]);
         if (cancelled) return;
@@ -277,15 +283,16 @@ export const FootballFantasyView: React.FC<FootballFantasyViewProps> = ({ active
         const fixtureRows = (fixtureResult.data || []) as Fixture[];
         const fixtureIds = fixtureRows.map((f) => f.id);
         const statResult = fixtureIds.length
-          ? await supabase.from('football_match_stats').select('match_id,player_id,minutes_played,goals,assists,clean_sheet,saves,penalty_saves,penalty_misses,yellow_cards,red_cards,own_goals,defensive_actions,recoveries,shots_on_target,shots_off_target,big_chances_created,key_passes,successful_dribbles,accurate_crosses,accurate_long_balls,hit_woodwork,fouls_drawn,accurate_passes,passing_accuracy_percent,possession_lost,dispossessed,ground_duels_won,ground_duels_lost,aerial_duels_won,aerial_duels_lost,offside,big_chances_missed,fouls_committed,penalty_conceded,conceded_goals,raw_pitch_data,raw_sofascore_data').in('match_id', fixtureIds)
+          ? await footballRowsByIds<MatchStat>(fixtureIds, (ids, from, to) => supabase.from('football_match_stats').select('match_id,player_id,minutes_played,goals,assists,clean_sheet,saves,penalty_saves,penalty_misses,yellow_cards,red_cards,own_goals,defensive_actions,recoveries,shots_on_target,shots_off_target,big_chances_created,key_passes,successful_dribbles,accurate_crosses,accurate_long_balls,hit_woodwork,fouls_drawn,accurate_passes,passing_accuracy_percent,possession_lost,dispossessed,ground_duels_won,ground_duels_lost,aerial_duels_won,aerial_duels_lost,offside,big_chances_missed,fouls_committed,penalty_conceded,conceded_goals,raw_pitch_data,raw_sofascore_data').in('match_id', ids).order('id').range(from, to))
           : { data: [] as MatchStat[] } as any;
         const statRows = (statResult.data || []) as MatchStat[];
         const playerIds = Array.from(new Set([
           ...statRows.map((s) => s.player_id),
+          ...pointResult.data.map((p: PointRow) => p.player_id),
           ...squadRows.map((p: any) => p.player_id),
         ]));
         const playerResult = playerIds.length
-          ? await supabase.from('football_players').select('id,name,position,team_id,photo_url').in('id', playerIds)
+          ? await footballRowsByIds<PlayerRow>(playerIds, (ids, from, to) => supabase.from('football_players').select('id,name,position,team_id,photo_url').in('id', ids).order('id').range(from, to))
           : { data: [] as PlayerRow[] } as any;
 
         const teamIds = Array.from(new Set([
@@ -294,7 +301,7 @@ export const FootballFantasyView: React.FC<FootballFantasyViewProps> = ({ active
           ...((playerResult.data || []) as PlayerRow[]).map((p) => p.team_id),
         ].filter((v): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v))));
         const teamResult = teamIds.length
-          ? await supabase.from('football_teams').select('id,name').in('id', teamIds)
+          ? await footballRowsByIds<{ id: string; name: string }>(teamIds, (ids, from, to) => supabase.from('football_teams').select('id,name').in('id', ids).order('id').range(from, to))
           : { data: [] as any[] } as any;
 
         if (cancelled) return;
@@ -308,12 +315,24 @@ export const FootballFantasyView: React.FC<FootballFantasyViewProps> = ({ active
         setFixtures(fixtureRows);
         setStats(statRows);
         setPlayers((playerResult.data || []) as PlayerRow[]);
+        setError(null);
+      } catch (cause) {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Unable to refresh football points');
       } finally {
+        running = false;
         if (!cancelled) setLoading(false);
       }
     };
-    load();
-    return () => { cancelled = true; };
+    void load();
+    const timer = window.setInterval(load, 30_000);
+    window.addEventListener('focus', load);
+    document.addEventListener('visibilitychange', load);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', load);
+      document.removeEventListener('visibilitychange', load);
+    };
   }, [leagueId, user?.id]);
 
   const fixtureMap = useMemo(() => new Map(fixtures.map((f) => [f.id, f])), [fixtures]);
@@ -344,6 +363,7 @@ export const FootballFantasyView: React.FC<FootballFantasyViewProps> = ({ active
   if (loading) return <div className="mx-auto max-w-5xl p-8 text-sm text-[var(--text-muted)]">Loading fantasy data…</div>;
 
   return <div className="mx-auto max-w-6xl space-y-5 pb-12">
+    {error && <p role="alert" className="text-sm text-amber-300">Points could not refresh: {error}. Retrying automatically.</p>}
     <button onClick={() => setCurrentTab('auction-league')} className="inline-flex min-h-[40px] items-center gap-2 text-xs font-bold text-[var(--text-muted)] hover:text-white"><ArrowLeft className="h-4 w-4" />Back to league</button>
 
     <section className="border border-[var(--border)] bg-[var(--primary-bg)] p-5 sm:p-6">
@@ -470,3 +490,4 @@ const StatGrid = ({ stat }: { stat: MatchStat }) => {
 const MiniStat = ({ label, value }: { label: string; value: string }) => <div className="border border-[var(--border)] bg-[var(--main-surface)] p-3"><div className="text-[8px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">{label}</div><div className="mt-1 text-sm font-black text-white">{value}</div></div>;
 
 const ModalShell = ({ onClose, title, subtitle, children, wide = false }: { onClose: () => void; title: string; subtitle?: string; children: React.ReactNode; wide?: boolean }) => <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-3 sm:p-6" onMouseDown={(e) => { if (e.currentTarget === e.target) onClose(); }}><div className={`max-h-[92vh] w-full overflow-y-auto border border-[var(--border)] bg-[var(--primary-bg)] shadow-2xl ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}><div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[var(--border)] bg-[var(--primary-bg)] px-5 py-4"><div><h2 className="text-xl font-black text-white sm:text-2xl">{title}</h2>{subtitle && <div className="mt-1 text-xs text-[var(--text-muted)]">{subtitle}</div>}</div><button onClick={onClose} className="grid h-10 w-10 shrink-0 place-items-center border border-[var(--border)] bg-[var(--secondary-surface)] text-white"><X className="h-4 w-4" /></button></div><div className="p-4 sm:p-5">{children}</div></div></div>;
+

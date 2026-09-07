@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { resolvePitchMinutes } from "./minutes.ts";
+import { hasCompleteFinalPitchBatch } from "./completion.ts";
 
 const PITCH_API_KEY = Deno.env.get("PITCH_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -330,9 +332,9 @@ async function alreadyFinalSynced(matchId: string) {
   if (!m) return false;
   const status = norm(m.status);
   if (!(status.includes("finish") || status === "ft" || status === "aet" || status === "pen")) return false;
-  const { count, error: cErr } = await supabase.from("football_match_stats").select("id", { count: "exact", head: true }).eq("match_id", m.id);
+  const { data: rows, error: cErr } = await supabase.from("football_match_stats").select("raw_pitch_data").eq("match_id", m.id);
   if (cErr) throw cErr;
-  return (count ?? 0) > 0;
+  return hasCompleteFinalPitchBatch(rows ?? []);
 }
 
 async function syncMatch(matchId: string) {
@@ -355,8 +357,13 @@ async function syncMatch(matchId: string) {
   const advancedByPlayer = new Map<string, any>();
   for (const a of advancedRows) { const id = String(a?.player?.id ?? a?.player_id ?? a?.id ?? ""); if (id) advancedByPlayer.set(id, a); }
   const playerRows = Array.isArray(playersPayload) ? playersPayload : Array.isArray(playersPayload?.players) ? playersPayload.players : [];
+  const eligibleRows = playerRows.filter((item: any) => item?.player?.id && item?.team_id
+    && Array.isArray(item?.stats) && item.stats.length > 0 && teamIds.has(String(item.team_id)));
+  if (!eligibleRows.length) throw new Error("Pitch returned no player stats; match remains pending sync");
+  const syncMarker = { sync_batch: crypto.randomUUID(), sync_expected_rows: eligibleRows.length,
+    sync_finished: statusPriority(match.status) === 1 };
   let rows = 0;
-  for (const item of playerRows) {
+  for (const item of eligibleRows) {
     if (!item?.player?.id || !item?.team_id || !Array.isArray(item?.stats) || item.stats.length === 0) continue;
     const pitchPlayerId = String(item.player.id);
     const dbTeamId = teamIds.get(String(item.team_id));
@@ -366,7 +373,7 @@ async function syncMatch(matchId: string) {
     const s = flattenStats(item.stats);
     const ev = evMap.get(pitchPlayerId) ?? { yellow: 0, red: 0, own: 0 };
     const adv = advancedByPlayer.get(pitchPlayerId) ?? {};
-    const minutes = num(s.minutes_played?.value);
+    const minutes = resolvePitchMinutes(s.minutes_played?.value, adv.minutes_played);
     const isHome = String(item.team_id) === String(match.home_team.id);
     const conceded = isHome ? num(match.score_away) : num(match.score_home);
     const accuratePasses = num(s.accurate_passes?.value);
@@ -378,7 +385,7 @@ async function syncMatch(matchId: string) {
     const dispossessed = num(s.dispossessed?.value);
     const miscontrols = deepFindNumber(adv, ["miscontrols"]);
     const keyPasses = deepFindNumber(adv, ["key_passes", "keyPasses"]);
-    const normalizedRaw = { provider: "pitch", pitch_player_id: pitchPlayerId, minutesPlayed: minutes, goals: num(s.goals?.value), goalAssist: num(s.assists?.value), penaltyWon: num(s.penalties_won?.value), penaltyMiss: num(s.missed_penalty?.value), saves: num(s.saves?.value), goodHighClaim: num(s.keeper_high_claim?.value), punches: num(s.punches?.value), errorLeadToAGoal: num(s.errors_led_to_goal?.value), totalClearance: num(s.clearances?.value), blockedScoringAttempt: num(s.shot_blocks?.value), interceptionWon: num(s.interceptions?.value), wonTackle: num(s["matchstats.headers.tackles"]?.value), challengeLost: num(s.dribbled_past?.value), wasFouled: num(s.was_fouled?.value), accuratePass: accuratePasses, totalPass: totalPasses, possessionLostCtrl: miscontrols + dispossessed, dispossessed, totalOffside: num(s.Offsides?.value), bigChanceMissed: num(s.big_chance_missed_title?.value), fouls: num(s.fouls?.value), penaltyConceded: num(s.conceded_penalties?.value), pitch_stats: item.stats, pitch_advanced: adv };
+    const normalizedRaw = { ...syncMarker, provider: "pitch", pitch_player_id: pitchPlayerId, minutesPlayed: minutes, goals: num(s.goals?.value), goalAssist: num(s.assists?.value), penaltyWon: num(s.penalties_won?.value), penaltyMiss: num(s.missed_penalty?.value), saves: num(s.saves?.value), goodHighClaim: num(s.keeper_high_claim?.value), punches: num(s.punches?.value), errorLeadToAGoal: num(s.errors_led_to_goal?.value), totalClearance: num(s.clearances?.value), blockedScoringAttempt: num(s.shot_blocks?.value), interceptionWon: num(s.interceptions?.value), wonTackle: num(s["matchstats.headers.tackles"]?.value), challengeLost: num(s.dribbled_past?.value), wasFouled: num(s.was_fouled?.value), accuratePass: accuratePasses, totalPass: totalPasses, possessionLostCtrl: miscontrols + dispossessed, dispossessed, totalOffside: num(s.Offsides?.value), bigChanceMissed: num(s.big_chance_missed_title?.value), fouls: num(s.fouls?.value), penaltyConceded: num(s.conceded_penalties?.value), pitch_stats: item.stats, pitch_advanced: adv };
     const row = { match_id: dbMatch.id, player_id: dbPlayer.id, minutes_played: minutes, goals: num(s.goals?.value), assists: num(s.assists?.value), clean_sheet: minutes >= 60 && conceded === 0, saves: num(s.saves?.value), penalty_saves: num(s.saved_penalties?.value), penalty_misses: num(s.missed_penalty?.value), yellow_cards: ev.yellow, red_cards: ev.red, own_goals: ev.own, defensive_actions: num(s.defensive_actions?.value), recoveries: num(s.recoveries?.value), shots_on_target: num(s.ShotsOnTarget?.value), shots_off_target: num(s.ShotsOffTarget?.value), big_chances_created: num(s.big_chance_created_team_title?.value), key_passes: keyPasses || num(s.chances_created?.value), successful_dribbles: num(s.dribbles_succeeded?.value), accurate_crosses: num(s.accurate_crosses?.value), accurate_long_balls: num(s.long_balls_accurate?.value), hit_woodwork: num(s.shots_woodwork?.value), fouls_drawn: num(s.was_fouled?.value), accurate_passes: accuratePasses, passing_accuracy_percent: totalPasses > 0 ? accuratePasses / totalPasses * 100 : 0, possession_lost: miscontrols + dispossessed, dispossessed, ground_duels_won: groundWon, ground_duels_lost: Math.max(0, groundTotal - groundWon), aerial_duels_won: aerialWon, aerial_duels_lost: Math.max(0, aerialTotal - aerialWon), offside: num(s.Offsides?.value), big_chances_missed: num(s.big_chance_missed_title?.value), fouls_committed: num(s.fouls?.value), penalty_conceded: num(s.conceded_penalties?.value), conceded_goals: conceded, raw_api_data: item, raw_pitch_data: normalizedRaw };
     const { error: statsErr } = await supabase.from("football_match_stats").upsert(row, { onConflict: "match_id,player_id" });
     if (statsErr) throw statsErr;

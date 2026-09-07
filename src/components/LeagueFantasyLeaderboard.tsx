@@ -1,3 +1,4 @@
+import { allFootballRows } from '../lib/footballData';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Minus, Trophy } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -37,6 +38,7 @@ const credited = (row: PointRow) => row.credited_points != null
 export const LeagueFantasyLeaderboard: React.FC<{ leagueId: string }> = ({ leagueId }) => {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [hasPointRows, setHasPointRows] = useState(false);
   const [rosterType, setRosterType] = useState<'TOP_11' | 'ALL_PLAYERS'>('TOP_11');
   const [gameweeks, setGameweeks] = useState<number[]>([]);
@@ -47,24 +49,28 @@ export const LeagueFantasyLeaderboard: React.FC<{ leagueId: string }> = ({ leagu
 
   useEffect(() => {
     let cancelled = false;
+    let running = false;
+    setLoading(true);
+    setError(null);
     const load = async () => {
-      setLoading(true);
+      if (cancelled || running || document.visibilityState === 'hidden') return;
+      running = true;
       try {
         const league = await fetchLeagueByIdFromDb(leagueId);
         if (!league || cancelled) return;
 
         const [teamRows, pointResult, fixtureResult] = await Promise.all([
           fetchTeamsWithManagersFromDb(leagueId),
-          supabase
+          allFootballRows<PointRow>((from, to) => supabase
             .from('football_fantasy_points')
             .select('team_id,player_id,match_id,credited_points,base_points,multiplier_snapshot')
-            .eq('league_id', leagueId),
+            .eq('league_id', leagueId).order('id').range(from, to)),
           league.football_competition_id
-            ? supabase
+            ? allFootballRows<FixtureRow>((from, to) => supabase
                 .from('football_matches')
                 .select('id,gameweek,match_date,status')
                 .eq('competition_id', league.football_competition_id)
-                .order('match_date', { ascending: true })
+                .order('match_date', { ascending: true }).order('id').range(from, to))
             : Promise.resolve({ data: [] as FixtureRow[] } as any),
         ]);
         if (cancelled) return;
@@ -85,12 +91,24 @@ export const LeagueFantasyLeaderboard: React.FC<{ leagueId: string }> = ({ leagu
         setFixtures(fixtureRows);
         setGameweeks(availableWeeks);
         setSelectedGameweek((current) => current && availableWeeks.includes(current) ? current : latestWeek);
+        setError(null);
+      } catch (cause) {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Unable to refresh football points');
       } finally {
+        running = false;
         if (!cancelled) setLoading(false);
       }
     };
-    load();
-    return () => { cancelled = true; };
+    void load();
+    const timer = window.setInterval(load, 30_000);
+    window.addEventListener('focus', load);
+    document.addEventListener('visibilitychange', load);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', load);
+      document.removeEventListener('visibilitychange', load);
+    };
   }, [leagueId]);
 
   useEffect(() => {
@@ -151,6 +169,7 @@ export const LeagueFantasyLeaderboard: React.FC<{ leagueId: string }> = ({ leagu
 
   return (
     <div className="space-y-3">
+      {error && <p role="alert" className="text-sm text-amber-300">Points could not refresh: {error}. Retrying automatically.</p>}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Matchday standings</div>
