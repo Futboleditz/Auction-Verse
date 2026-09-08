@@ -59,12 +59,9 @@ export const AppShell = ({
   useEffect(() => {
     if (restoredTabRef.current) return;
     restoredTabRef.current = true;
-
     try {
       const savedTab = window.localStorage.getItem(LAST_TAB_KEY);
-      if (savedTab && RESTORABLE_TABS.has(savedTab) && savedTab !== activeTab) {
-        setCurrentTab(savedTab);
-      }
+      if (savedTab && RESTORABLE_TABS.has(savedTab) && savedTab !== activeTab) setCurrentTab(savedTab);
     } catch (error) {
       console.warn('[AppShell] Could not restore last tab:', error);
     }
@@ -72,12 +69,9 @@ export const AppShell = ({
 
   useEffect(() => {
     if (restoredLeagueRef.current || leagues.length === 0) return;
-
     try {
       const savedLeagueId = window.localStorage.getItem(LAST_LEAGUE_KEY);
-      if (savedLeagueId && leagues.some((league) => league.id === savedLeagueId)) {
-        setActiveLeagueId(savedLeagueId);
-      }
+      if (savedLeagueId && leagues.some((league) => league.id === savedLeagueId)) setActiveLeagueId(savedLeagueId);
     } catch (error) {
       console.warn('[AppShell] Could not restore last league:', error);
     } finally {
@@ -88,9 +82,7 @@ export const AppShell = ({
   useEffect(() => {
     if (!restoredTabRef.current) return;
     try {
-      if (RESTORABLE_TABS.has(activeTab)) {
-        window.localStorage.setItem(LAST_TAB_KEY, activeTab);
-      }
+      if (RESTORABLE_TABS.has(activeTab)) window.localStorage.setItem(LAST_TAB_KEY, activeTab);
     } catch (error) {
       console.warn('[AppShell] Could not save current tab:', error);
     }
@@ -106,7 +98,7 @@ export const AppShell = ({
   }, [activeLeague?.id]);
 
   return (
-    <div className="av-app-shell flex min-h-screen flex-col bg-[var(--canvas)] text-[var(--text-primary)]">
+    <div className="av-app-shell flex min-h-screen flex-col bg-[#06122F] text-[#F4F6FB]">
       <Navbar
         currentTab={activeTab}
         setCurrentTab={setCurrentTab}
@@ -120,14 +112,13 @@ export const AppShell = ({
         profile={profile}
         onOpenAuthModal={onOpenAuthModal}
       />
-      <main className="relative mx-auto w-full flex-1 max-w-[1512px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <div className="pointer-events-none absolute inset-x-4 top-0 -z-0 h-56 bg-[radial-gradient(circle_at_50%_0%,rgba(21,158,244,.07),transparent_68%)] sm:inset-x-6 lg:inset-x-8" />
-        <div className="relative z-10">{children}</div>
+      <main className="relative mx-auto w-full flex-1 max-w-[1512px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+        <div className="relative">{children}</div>
       </main>
-      <footer className="border-t border-[#12305f] bg-[#041126]">
-        <div className="mx-auto flex w-full max-w-[1512px] flex-col gap-3 px-4 py-6 text-[11px] font-medium text-[#6f82a5] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <footer className="border-t border-[#193066] bg-[#0A1A41]">
+        <div className="mx-auto flex w-full max-w-[1512px] flex-col gap-4 px-5 py-7 font-['Quicksand'] text-[13px] font-medium text-[#6B7CA4] sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <span>© 2026 AuctionVerse</span>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-['Outfit'] text-[13px] font-medium text-[#D6DEF0]">
             <a href="/help/" className="transition-colors hover:text-white">Help</a>
             <a href="/support/" className="transition-colors hover:text-white">Support</a>
             <a href="/privacy/" className="transition-colors hover:text-white">Privacy</a>
