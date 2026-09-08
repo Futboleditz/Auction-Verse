@@ -2,13 +2,13 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, CircleAlert, Users } from 'lucide-react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import { League } from '../types';
+import { setFootballActiveLineupInDb } from '../lib/lineup';
 import {
   DbLeague,
   DetailedSquadMember,
   fetchLeagueByIdFromDb,
   fetchSquadMembersWithDetailsFromDb,
   fetchUserTeamInLeagueFromDb,
-  updateSquadActiveLineupInDb,
 } from '../lib/db';
 
 interface Props {
@@ -58,7 +58,7 @@ export const FootballSelectionReadiness: React.FC<Props> = ({ activeLeague, user
     }
     setError(null);
     setBusyId(member.id);
-    const result = await updateSquadActiveLineupInDb(member.id, next);
+    const result = await setFootballActiveLineupInDb(member.id, next);
     setBusyId(null);
     if (!result.success) {
       setError(result.error || 'Could not update the active XI.');
