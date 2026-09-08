@@ -56,9 +56,6 @@ export const AppShell = ({
   const restoredTabRef = useRef(false);
   const restoredLeagueRef = useRef(false);
 
-  // Restore the exact app section after a browser refresh. This is intentionally
-  // UI-navigation state only; auction/draft logic and live session state remain
-  // authoritative in Supabase.
   useEffect(() => {
     if (restoredTabRef.current) return;
     restoredTabRef.current = true;
@@ -73,9 +70,6 @@ export const AppShell = ({
     }
   }, [activeTab, setCurrentTab]);
 
-  // Leagues load asynchronously on startup, so restore the previous league only
-  // after it is present in the user's accessible league list. This also wins over
-  // App.tsx's temporary "first league" startup default.
   useEffect(() => {
     if (restoredLeagueRef.current || leagues.length === 0) return;
 
@@ -126,19 +120,20 @@ export const AppShell = ({
         profile={profile}
         onOpenAuthModal={onOpenAuthModal}
       />
-      <main className="relative mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-7 lg:px-12 lg:py-10">
-        {children}
+      <main className="relative mx-auto w-full max-w-[1512px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <div className="pointer-events-none absolute inset-x-4 top-0 -z-0 h-56 bg-[radial-gradient(circle_at_50%_0%,rgba(21,158,244,.07),transparent_68%)] sm:inset-x-6 lg:inset-x-8" />
+        <div className="relative z-10">{children}</div>
       </main>
-      <footer className="border-t border-white/5 bg-[#090f15]">
-        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-12">
+      <footer className="border-t border-[#12305f] bg-[#041126]">
+        <div className="mx-auto flex w-full max-w-[1512px] flex-col gap-3 px-4 py-6 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6f82a5] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span>© 2026 AuctionVerse</span>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <a href="/help/" className="transition-colors hover:text-[var(--text-primary)]">Help</a>
-            <a href="/support/" className="transition-colors hover:text-[var(--text-primary)]">Support</a>
-            <a href="/privacy/" className="transition-colors hover:text-[var(--text-primary)]">Privacy</a>
-            <a href="/terms/" className="transition-colors hover:text-[var(--text-primary)]">Terms</a>
-            <a href="/cookie-policy/" className="transition-colors hover:text-[var(--text-primary)]">Cookies</a>
-            <a href="/security/" className="transition-colors hover:text-[var(--text-primary)]">Security</a>
+            <a href="/help/" className="transition-colors hover:text-white">Help</a>
+            <a href="/support/" className="transition-colors hover:text-white">Support</a>
+            <a href="/privacy/" className="transition-colors hover:text-white">Privacy</a>
+            <a href="/terms/" className="transition-colors hover:text-white">Terms</a>
+            <a href="/cookie-policy/" className="transition-colors hover:text-white">Cookies</a>
+            <a href="/security/" className="transition-colors hover:text-white">Security</a>
           </div>
         </div>
       </footer>
