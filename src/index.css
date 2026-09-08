@@ -2,19 +2,23 @@
 
 @layer base {
   :root {
-    --canvas: #0F141A;
-    --primary-bg: #171C23;
-    --main-surface: #1B2027;
-    --secondary-surface: #252A32;
-    --raised-surface: #30353D;
-    --border: #45474B;
-    --text-primary: #DEE2EC;
-    --text-secondary: #C6C6CB;
-    --text-muted: #909095;
-    --accent: #056CED;
-    --accent-hover: #1F7DF0;
-    --warning: #FFB59A;
-    --critical: #FFB4AB;
+    /* Landing-page design system */
+    --canvas: #061633;
+    --primary-bg: #03122F;
+    --main-surface: #071A3A;
+    --secondary-surface: #0A1F45;
+    --raised-surface: #102C58;
+    --border: #17305E;
+    --text-primary: #F5F8FF;
+    --text-secondary: #A8B4CA;
+    --text-muted: #6F83AD;
+    --accent: #29D39C;
+    --accent-hover: #36DCAA;
+    --accent-strong: #22D6A0;
+    --accent-ink: #06253C;
+    --info: #159EF4;
+    --warning: #FFB86C;
+    --critical: #FF7C8B;
   }
 
   * {
@@ -28,7 +32,9 @@
   body {
     margin: 0;
     min-width: 320px;
-    background: var(--canvas);
+    background:
+      radial-gradient(circle at 50% -20%, rgba(21, 158, 244, 0.08), transparent 38%),
+      var(--canvas);
     color: var(--text-primary);
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     text-rendering: optimizeLegibility;
@@ -42,7 +48,7 @@
   h5,
   h6 {
     font-family: Lexend, Inter, ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
 
   .font-mono,
@@ -61,9 +67,28 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    color: var(--text-primary);
+  }
+
+  ::placeholder {
+    color: var(--text-muted);
+  }
+
   ::selection {
     background: var(--accent);
-    color: #F8F8FF;
+    color: var(--accent-ink);
   }
 
   ::-webkit-scrollbar {
@@ -72,16 +97,61 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #090F15;
+    background: var(--primary-bg);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #30353D;
-    border: 2px solid #090F15;
+    background: var(--raised-surface);
+    border: 2px solid var(--primary-bg);
     border-radius: 8px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #45474B;
+    background: #214575;
+  }
+}
+
+/*
+ * Compatibility bridge for older hard-coded palette classes.
+ * This lets the whole authenticated app inherit the landing-page colors
+ * without touching data flow, routing, Supabase logic, auctions, scoring,
+ * trades, waivers, or realtime behavior.
+ */
+@layer utilities {
+  [class~="bg-[#0F141A]"] { background-color: var(--canvas) !important; }
+  [class~="bg-[#0f141a]"] { background-color: var(--canvas) !important; }
+  [class~="bg-[#090F15]"] { background-color: var(--primary-bg) !important; }
+  [class~="bg-[#090f15]"] { background-color: var(--primary-bg) !important; }
+  [class~="bg-[#07090b]"] { background-color: var(--primary-bg) !important; }
+  [class~="bg-[#080b10]"] { background-color: #041126 !important; }
+  [class~="bg-[#0a0d10]"] { background-color: #041126 !important; }
+  [class~="bg-[#0b0e12]"] { background-color: var(--canvas) !important; }
+  [class~="bg-[#0d1117]"] { background-color: var(--main-surface) !important; }
+  [class~="bg-[#0B1119]"] { background-color: var(--main-surface) !important; }
+  [class~="bg-[#171C23]"] { background-color: var(--main-surface) !important; }
+  [class~="bg-[#1B2027]"] { background-color: var(--main-surface) !important; }
+  [class~="bg-[#252A32]"] { background-color: var(--secondary-surface) !important; }
+  [class~="bg-[#30353D]"] { background-color: var(--raised-surface) !important; }
+
+  [class~="text-[#056CED]"] { color: var(--accent) !important; }
+  [class~="text-[#10B981]"] { color: var(--accent) !important; }
+  [class~="text-[#AFC6FF]"] { color: #D9E4FF !important; }
+  [class~="text-[#C6C6CB]"] { color: var(--text-secondary) !important; }
+  [class~="text-[#878C94]"] { color: var(--text-muted) !important; }
+  [class~="text-[#909095]"] { color: var(--text-muted) !important; }
+  [class~="text-[#080a08]"] { color: var(--accent-ink) !important; }
+
+  [class~="bg-[#056CED]"] { background-color: var(--accent) !important; }
+  [class~="bg-[#10B981]"] { background-color: var(--accent) !important; }
+  [class~="border-[#056CED]"] { border-color: var(--accent) !important; }
+  [class~="border-[#45474B]"] { border-color: var(--border) !important; }
+
+  [class~="border-white/10"] { border-color: rgba(23, 48, 94, 0.95) !important; }
+  [class~="border-white/5"] { border-color: rgba(23, 48, 94, 0.65) !important; }
+
+  [class~="hover:border-[#056CED]/50"]:hover,
+  [class~="hover:border-[var(--accent)]/45"]:hover,
+  [class~="hover:border-[var(--accent)]/40"]:hover {
+    border-color: rgba(41, 211, 156, 0.55) !important;
   }
 }
