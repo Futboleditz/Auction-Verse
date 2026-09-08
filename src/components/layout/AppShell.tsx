@@ -106,7 +106,7 @@ export const AppShell = ({
   }, [activeLeague?.id]);
 
   return (
-    <div className="min-h-screen bg-[var(--canvas)] text-[var(--text-primary)]">
+    <div className="av-app-shell min-h-screen bg-[var(--canvas)] text-[var(--text-primary)]">
       <Navbar
         currentTab={activeTab}
         setCurrentTab={setCurrentTab}
@@ -125,9 +125,9 @@ export const AppShell = ({
         <div className="relative z-10">{children}</div>
       </main>
       <footer className="border-t border-[#12305f] bg-[#041126]">
-        <div className="mx-auto flex w-full max-w-[1512px] flex-col gap-3 px-4 py-6 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6f82a5] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-[1512px] flex-col gap-3 px-4 py-6 text-[11px] font-medium text-[#6f82a5] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span>© 2026 AuctionVerse</span>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <a href="/help/" className="transition-colors hover:text-white">Help</a>
             <a href="/support/" className="transition-colors hover:text-white">Support</a>
             <a href="/privacy/" className="transition-colors hover:text-white">Privacy</a>
