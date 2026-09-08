@@ -30,14 +30,13 @@ interface NavbarProps {
 
 const AuctionVerseBrand = () => (
   <div className="flex min-w-0 items-center gap-3">
-    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#37dfab] text-[11px] font-black tracking-[-0.02em] text-white sm:h-10 sm:w-10 sm:text-xs">
+    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#37dfab] text-[11px] font-black text-white sm:h-10 sm:w-10 sm:text-xs">
       AV
     </div>
     <div className="min-w-0 leading-none">
-      <div className="truncate text-[15px] font-black tracking-[-0.025em] text-white sm:text-[17px]">
+      <div className="truncate text-[14px] font-black tracking-[-0.02em] text-white sm:text-[16px]">
         Auction<span className="text-[#36dca8]">Verse</span>
       </div>
-      <div className="mt-1.5 text-[7px] font-bold uppercase tracking-[0.25em] text-[#6f83ad] sm:text-[8px]">Own The Game</div>
     </div>
   </div>
 );
@@ -85,23 +84,23 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 lg:flex">
             <div className="flex min-w-0 max-w-xl flex-1 items-center border border-[#17305e] bg-[#071a3a]">
-              <span className="border-r border-[#17305e] px-3 text-[9px] font-black uppercase tracking-[0.16em] text-[#6f83ad]">League</span>
+              <span className="border-r border-[#17305e] px-3 text-[11px] font-semibold text-[#8ea0bf]">League</span>
               {leagues?.length ? (
-                <select value={activeLeague?.id || leagues[0]?.id || ''} onChange={(e) => setActiveLeagueId(e.target.value)} className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-xs font-bold text-white outline-none">
+                <select value={activeLeague?.id || leagues[0]?.id || ''} onChange={(e) => setActiveLeagueId(e.target.value)} className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-[12px] font-semibold text-white outline-none">
                   {leagues.map((league) => (
                     <option key={league.id} value={league.id} className="bg-[#041126]">{league.name} · {league.sport}</option>
                   ))}
                 </select>
               ) : (
-                <span className="px-3 py-2.5 text-xs text-[#6f83ad]">No active league</span>
+                <span className="px-3 py-2.5 text-[12px] text-[#6f83ad]">No active league</span>
               )}
             </div>
 
-            <button onClick={onOpenCreateLeague} className="flex h-10 items-center gap-1.5 border border-[#29d39c] bg-[#29d39c] px-3 text-[10px] font-black uppercase tracking-[0.08em] text-[#06253c] shadow-[0_8px_24px_rgba(41,211,156,.12)] transition hover:bg-[#36dcaa]">
-              <Plus className="h-3.5 w-3.5" /> Create
+            <button onClick={onOpenCreateLeague} className="flex h-10 items-center gap-1.5 bg-[#29d39c] px-4 text-[12px] font-black text-[#06253c] shadow-[0_8px_24px_rgba(41,211,156,.12)] transition hover:bg-[#36dcaa]">
+              <Plus className="h-3.5 w-3.5" /> Create League
             </button>
-            <button onClick={() => onOpenJoinLeague()} className="flex h-10 items-center gap-1.5 border border-[#17305e] bg-[#0a1f45] px-3 text-[10px] font-black uppercase tracking-[0.08em] text-white transition hover:border-[#29d39c]/55">
-              <LogIn className="h-3.5 w-3.5" /> Join
+            <button onClick={() => onOpenJoinLeague()} className="flex h-10 items-center gap-1.5 border border-[#17305e] bg-[#0a1f45] px-4 text-[12px] font-semibold text-white transition hover:border-[#29d39c]/55">
+              <LogIn className="h-3.5 w-3.5" /> Join League
             </button>
           </div>
 
@@ -113,11 +112,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               {showNotifications && (
                 <div className="absolute right-0 mt-2 w-[min(320px,calc(100vw-24px))] border border-[#17305e] bg-[#041126] p-3 shadow-2xl shadow-black/30">
                   <div className="mb-2 flex items-center justify-between border-b border-[#17305e] pb-2">
-                    <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white">Notifications</span>
+                    <span className="text-[13px] font-black text-white">Notifications</span>
                     <button onClick={() => setShowNotifications(false)} className="text-[#6f83ad] hover:text-white"><X className="h-4 w-4" /></button>
                   </div>
                   <div className="border border-[#17305e] bg-[#071a3a] p-4 text-center">
-                    <div className="text-xs font-extrabold text-white">No new notifications</div>
+                    <div className="text-[12px] font-bold text-white">No new notifications</div>
                     <p className="mt-1 text-[11px] leading-5 text-[#a8b4ca]">Real league alerts will appear here when notification data is connected.</p>
                   </div>
                 </div>
@@ -131,19 +130,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div className="grid h-7 w-7 place-items-center rounded-full bg-[#29d39c]/10 text-[#29d39c]"><UserIcon className="h-4 w-4" /></div>
               )}
               <div className="hidden text-left sm:block">
-                <span className="block max-w-[110px] truncate text-[10px] font-black text-white">@{displayUsername}</span>
-                <span className="block text-[8px] font-bold uppercase tracking-[0.12em] text-[#6f83ad]">{user ? 'Manager' : 'Sign in'}</span>
+                <span className="block max-w-[110px] truncate text-[11px] font-bold text-white">@{displayUsername}</span>
+                <span className="block text-[9px] font-medium text-[#6f83ad]">{user ? 'Manager' : 'Sign in'}</span>
               </div>
             </button>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2 border-t border-[#17305e] py-2 lg:hidden">
-          <button onClick={onOpenCreateLeague} className="flex h-10 items-center justify-center gap-2 border border-[#29d39c] bg-[#29d39c] px-3 text-[10px] font-black uppercase tracking-[0.08em] text-[#06253c] transition active:scale-[0.99]">
-            <Plus className="h-3.5 w-3.5" /> Create
+          <button onClick={onOpenCreateLeague} className="flex h-10 items-center justify-center gap-2 bg-[#29d39c] px-3 text-[12px] font-black text-[#06253c] transition active:scale-[0.99]">
+            <Plus className="h-3.5 w-3.5" /> Create League
           </button>
-          <button onClick={() => onOpenJoinLeague()} className="flex h-10 items-center justify-center gap-2 border border-[#17305e] bg-[#0a1f45] px-3 text-[10px] font-black uppercase tracking-[0.08em] text-white transition active:scale-[0.99]">
-            <LogIn className="h-3.5 w-3.5" /> Join
+          <button onClick={() => onOpenJoinLeague()} className="flex h-10 items-center justify-center gap-2 border border-[#17305e] bg-[#0a1f45] px-3 text-[12px] font-semibold text-white transition active:scale-[0.99]">
+            <LogIn className="h-3.5 w-3.5" /> Join League
           </button>
         </div>
 
@@ -157,11 +156,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={tab.id}
                 onClick={() => handleTabClick(tab.id, tab.requiresLeague)}
                 title={unavailable ? 'Create or join a league first' : undefined}
-                className={`relative flex min-h-[44px] shrink-0 items-center gap-2 border-b-2 px-3 text-[10px] font-black uppercase tracking-[0.09em] transition sm:px-4 ${active ? 'border-[#29d39c] text-white' : 'border-transparent text-[#6f83ad] hover:text-[#d9e4ff]'} ${unavailable ? 'opacity-45' : ''}`}
+                className={`relative flex min-h-[44px] shrink-0 items-center gap-2 border-b-2 px-3 text-[12px] transition sm:px-4 ${active ? 'border-[#29d39c] font-bold text-white' : 'border-transparent font-semibold text-[#6f83ad] hover:text-[#d9e4ff]'} ${unavailable ? 'opacity-45' : ''}`}
               >
                 <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#29d39c]' : ''}`} />
                 <span>{tab.label}</span>
-                {tab.badge && <span className="border border-red-500/35 bg-red-500/10 px-1.5 py-0.5 text-[8px] font-black text-red-400">{tab.badge}</span>}
+                {tab.badge && <span className="border border-red-500/35 bg-red-500/10 px-1.5 py-0.5 text-[8px] font-black tracking-[0.05em] text-red-400">{tab.badge}</span>}
               </button>
             );
           })}
