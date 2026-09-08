@@ -16,14 +16,11 @@ import {
   Lock,
   Search,
 } from 'lucide-react';
+import { DbLeague, DbTeam } from '../lib/db';
 import {
-  DbLeague,
-  DbTeam,
-  fetchLeagueByInviteCodeFromDb,
-  fetchUserTeamInLeagueFromDb,
-  fetchTeamsFromDb,
-  createTeamInDb,
-} from '../lib/db';
+  joinPrivateLeagueByInviteCode,
+  lookupPrivateLeagueByInviteCode,
+} from '../lib/privateLeague';
 
 interface JoinLeagueModalProps {
   isOpen: boolean;
@@ -139,43 +136,39 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
 
     try {
       console.log('[JoinLeagueModal] Verifying invite code:', cleanCode);
-      
-      // 1. Fetch League by Code
-      const league = await fetchLeagueByInviteCodeFromDb(cleanCode);
 
-      if (!league) {
+      // Exact code lookup is handled by a SECURITY DEFINER RPC so private
+      // leagues do not need broad table-read permissions before membership.
+      const lookup = await lookupPrivateLeagueByInviteCode(cleanCode);
+      const league = lookup?.league || null;
+
+      if (!league || !lookup) {
         setErrorMsg(`Invalid invite code "${cleanCode}". Please check with your league commissioner.`);
         setIsSearching(false);
         return;
       }
 
-      // 2. Fetch Joined Teams to check capacity
-      const teamsInLeague = await fetchTeamsFromDb(league.id);
-      const teamsCount = teamsInLeague.length;
+      const teamsCount = lookup.joined_teams_count;
       setJoinedTeamsCount(teamsCount);
 
-      // 3. Check status
       if (league.status === 'COMPLETED') {
         setErrorMsg(`League "${league.name}" is completed. You cannot join finished leagues.`);
         setIsSearching(false);
         return;
       }
 
-      // 4. Check capacity
       if (teamsCount >= league.max_teams) {
         setErrorMsg(`League "${league.name}" is full (${teamsCount}/${league.max_teams} teams).`);
         setIsSearching(false);
         return;
       }
 
-      // 5. Check if user ALREADY has a team in this league
-      const userTeam = await fetchUserTeamInLeagueFromDb(league.id, user.id);
-
+      const userTeam = lookup.existing_team;
       if (userTeam) {
         setExistingUserTeam(userTeam);
         setFoundLeague(league);
         setErrorMsg(`You already have a team ("${userTeam.team_name}") in this league! Redirecting to lobby...`);
-        
+
         setTimeout(() => {
           onSuccessJoined(league, userTeam);
           onClose();
@@ -184,10 +177,8 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
         return;
       }
 
-      // Valid league found & user eligible!
       setFoundLeague(league);
       setStep(2);
-      // Auto suggest default team name
       setTeamName(`${user.email?.split('@')[0] || 'My'} XI`);
     } catch (err: any) {
       console.error('[JoinLeagueModal] Error verifying invite code:', err);
@@ -232,21 +223,21 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
     setSuccessMsg(null);
 
     try {
-      console.log('[JoinLeagueModal] Creating team in database:', {
+      console.log('[JoinLeagueModal] Creating team through private invite RPC:', {
         league_id: foundLeague.id,
         team_name: trimmedName,
         manager_id: user.id,
       });
 
-      const newTeam = await createTeamInDb({
-        league_id: foundLeague.id,
-        team_name: trimmedName,
-        team_logo_url: logoToUse,
+      const newTeam = await joinPrivateLeagueByInviteCode({
+        inviteCode,
+        teamName: trimmedName,
+        teamLogoUrl: logoToUse,
       });
 
       if (newTeam) {
         setSuccessMsg(`Team "${newTeam.team_name}" successfully created! Welcome to ${foundLeague.name}!`);
-        
+
         setTimeout(() => {
           onSuccessJoined(foundLeague, newTeam);
           onClose();
