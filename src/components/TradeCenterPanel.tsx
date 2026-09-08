@@ -16,12 +16,10 @@ type TradeOffer = { id:string; league_id:string; from_team_id:string; to_team_id
 interface TradeCenterPanelProps { leagueId:string; user:SupabaseUser|null; enabled:boolean; }
 
 const startOfWeek = () => {
-  const d = new Date();
-  const day = d.getDay();
+  const now = new Date();
+  const day = now.getUTCDay();
   const diff = day === 0 ? 6 : day - 1;
-  d.setHours(0,0,0,0);
-  d.setDate(d.getDate() - diff);
-  return d.getTime();
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - diff);
 };
 
 export const TradeCenterPanel: React.FC<TradeCenterPanelProps> = ({ leagueId, user, enabled }) => {
