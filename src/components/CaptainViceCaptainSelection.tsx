@@ -4,6 +4,7 @@ import { CheckCircle2, Crown, ShieldCheck, Users } from 'lucide-react';
 import { Button } from './ui/Button';
 import { League } from '../types';
 import { Profile, supabase } from '../lib/supabase';
+import { changeCaptaincyRoleInDb } from '../lib/leadership';
 import {
   DbLeague,
   DbTeam,
@@ -13,7 +14,6 @@ import {
   fetchSquadMembersWithDetailsFromDb,
   fetchTeamsWithManagersFromDb,
   fetchUserTeamInLeagueFromDb,
-  updateSquadLeadershipRoleInDb,
 } from '../lib/db';
 
 interface CaptainViceCaptainSelectionProps {
@@ -114,10 +114,10 @@ export const CaptainViceCaptainSelection: React.FC<CaptainViceCaptainSelectionPr
     setSuccessMsg(null);
 
     try {
-      const captainResult = await updateSquadLeadershipRoleInDb(captainId, myTeam.id, 'CAPTAIN', 2);
+      const captainResult = await changeCaptaincyRoleInDb(captainId, myTeam.id, 'CAPTAIN');
       if (!captainResult.success) throw new Error(captainResult.error || 'Failed to save Captain.');
 
-      const viceResult = await updateSquadLeadershipRoleInDb(viceCaptainId, myTeam.id, 'VICE_CAPTAIN', 1.5);
+      const viceResult = await changeCaptaincyRoleInDb(viceCaptainId, myTeam.id, 'VICE_CAPTAIN');
       if (!viceResult.success) throw new Error(viceResult.error || 'Failed to save Vice-Captain.');
 
       const { data, error } = await supabase.rpc('submit_auction_leadership_selection', { p_team_id: myTeam.id });
