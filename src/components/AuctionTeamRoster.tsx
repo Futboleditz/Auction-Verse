@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
-import { ArrowLeft, Crown, Shield, Star, Users, CircleDollarSign } from 'lucide-react';
+import { ArrowLeft, Shirt } from 'lucide-react';
+import { allFootballRows } from '../lib/footballData';
+import { TradeCenterPanel } from './TradeCenterPanel';
 import { League } from '../types';
 import { Profile, supabase } from '../lib/supabase';
 import { TeamGradeSummary } from './FootballGrades';
@@ -41,6 +43,38 @@ export const AuctionTeamRoster: React.FC<AuctionTeamRosterProps> = ({ activeLeag
   const [clubNames, setClubNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<'squad' | 'trades'>('squad');
+  const [savingLeadership, setSavingLeadership] = useState(false);
+  const [points, setPoints] = useState<Record<string, number> | null>(null);
+  const [pointsError, setPointsError] = useState<string | null>(null);
+  const tradesEnabled = league?.trades_enabled ?? (activeLeague as League).tradesEnabled ?? false;
+
+  useEffect(() => {
+    let cancelled = false;
+    let running = false;
+    setPoints(null);
+    setPointsError(null);
+    if (!selectedTeamId) return;
+    const refresh = async () => {
+      if (cancelled || running || document.visibilityState === 'hidden') return;
+      running = true;
+      try {
+        const { data } = await allFootballRows<{ player_id: string; credited_points: number | null; base_points: number | null; multiplier_snapshot: number | null }>((from, to) =>
+          supabase.from('football_fantasy_points').select('player_id,credited_points,base_points,multiplier_snapshot')
+            .eq('league_id', leagueId).eq('team_id', selectedTeamId).order('id').range(from, to));
+        const totals: Record<string, number> = {};
+        data.forEach((row) => { totals[row.player_id] = (totals[row.player_id] || 0) + Number(row.credited_points ?? Number(row.base_points || 0) * Number(row.multiplier_snapshot ?? 1)); });
+        if (!cancelled) { setPoints(totals); setPointsError(null); }
+      } catch {
+        if (!cancelled) setPointsError('Points could not refresh. Retrying automatically.');
+      } finally { running = false; }
+    };
+    void refresh();
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { cancelled = true; window.clearInterval(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
+  }, [leagueId, selectedTeamId]);
 
   const loadSquad = useCallback(async (teamId: string) => {
     const members = await fetchSquadMembersWithDetailsFromDb(teamId);
@@ -91,19 +125,16 @@ export const AuctionTeamRoster: React.FC<AuctionTeamRosterProps> = ({ activeLeag
   const totalSpend = useMemo(() => squad.reduce((sum, player) => sum + Number(player.acquired_price || 0), 0), [squad]);
   const remainingBudget = Number((selectedTeam as any)?.remaining_budget ?? 0);
 
-  const grouped = useMemo(() => ({
-    FWD: squad.filter((p) => roleGroup(p.player_role) === 'FWD'),
-    MID: squad.filter((p) => roleGroup(p.player_role) === 'MID'),
-    DEF: squad.filter((p) => roleGroup(p.player_role) === 'DEF'),
-    GK: squad.filter((p) => roleGroup(p.player_role) === 'GK'),
-    OTHER: squad.filter((p) => roleGroup(p.player_role) === 'OTHER'),
-  }), [squad]);
-
   const changeTeam = async (teamId: string) => {
     setSelectedTeamId(teamId);
+    setSquad([]);
+    setPoints(null);
+    setError(null);
     setLoading(true);
     try {
       await loadSquad(teamId);
+    } catch (e: any) {
+      setError(e?.message || 'Could not load squad.');
     } finally {
       setLoading(false);
     }
@@ -113,156 +144,89 @@ export const AuctionTeamRoster: React.FC<AuctionTeamRosterProps> = ({ activeLeag
     if (!myTeam || selectedTeamId !== myTeam.id) return;
     if (role === 'CAPTAIN' && member.leadership_role === 'VICE_CAPTAIN') return alert('Remove Vice-Captain from this player first.');
     if (role === 'VICE_CAPTAIN' && member.leadership_role === 'CAPTAIN') return alert('Remove Captain from this player first.');
+    if (savingLeadership) return;
+    setSavingLeadership(true);
+    try {
     const multiplier = role === 'CAPTAIN' ? 2 : role === 'VICE_CAPTAIN' ? 1.5 : 1;
     const result = await updateSquadLeadershipRoleInDb(member.id, myTeam.id, role, multiplier);
     if (!result.success) return alert(result.error || 'Could not update Captain/Vice-Captain.');
     await loadSquad(myTeam.id);
+    } catch (e: any) { setError(e?.message || 'Could not update leadership.'); }
+    finally { setSavingLeadership(false); }
   };
 
-  const PlayerCard = ({ member, compact = false }: { member: DetailedSquadMember; compact?: boolean }) => {
-    const club = clubNames[member.real_team || ''] || 'Club unavailable';
-    const group = roleGroup(member.player_role);
-    const isCaptain = member.leadership_role === 'CAPTAIN';
-    const isViceCaptain = member.leadership_role === 'VICE_CAPTAIN';
-    return (
-      <div className={`group relative flex flex-col items-center ${compact ? 'w-16 md:w-24' : 'w-20 md:w-28'}`}>
-        <div className={`relative flex items-center justify-center overflow-hidden rounded-full border-2 bg-[#252a32] transition-all ${compact ? 'h-12 w-12 md:h-16 md:w-16' : 'h-16 w-16 md:h-20 md:w-20'} ${isCaptain || isViceCaptain ? 'border-[#afc6ff]/60 shadow-[0_0_15px_rgba(175,198,255,0.13)]' : 'border-white/10 group-hover:border-white/30'}`}>
-          <Shield className={`${compact ? 'h-5 w-5' : 'h-7 w-7'} text-white/20`} />
-          <div className="absolute inset-x-0 bottom-0 bg-[#0f141a]/90 py-[2px] text-center backdrop-blur-md">
-            <span className="font-mono text-[9px] font-medium text-[#dee2ec] md:text-[10px]">{group}</span>
-          </div>
-          {isCaptain && <span className="absolute right-0 top-0 rounded-bl-sm bg-[#ff004c] px-1 text-[9px] font-bold text-white">C</span>}
-          {isViceCaptain && <span className="absolute right-0 top-0 rounded-bl-sm bg-[#056ced] px-1 text-[9px] font-bold text-white">VC</span>}
-        </div>
-        <div className="mt-2 w-full text-center">
-          <div className={`${compact ? 'text-[10px] md:text-[12px]' : 'text-[12px] md:text-[14px]'} truncate font-semibold leading-tight text-[#dee2ec]`}>{member.player_name}</div>
-          {!compact && <div className="mt-1 truncate font-mono text-[10px] font-medium text-[#c6c6cb]">{club} · {member.acquired_price} CR</div>}
-        </div>
-        {isMyTeam && !compact && (
-          <div className="mt-2 flex gap-1">
-            <button onClick={() => setLeadership(member, isCaptain ? 'NONE' : 'CAPTAIN')} className={`rounded-sm border px-1.5 py-1 text-[8px] font-black transition ${isCaptain ? 'border-[#ff004c] bg-[#ff004c] text-white' : 'border-white/10 bg-[#30353d]/60 text-[#c6c6cb] hover:border-white/25'}`}><Crown className="mr-0.5 inline h-2.5 w-2.5" />C</button>
-            <button onClick={() => setLeadership(member, isViceCaptain ? 'NONE' : 'VICE_CAPTAIN')} className={`rounded-sm border px-1.5 py-1 text-[8px] font-black transition ${isViceCaptain ? 'border-[#056ced] bg-[#056ced] text-white' : 'border-white/10 bg-[#30353d]/60 text-[#c6c6cb] hover:border-white/25'}`}><Star className="mr-0.5 inline h-2.5 w-2.5" />VC</button>
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  if (loading && teams.length === 0) return <div className="mx-auto max-w-5xl p-8 text-sm text-[var(--text-muted)]">Loading team management…</div>;
+  if (loading && teams.length === 0) return <div className="p-8 text-sm text-[#c6c6cb]">Loading your team…</div>;
 
   return (
     <div className="mx-auto w-full max-w-[1400px] pb-12 text-[#dee2ec]">
-      <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
-        <button onClick={() => setCurrentTab('auction-league')} className="inline-flex min-h-[40px] items-center gap-2 text-xs font-bold text-[#c6c6cb] transition hover:text-white"><ArrowLeft className="h-4 w-4" />Back to league</button>
-        <div className="hidden font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#c6c6cb] sm:block">{league?.name || 'League'}</div>
+      <div className="mb-7 flex items-center justify-between gap-4">
+        <button onClick={() => setCurrentTab('auction-league')} className="inline-flex min-h-11 items-center gap-2 text-sm text-[#b3becd] hover:text-white"><ArrowLeft className="h-4 w-4" />Back to league</button>
+        <label className="flex min-w-0 items-center gap-3 text-sm text-[#b3becd]">
+          <span className="hidden sm:inline">Viewing</span>
+          <select aria-label="View team" disabled={loading} value={selectedTeamId} onChange={(e) => changeTeam(e.target.value)} className="min-h-11 max-w-[240px] rounded-md border border-white/10 bg-[#171c23] px-3 text-sm text-[#dee2ec] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#93b9ff]">
+            {teams.map((team) => <option key={team.id} value={team.id}>{team.team_name}{team.id === myTeam?.id ? ' (My team)' : ''}</option>)}
+          </select>
+        </label>
       </div>
 
-      <header className="mb-10 flex flex-col gap-6 border-b border-white/10 pb-6 md:flex-row md:items-end md:justify-between">
+      <header className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
         <div>
-          <h1 className="text-2xl font-semibold leading-8 text-[#dee2ec] md:text-[32px] md:leading-10">Squad Management</h1>
-          <p className="mt-2 text-sm leading-6 text-[#c6c6cb] md:text-base">Manage your real auction squad and active Captain or Vice-Captain roles.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#f1f4f8] sm:text-3xl">{selectedTeam?.team_name || 'My Team'}</h1>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+            {isMyTeam && <span className="rounded-full border border-[#79adff]/50 px-3 py-1 text-[#93b9ff]">Your team</span>}
+            <span className="text-[#aab4c2]">{league?.name}</span>
+          </div>
         </div>
-        <div className="flex min-w-0 items-center gap-2 rounded border border-white/10 bg-[#171c23] p-1">
-          <span className="px-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[#c6c6cb]">Viewing</span>
-          <select value={selectedTeamId} onChange={(e) => changeTeam(e.target.value)} className="min-h-[38px] min-w-0 flex-1 rounded bg-[#30353d] px-3 text-sm font-semibold text-[#dee2ec] outline-none md:min-w-[220px]">
-            {teams.map((team) => <option key={team.id} value={team.id}>{team.team_name}{team.id === myTeam?.id ? ' (My Team)' : ''}</option>)}
-          </select>
-        </div>
+        <dl className="grid grid-cols-3 gap-4 divide-x divide-white/10 sm:gap-7">
+          <div><dt className="text-sm text-[#aab4c2]">Spent</dt><dd className="mt-2 whitespace-nowrap text-xl font-semibold tabular-nums text-[#a9c6ff] sm:text-2xl">{totalSpend.toFixed(1)} CR</dd></div>
+          <div className="pl-4 sm:pl-7"><dt className="text-sm text-[#aab4c2]">Remaining</dt><dd className="mt-2 whitespace-nowrap text-xl font-semibold tabular-nums sm:text-2xl">{remainingBudget.toFixed(1)} CR</dd></div>
+          <div className="pl-4 sm:pl-7"><dt className="text-sm text-[#aab4c2]">Squad</dt><dd className="mt-2 text-xl font-semibold tabular-nums text-[#a9c6ff] sm:text-2xl">{squad.length}/{maxSquadSize}</dd></div>
+        </dl>
       </header>
 
-      <TeamGradeSummary key={leagueId} leagueId={leagueId} teamId={selectedTeamId} enabled={Boolean(user) && String(activeLeague.sport).toUpperCase() === 'FOOTBALL'} />
-      {error && <div className="mb-6 rounded border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">{error}</div>}
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="relative flex flex-col overflow-hidden rounded-lg border border-white/10 bg-[#171c23] lg:col-span-8">
-          <div className="pointer-events-none absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle at center, #ffffff 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
-          <div className="relative z-10 flex items-center justify-between border-b border-white/5 bg-[#171c23]/80 p-4 backdrop-blur-sm md:p-6">
-            <h2 className="flex items-center gap-2 text-[20px] font-medium text-[#dee2ec]"><Shield className="h-5 w-5 text-[#afc6ff]" />Squad View</h2>
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#056ced]" />
-              <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#c6c6cb]">{squad.length}/{maxSquadSize} players</span>
-            </div>
-          </div>
-
-          <div className="relative z-10 flex min-h-[500px] flex-1 flex-col justify-around gap-6 p-4 md:p-6">
-            <div className="w-full">
-              <div className="mb-3 text-center font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-white/25">Forwards</div>
-              <div className="flex flex-wrap justify-center gap-4 md:gap-6">{grouped.FWD.length ? grouped.FWD.map((member) => <PlayerCard key={member.id} member={member} />) : <EmptyRole role="FWD" />}</div>
-            </div>
-            <div className="w-full">
-              <div className="mb-3 text-center font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-white/25">Midfielders</div>
-              <div className="flex flex-wrap justify-center gap-4 md:gap-6">{grouped.MID.length ? grouped.MID.map((member) => <PlayerCard key={member.id} member={member} />) : <EmptyRole role="MID" />}</div>
-            </div>
-            <div className="w-full">
-              <div className="mb-3 text-center font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-white/25">Defenders</div>
-              <div className="flex flex-wrap justify-center gap-3 md:gap-5">{grouped.DEF.length ? grouped.DEF.map((member) => <PlayerCard key={member.id} member={member} compact />) : <EmptyRole role="DEF" compact />}</div>
-            </div>
-            <div className="w-full">
-              <div className="mb-3 text-center font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-white/25">Goalkeepers</div>
-              <div className="flex flex-wrap justify-center gap-4">{grouped.GK.length ? grouped.GK.map((member) => <PlayerCard key={member.id} member={member} />) : <EmptyRole role="GK" />}</div>
-            </div>
-            {!!grouped.OTHER.length && <div className="w-full"><div className="mb-3 text-center font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-white/25">Other</div><div className="flex flex-wrap justify-center gap-4">{grouped.OTHER.map((member) => <PlayerCard key={member.id} member={member} />)}</div></div>}
-          </div>
-        </section>
-
-        <section className="flex flex-col gap-6 lg:col-span-4">
-          <div className="relative overflow-hidden rounded-lg border border-white/10 bg-[#171c23] p-6">
-            <h3 className="mb-6 text-[20px] font-medium text-[#dee2ec]">Squad Budget</h3>
-            <div className="mb-4 flex items-end gap-2">
-              <span className="text-[32px] font-bold leading-none text-[#afc6ff] md:text-[40px]">{totalSpend.toFixed(1)} CR</span>
-              <span className="mb-1 font-mono text-[10px] font-medium text-[#c6c6cb]">SPENT</span>
-            </div>
-            <div className="grid grid-cols-2 gap-4 border-t border-white/5 pt-6">
-              <div><div className="font-mono text-[10px] font-medium uppercase text-[#c6c6cb]">Remaining</div><div className="mt-1 text-lg font-medium text-[#dee2ec]">{remainingBudget.toFixed(1)} CR</div></div>
-              <div><div className="font-mono text-[10px] font-medium uppercase text-[#c6c6cb]">Squad Slots</div><div className="mt-1 text-lg font-medium text-[#dee2ec]">{squad.length}/{maxSquadSize}</div></div>
-            </div>
-          </div>
-
-          <div className="flex min-h-[420px] flex-1 flex-col overflow-hidden rounded-lg border border-white/10 bg-[#171c23]">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/5 bg-[#171c23]/90 p-4 backdrop-blur-sm md:p-6">
-              <h3 className="text-[20px] font-medium text-[#dee2ec]">Roster</h3>
-              <Users className="h-5 w-5 text-[#c6c6cb]" />
-            </div>
-            <div className="flex-1 space-y-2 overflow-y-auto p-4">
-              {squad.map((member) => {
-                const club = clubNames[member.real_team || ''] || 'Club unavailable';
-                const group = roleGroup(member.player_role);
-                const isCaptain = member.leadership_role === 'CAPTAIN';
-                const isViceCaptain = member.leadership_role === 'VICE_CAPTAIN';
-                return (
-                  <div key={member.id} className="flex items-center justify-between rounded border border-white/5 bg-[#30353d]/30 p-4 transition hover:border-white/10 hover:bg-[#30353d]/50">
-                    <div className="flex min-w-0 items-center gap-4">
-                      <div className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-[#252a32] ${isCaptain || isViceCaptain ? 'border-[#afc6ff]/50' : 'border-white/10'}`}>
-                        <span className="font-mono text-[10px] font-medium text-[#dee2ec]">{group}</span>
-                        {isCaptain && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border border-[#0f141a] bg-[#ff004c]" />}
-                        {isViceCaptain && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border border-[#0f141a] bg-[#056ced]" />}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2"><div className="truncate text-sm font-medium text-[#dee2ec]">{member.player_name}</div>{isCaptain && <span className="rounded-sm bg-[#ff004c]/20 px-1 text-[10px] font-bold text-[#ff5b83]">C</span>}{isViceCaptain && <span className="rounded-sm bg-[#056ced]/20 px-1 text-[10px] font-bold text-[#afc6ff]">VC</span>}</div>
-                        <div className="mt-1 truncate font-mono text-[10px] font-medium text-[#c6c6cb]">{club} · {member.acquired_price} CR</div>
-                      </div>
-                    </div>
-                    <div className="ml-3 flex shrink-0 items-center gap-2">
-                      <div className="text-sm font-bold text-[#dee2ec]">{member.acquired_price}</div>
-                      {isMyTeam && <div className="flex gap-1"><button onClick={() => setLeadership(member, isCaptain ? 'NONE' : 'CAPTAIN')} className={`grid h-7 w-7 place-items-center rounded-sm border ${isCaptain ? 'border-[#ff004c] bg-[#ff004c] text-white' : 'border-white/10 text-[#c6c6cb]'}`} title="Captain"><Crown className="h-3 w-3" /></button><button onClick={() => setLeadership(member, isViceCaptain ? 'NONE' : 'VICE_CAPTAIN')} className={`grid h-7 w-7 place-items-center rounded-sm border ${isViceCaptain ? 'border-[#056ced] bg-[#056ced] text-white' : 'border-white/10 text-[#c6c6cb]'}`} title="Vice-Captain"><Star className="h-3 w-3" /></button></div>}
-                    </div>
-                  </div>
-                );
-              })}
-              {!squad.length && <div className="p-8 text-center text-sm text-[#c6c6cb]">No players in this squad yet.</div>}
-            </div>
-          </div>
-        </section>
+      <div className="mb-5 flex gap-6 border-b border-white/10" role="group" aria-label="Team sections">
+        <button onClick={() => setTab('squad')} aria-pressed={tab === 'squad'} className={`min-h-12 border-b-2 px-3 text-sm font-medium ${tab === 'squad' ? 'border-[#79adff] text-[#93b9ff]' : 'border-transparent text-[#aab4c2]'}`}>Squad</button>
+        {tradesEnabled && <button onClick={() => setTab('trades')} aria-pressed={tab === 'trades'} className={`min-h-12 border-b-2 px-3 text-sm font-medium ${tab === 'trades' ? 'border-[#79adff] text-[#93b9ff]' : 'border-transparent text-[#aab4c2]'}`}>Trade Center</button>}
       </div>
+      {error && <p role="alert" className="mb-4 rounded border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-200">{error}</p>}
+      {tab === 'trades' && tradesEnabled ? <TradeCenterPanel leagueId={leagueId} user={user} enabled={tradesEnabled} /> : <>
+        <section className="overflow-hidden rounded-xl border border-white/10 bg-[#171c23]" aria-label="Team squad" aria-busy={loading}>
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Squad table, scroll horizontally on small screens">
+            <table className="w-full min-w-[720px] border-collapse text-left text-sm sm:text-base">
+              <caption className="sr-only">Squad players, positions, clubs, purchase prices and credited fantasy points</caption>
+              <thead className="border-b border-white/10 bg-[#1c222a] text-sm font-medium text-[#afbdcf]">
+                <tr>{['Player', 'Role', 'Team', 'Price', 'Pts'].map((heading) => <th key={heading} scope="col" className={`px-5 py-4 font-medium ${heading === 'Price' || heading === 'Pts' ? 'text-right' : ''}`}>{heading}</th>)}</tr>
+              </thead>
+              <tbody className="divide-y divide-white/10">
+                {loading ? <tr><td colSpan={5} className="px-5 py-10 text-center text-[#aab4c2]">Loading squad…</td></tr> : squad.map((member) => {
+                  const captain = member.leadership_role === 'CAPTAIN';
+                  const vice = member.leadership_role === 'VICE_CAPTAIN';
+                  const name = member.player_name || 'Unknown player';
+                  return <tr key={member.id} className="transition-colors hover:bg-white/[0.025]">
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#252e3a] text-[#a9c6ff]" aria-hidden="true"><Shirt className="h-5 w-5" /></span>
+                        <span className="min-w-[140px] flex-1 font-medium text-[#edf1f7]">{name}</span>
+                        {isMyTeam ? <div className="flex shrink-0 gap-1.5">
+                          <button disabled={savingLeadership} aria-label={`${captain ? 'Remove' : 'Select'} ${name} as captain`} aria-pressed={captain} title="Captain · 2×" onClick={() => setLeadership(member, captain ? 'NONE' : 'CAPTAIN')} className={`h-10 w-10 rounded-full border text-xs font-semibold disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${captain ? 'border-amber-300 bg-amber-200 text-[#382700]' : 'border-[#475362] text-[#b5c4d6] hover:border-[#8b9eb7]'}`}>C</button>
+                          <button disabled={savingLeadership} aria-label={`${vice ? 'Remove' : 'Select'} ${name} as vice-captain`} aria-pressed={vice} title="Vice-Captain · 1.5×" onClick={() => setLeadership(member, vice ? 'NONE' : 'VICE_CAPTAIN')} className={`h-10 w-10 rounded-full border text-xs font-semibold disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${vice ? 'border-[#79adff] bg-[#2762c5] text-white' : 'border-[#475362] text-[#b5c4d6] hover:border-[#8b9eb7]'}`}>VC</button>
+                        </div> : <>{captain && <span className="text-xs font-semibold text-amber-200">C</span>}{vice && <span className="text-xs font-semibold text-[#93b9ff]">VC</span>}</>}
+                      </div>
+                    </td>
+                    <td className="px-5 py-4"><span className="inline-flex rounded-full border border-[#354151] bg-[#202933] px-3 py-1.5 text-xs text-[#bfd0e5]">{roleGroup(member.player_role) === 'OTHER' ? member.player_role || '—' : roleGroup(member.player_role)}</span></td>
+                    <td className="px-5 py-4 text-[#d7dfe9]">{clubNames[member.real_team || ''] || 'Club unavailable'}</td>
+                    <td className="whitespace-nowrap px-5 py-4 text-right font-medium tabular-nums text-[#93b9ff]">{Number(member.acquired_price || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })} CR</td>
+                    <td className="px-5 py-4 text-right font-semibold tabular-nums text-[#f4f6fa]" title="Points credited to this team, including saved match C/VC multipliers">{points === null ? '—' : (points[member.player_id] || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+                  </tr>;
+                })}
+                {!loading && !squad.length && <tr><td colSpan={5} className="px-5 py-12 text-center text-[#aab4c2]">No players in this squad yet.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <footer className="flex flex-wrap justify-between gap-2 border-t border-white/10 px-5 py-4 text-xs text-[#aab4c2]"><span>{squad.length} players</span><span>{pointsError || 'Pts shows points credited to this team, including C/VC.'}</span></footer>
+        </section>
+        <div className="mt-6"><TeamGradeSummary key={leagueId} leagueId={leagueId} teamId={selectedTeamId} enabled={Boolean(user) && String(activeLeague.sport).toUpperCase() === 'FOOTBALL'} /></div>
+      </>}
     </div>
   );
 };
-
-const EmptyRole = ({ role, compact = false }: { role: string; compact?: boolean }) => (
-  <div className={`flex flex-col items-center ${compact ? 'w-16 md:w-24' : 'w-20 md:w-28'}`}>
-    <div className={`flex items-center justify-center rounded-full border-2 border-dashed border-white/15 bg-[#252a32]/50 ${compact ? 'h-12 w-12 md:h-16 md:w-16' : 'h-16 w-16 md:h-20 md:w-20'}`}>
-      <CircleDollarSign className="h-5 w-5 text-white/15" />
-    </div>
-    <div className="mt-2 font-mono text-[10px] font-medium text-white/25">NO {role}</div>
-  </div>
-);
