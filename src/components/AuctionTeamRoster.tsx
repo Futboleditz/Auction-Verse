@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import { ArrowLeft, Shirt } from 'lucide-react';
 import { allFootballRows } from '../lib/footballData';
+import { changeCaptaincyRoleInDb } from '../lib/leadership';
 import { TradeCenterPanel } from './TradeCenterPanel';
 import { League } from '../types';
 import { Profile, supabase } from '../lib/supabase';
@@ -13,7 +14,6 @@ import {
   fetchLeagueByIdFromDb,
   fetchSquadMembersWithDetailsFromDb,
   fetchTeamsWithManagersFromDb,
-  updateSquadLeadershipRoleInDb,
 } from '../lib/db';
 
 interface AuctionTeamRosterProps {
@@ -141,18 +141,21 @@ export const AuctionTeamRoster: React.FC<AuctionTeamRosterProps> = ({ activeLeag
   };
 
   const setLeadership = async (member: DetailedSquadMember, role: 'CAPTAIN' | 'VICE_CAPTAIN' | 'NONE') => {
-    if (!myTeam || selectedTeamId !== myTeam.id) return;
-    if (role === 'CAPTAIN' && member.leadership_role === 'VICE_CAPTAIN') return alert('Remove Vice-Captain from this player first.');
-    if (role === 'VICE_CAPTAIN' && member.leadership_role === 'CAPTAIN') return alert('Remove Captain from this player first.');
-    if (savingLeadership) return;
+    if (!myTeam || selectedTeamId !== myTeam.id || savingLeadership) return;
     setSavingLeadership(true);
+    setError(null);
     try {
-    const multiplier = role === 'CAPTAIN' ? 2 : role === 'VICE_CAPTAIN' ? 1.5 : 1;
-    const result = await updateSquadLeadershipRoleInDb(member.id, myTeam.id, role, multiplier);
-    if (!result.success) return alert(result.error || 'Could not update Captain/Vice-Captain.');
-    await loadSquad(myTeam.id);
-    } catch (e: any) { setError(e?.message || 'Could not update leadership.'); }
-    finally { setSavingLeadership(false); }
+      const result = await changeCaptaincyRoleInDb(member.id, myTeam.id, role);
+      if (!result.success) {
+        setError(result.error || 'Could not update Captain/Vice-Captain.');
+        return;
+      }
+      await loadSquad(myTeam.id);
+    } catch (e: any) {
+      setError(e?.message || 'Could not update leadership.');
+    } finally {
+      setSavingLeadership(false);
+    }
   };
 
   if (loading && teams.length === 0) return <div className="p-8 text-sm text-[#a8b4ca]">Loading your team…</div>;
