@@ -2,56 +2,60 @@
 
 @layer base {
   :root {
-    /* Landing-page design system */
-    --canvas: #061633;
-    --primary-bg: #03122F;
-    --main-surface: #071A3A;
-    --secondary-surface: #0A1F45;
-    --raised-surface: #102C58;
-    --border: #17305E;
-    --text-primary: #F5F8FF;
-    --text-secondary: #A8B4CA;
-    --text-muted: #6F83AD;
-    --accent: #29D39C;
-    --accent-hover: #36DCAA;
-    --accent-strong: #22D6A0;
-    --accent-ink: #06253C;
-    --info: #159EF4;
+    /* Exact colors/typography taken from the current AuctionVerse Figma file. */
+    --canvas: #06122F;
+    --primary-bg: #06122F;
+    --main-surface: #091736;
+    --secondary-surface: #0A1A41;
+    --raised-surface: #193066;
+    --border: #193066;
+    --input-border: #334F90;
+    --text-primary: #F4F6FB;
+    --text-secondary: #D6DEF0;
+    --text-muted: #6B7CA4;
+    --accent: #17B57C;
+    --accent-hover: #44C495;
+    --accent-strong: #70D2AF;
+    --accent-soft: #9DE1C8;
+    --accent-ink: #02120C;
+    --info: #153FA3;
     --warning: #FFB86C;
     --critical: #FF7C8B;
-    --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --font-display: Lexend, Inter, ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Quicksand", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-display: "Outfit", "Quicksand", ui-sans-serif, system-ui, sans-serif;
   }
 
-  * {
-    box-sizing: border-box;
-  }
+  * { box-sizing: border-box; }
 
-  html {
-    background: var(--canvas);
-  }
+  html { background: var(--canvas); }
 
   body {
     margin: 0;
     min-width: 320px;
-    background:
-      radial-gradient(circle at 50% -20%, rgba(21, 158, 244, 0.08), transparent 38%),
-      var(--canvas);
+    background: var(--canvas);
     color: var(--text-primary);
     font-family: var(--font-body);
+    font-weight: 400;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.025em;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  button,
+  [role="button"] {
+    font-family: var(--font-display);
+  }
+
+  input,
+  select,
+  textarea {
+    font-family: var(--font-body);
+    color: var(--text-primary);
   }
 
   .font-mono,
@@ -59,80 +63,164 @@
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
-  button,
-  input,
-  select,
-  textarea {
-    font: inherit;
-  }
-
-  button {
-    -webkit-tap-highlight-color: transparent;
-  }
+  button { -webkit-tap-highlight-color: transparent; }
 
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent-strong);
     outline-offset: 2px;
   }
 
-  input,
-  select,
-  textarea {
-    color: var(--text-primary);
-  }
+  ::placeholder { color: #334F90; opacity: 1; }
+  ::selection { background: var(--accent); color: #fff; }
 
-  ::placeholder {
-    color: var(--text-muted);
-  }
-
-  ::selection {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--primary-bg);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--raised-surface);
-    border: 2px solid var(--primary-bg);
-    border-radius: 8px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: #214575;
-  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #06122F; }
+  ::-webkit-scrollbar-thumb { background: #193066; border: 2px solid #06122F; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: #334F90; }
 }
 
-/* These component classes copy LandingPage's hierarchy and surfaces. The public
-   landing retains its own utilities and is intentionally outside this scope. */
 @layer components {
-  .av-app-shell { font-family: var(--font-body); font-size: 13px; line-height: 1.5; }
-  .av-page-title { font-family: var(--font-display); font-size: 30px; font-weight: 900; line-height: 1.15; letter-spacing: -.02em; }
-  .av-card-title { font-family: var(--font-display); font-size: 18px; font-weight: 900; line-height: 1.3; letter-spacing: -.02em; }
-  .av-page-header { border: 1px solid #12396f; border-radius: 22px; background: #0a1d3c; padding: 28px 20px; }
-  .av-eyebrow { display: inline-flex; align-items: center; gap: 8px; width: fit-content; border: 1px solid #214575; border-radius: 999px; padding: 8px 16px; color: #4bc8be; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; }
-  .av-panel { border: 1px solid #17305e; background: #071a3a; box-shadow: 0 18px 35px rgba(0,0,0,.22); }
-  .av-panel-header { border-bottom: 1px solid #17305e; padding: 20px; }
-  .av-primary { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 8px; background: #29d39c; padding: 0 24px; color: #06253c; font-size: 12px; font-weight: 900; transition: background-color .15s; }
-  .av-primary:hover { background: #36dcaa; }
-  .av-secondary { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #2bcaa1; background: #082442b3; padding: 0 24px; color: #dffbf4; font-size: 12px; font-weight: 900; transition: border-color .15s, background-color .15s; }
-  .av-secondary:hover { background: #0a1f45; border-color: #36dcaa; }
-  .av-field, .input-select { width: 100%; min-height: 46px; border: 1px solid #17305e; background: #03122f; padding: 10px 12px; color: #f5f8ff; font-family: var(--font-body); font-size: 13px; line-height: 1.5; }
-  .av-field:focus, .input-select:focus { border-color: #29d39c; }
-  .av-tab { min-height: 44px; padding: 12px 16px; font-size: 12px; font-weight: 600; }
+  .av-app-shell {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .av-page-title {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .av-card-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .av-page-header {
+    border: 1px solid #193066;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #06122F 0%, #091736 50%, #193066 100%);
+    padding: 28px 20px;
+  }
+
+  .av-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    border: 1px solid #70D2AF;
+    border-radius: 999px;
+    padding: 6px 20px;
+    color: #70D2AF;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.8;
+  }
+
+  .av-panel {
+    border: 1px solid #193066;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #06122F 0%, #091736 50%, #193066 100%);
+    box-shadow: 0 8px 6px rgba(0, 0, 0, .15);
+  }
+
+  .av-panel-header {
+    border-bottom: 1px solid #193066;
+    padding: 20px;
+  }
+
+  .av-primary {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: 1px solid #70D2AF;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #17B57C 0%, #0E6D4A 100%);
+    padding: 0 20px;
+    color: #FAFAFA;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .av-primary:hover { filter: brightness(1.06); }
+
+  .av-secondary {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: 2px solid #17B57C;
+    border-radius: 8px;
+    background: transparent;
+    padding: 0 20px;
+    color: #17B57C;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .av-field,
+  .input-select {
+    width: 100%;
+    min-height: 58px;
+    border: 1px solid #334F90;
+    border-radius: 8px;
+    background: transparent;
+    padding: 16px;
+    color: #F4F6FB;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 400;
+    outline: none;
+  }
+
+  .av-field:focus,
+  .input-select:focus { border-color: #70D2AF; }
+
+  .av-tab {
+    min-height: 44px;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 400;
+  }
+
   @media (min-width: 640px) {
     .av-page-title { font-size: 40px; }
     .av-page-header { padding: 32px; }
   }
+}
+
+/* Compatibility layer for authenticated pages that still carry the previous
+   hard-coded palette. This changes visuals only; app logic is untouched. */
+@layer utilities {
+  [class~="bg-[#061633]"], [class~="bg-[#03122f]"], [class~="bg-[#03122F]"] { background-color: #06122F !important; }
+  [class~="bg-[#071a3a]"], [class~="bg-[#071A3A]"] { background-color: #091736 !important; }
+  [class~="bg-[#0a1f45]"], [class~="bg-[#0A1F45]"], [class~="bg-[#0a1d3c]"] { background-color: #0A1A41 !important; }
+  [class~="bg-[#102C58]"] { background-color: #193066 !important; }
+  [class~="bg-[#29d39c]"], [class~="bg-[#29D39C]"] { background-color: #17B57C !important; }
+  [class~="text-[#29d39c]"], [class~="text-[#29D39C]"] { color: #70D2AF !important; }
+  [class~="border-[#29d39c]"], [class~="border-[#29D39C]"] { border-color: #70D2AF !important; }
+  [class~="border-[#17305e]"], [class~="border-[#17305E]"] { border-color: #193066 !important; }
+  [class~="text-[#a8b4ca]"], [class~="text-[#A8B4CA]"] { color: #D6DEF0 !important; }
+  [class~="text-[#6f83ad]"], [class~="text-[#6F83AD]"] { color: #6B7CA4 !important; }
+  [class~="text-[#f5f8ff]"], [class~="text-[#F5F8FF]"] { color: #F4F6FB !important; }
+  [class~="text-[#06253c]"], [class~="text-[#06253C]"] { color: #FAFAFA !important; }
+  [class~="rounded-none"] { border-radius: 8px !important; }
 }
