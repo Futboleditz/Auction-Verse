@@ -196,16 +196,16 @@ export const LeagueLobby: React.FC<LeagueLobbyProps> = ({
       <section className="border border-[var(--border)] bg-[var(--primary-bg)] p-5 sm:p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em] text-[var(--text-muted)]">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold normal-case tracking-normal text-[var(--text-muted)]">
               <span className="text-[var(--accent)]">{activeLeague.mode === 'DRAFT' ? 'Draft league' : 'Auction league'}</span>
               <span>•</span><span>{status.replaceAll('_', ' ')}</span>
             </div>
-            <h1 className="mt-2 text-3xl font-black tracking-[-0.035em] text-white">{dbLeague?.name || activeLeague.name}</h1>
+            <h1 className="mt-2 text-white av-page-title">{dbLeague?.name || activeLeague.name}</h1>
             <div className="mt-2 flex items-center gap-2 text-xs text-[var(--text-muted)]"><Crown className="h-4 w-4 text-[var(--accent)]" /> Commissioner: <strong className="text-white">{commissionerName}</strong></div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => loadLobbyData(false)} disabled={refreshing} className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] px-3.5 text-xs font-bold text-white"><RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> Refresh</button>
-            {isCommissioner && <button onClick={() => setCurrentTab('league-settings')} className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] px-3.5 text-xs font-bold text-white"><Settings className="h-4 w-4" /> League Settings</button>}
+            <button onClick={() => loadLobbyData(false)} disabled={refreshing} className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] px-3.5 text-xs font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"><RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> Refresh</button>
+            {isCommissioner && <button onClick={() => setCurrentTab('league-settings')} className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] px-3.5 text-xs font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"><Settings className="h-4 w-4" /> League Settings</button>}
           </div>
         </div>
 
@@ -218,12 +218,12 @@ export const LeagueLobby: React.FC<LeagueLobbyProps> = ({
 
         <div className="mt-4 flex flex-col gap-3 border border-[var(--border)] bg-[var(--canvas)] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--text-muted)]">Invite code</div>
-            <div className="mt-1 font-mono text-xl font-black tracking-[0.18em] text-[var(--accent)]">{inviteCode}</div>
+            <div className="text-[11px] font-bold normal-case tracking-normal text-[var(--text-muted)]">Invite code</div>
+            <div className="mt-1 [font-family:var(--font-body)] tabular-nums text-xl font-bold tracking-normal text-[var(--accent)]">{inviteCode}</div>
           </div>
           <div className="flex gap-2">
-            <button onClick={copyInvite} className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] px-3 text-xs font-black text-white">{copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}{copied ? 'Copied' : 'Copy'}</button>
-            <button onClick={shareInvite} className="inline-flex min-h-[42px] items-center gap-2 bg-[var(--accent)] px-3 text-xs font-black text-black"><Share2 className="h-4 w-4" /> Share</button>
+            <button onClick={copyInvite} className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--border)] px-3 text-xs font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">{copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}{copied ? 'Copied' : 'Copy'}</button>
+            <button onClick={shareInvite} className="inline-flex min-h-[42px] items-center gap-2 bg-[var(--accent)] px-3 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c] text-[#06253c] font-black hover:bg-[#36dcaa]"><Share2 className="h-4 w-4" /> Share</button>
           </div>
         </div>
       </section>
@@ -234,11 +234,11 @@ export const LeagueLobby: React.FC<LeagueLobbyProps> = ({
         <section className="space-y-4 border border-[var(--accent)]/30 bg-[var(--primary-bg)] p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-[0.14em] text-[var(--accent)]">Required before auction</div>
-              <h2 className="mt-1 text-2xl font-black text-white">Player Pool</h2>
-              <p className="mt-1 max-w-2xl text-xs leading-5 text-[var(--text-muted)]">Choose the clubs and individual players allowed in this league. You can configure this now — managers do not need to be READY first.</p>
+              <div className="av-eyebrow">Required before auction</div>
+              <h2 className="mt-1 text-white av-card-title">Player Pool</h2>
+              <p className="mt-1 max-w-2xl text-[var(--text-muted)] text-[13px] leading-6">Choose the clubs and individual players allowed in this league. You can configure this now — managers do not need to be READY first.</p>
             </div>
-            {isCommissioner && <button onClick={() => setAuctionSetupOpen(true)} className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[var(--accent)] px-4 text-xs font-black text-[var(--accent)]"><Sliders className="h-4 w-4" /> Auction Settings</button>}
+            {isCommissioner && <button onClick={() => setAuctionSetupOpen(true)} className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[var(--accent)] px-4 text-xs font-bold text-[var(--accent)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"><Sliders className="h-4 w-4" /> Auction Settings</button>}
           </div>
 
           {isFootball && competitionId && user?.id ? (
@@ -260,11 +260,11 @@ export const LeagueLobby: React.FC<LeagueLobbyProps> = ({
         <section className="border border-[var(--border)] bg-[var(--primary-bg)] p-4 sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Final setup</div>
-              <h2 className="mt-1 text-lg font-black text-white">Configure & start auction</h2>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">You can open setup anytime. Starting remains locked inside setup until a Player Pool is saved and all managers are READY.</p>
+              <div className="av-eyebrow">Final setup</div>
+              <h2 className="mt-1 text-white av-card-title">Configure & start auction</h2>
+              <p className="mt-1 text-[var(--text-muted)] text-[13px] leading-6">You can open setup anytime. Starting remains locked inside setup until a Player Pool is saved and all managers are READY.</p>
             </div>
-            <button onClick={() => setAuctionSetupOpen(true)} className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[var(--accent)] px-5 text-xs font-black text-black"><Gavel className="h-4 w-4" /> Configure & Start Auction</button>
+            <button onClick={() => setAuctionSetupOpen(true)} className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[var(--accent)] px-5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c] text-[#06253c] font-black hover:bg-[#36dcaa]"><Gavel className="h-4 w-4" /> Configure & Start Auction</button>
           </div>
         </section>
       )}
@@ -272,8 +272,8 @@ export const LeagueLobby: React.FC<LeagueLobbyProps> = ({
       {status === 'UPCOMING' && (
         <section className="border border-[var(--border)] bg-[var(--primary-bg)] p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div><div className="text-[10px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Ready check</div><h2 className="mt-1 text-xl font-black text-white">Managers</h2><p className="mt-1 text-xs text-[var(--text-muted)]">Every manager must mark READY before the auction can actually start.</p></div>
-            <div className={`border px-3 py-2 text-xs font-black ${allReady ? 'border-emerald-500/30 text-emerald-300' : 'border-amber-500/30 text-amber-300'}`}>{readyCount}/{teams.length} READY</div>
+            <div><div className="av-eyebrow">Ready check</div><h2 className="mt-1 text-white av-card-title">Managers</h2><p className="mt-1 text-[var(--text-muted)] text-[13px] leading-6">Every manager must mark READY before the auction can actually start.</p></div>
+            <div className={`border px-3 py-2 text-xs font-bold ${allReady ? 'border-emerald-500/30 text-emerald-300' : 'border-amber-500/30 text-amber-300'}`}>{readyCount}/{teams.length} READY</div>
           </div>
 
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -282,8 +282,8 @@ export const LeagueLobby: React.FC<LeagueLobbyProps> = ({
               const ready = Boolean(team.is_ready);
               return (
                 <div key={team.id} className="flex items-center justify-between gap-3 border border-[var(--border)] bg-[var(--canvas)] p-3">
-                  <div className="min-w-0"><div className="truncate text-sm font-black text-white">{team.team_name}</div><div className="mt-0.5 truncate text-[10px] text-[var(--text-muted)]">@{team.manager_username || 'manager'}</div></div>
-                  <button onClick={() => toggleReady(team)} disabled={!mine || togglingTeamId === team.id} className={`min-h-[36px] shrink-0 border px-3 text-[10px] font-black ${ready ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-[var(--border)] text-[var(--text-muted)]'} ${mine ? '' : 'cursor-default opacity-60'}`}>{togglingTeamId === team.id ? '...' : ready ? 'READY' : mine ? 'MARK READY' : 'NOT READY'}</button>
+                  <div className="min-w-0"><div className="truncate text-sm font-bold text-white">{team.team_name}</div><div className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">@{team.manager_username || 'manager'}</div></div>
+                  <button onClick={() => toggleReady(team)} disabled={!mine || togglingTeamId === team.id} className={`min-h-[36px] shrink-0 border px-3 text-[11px] font-bold ${ready ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-[var(--border)] text-[var(--text-muted)]'} ${mine ? '' : 'cursor-default opacity-60'}`}>{togglingTeamId === team.id ? '...' : ready ? 'READY' : mine ? 'MARK READY' : 'NOT READY'}</button>
                 </div>
               );
             })}
@@ -293,17 +293,17 @@ export const LeagueLobby: React.FC<LeagueLobbyProps> = ({
       )}
 
       <section className="border border-[var(--border)] bg-[var(--primary-bg)] p-4 sm:p-5">
-        <div className="mb-3 flex items-center gap-2"><Users className="h-4 w-4 text-[var(--accent)]" /><h2 className="text-lg font-black text-white">Joined Teams</h2></div>
+        <div className="mb-3 flex items-center gap-2"><Users className="h-4 w-4 text-[var(--accent)]" /><h2 className="text-white av-card-title">Joined Teams</h2></div>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {teams.map((team) => <div key={team.id} className="border border-[var(--border)] bg-[var(--canvas)] p-3"><div className="text-sm font-black text-white">{team.team_name}</div><div className="mt-1 text-[10px] text-[var(--text-muted)]">@{team.manager_username || 'manager'} · {team.players_count || 0} players</div></div>)}
+          {teams.map((team) => <div key={team.id} className="border border-[var(--border)] bg-[var(--canvas)] p-3"><div className="text-sm font-bold text-white">{team.team_name}</div><div className="mt-1 text-[11px] text-[var(--text-muted)]">@{team.manager_username || 'manager'} · {team.players_count || 0} players</div></div>)}
           {teams.length === 0 && <div className="text-sm text-[var(--text-muted)]">No teams joined yet.</div>}
         </div>
       </section>
 
       {(status === 'LIVE_AUCTION' || status === 'SEASON_ACTIVE' || status === 'COMPLETED') && (
         <div className="grid gap-2 sm:grid-cols-2">
-          {status === 'LIVE_AUCTION' && <button onClick={() => setCurrentTab('auction')} className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[var(--accent)] text-xs font-black text-black"><Gavel className="h-4 w-4" /> Enter Auction Room</button>}
-          {(status === 'SEASON_ACTIVE' || status === 'COMPLETED') && <><button onClick={() => setCurrentTab('roster')} className="min-h-[48px] border border-[var(--border)] text-xs font-black text-white">My Team</button><button onClick={() => setCurrentTab('summary')} className="min-h-[48px] border border-[var(--border)] text-xs font-black text-white">Auction Summary</button></>}
+          {status === 'LIVE_AUCTION' && <button onClick={() => setCurrentTab('auction')} className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-[var(--accent)] text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c] text-[#06253c] font-black hover:bg-[#36dcaa]"><Gavel className="h-4 w-4" /> Enter Auction Room</button>}
+          {(status === 'SEASON_ACTIVE' || status === 'COMPLETED') && <><button onClick={() => setCurrentTab('roster')} className="min-h-[48px] border border-[var(--border)] text-xs font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">My Team</button><button onClick={() => setCurrentTab('summary')} className="min-h-[48px] border border-[var(--border)] text-xs font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">Auction Summary</button></>}
         </div>
       )}
 
@@ -314,4 +314,4 @@ export const LeagueLobby: React.FC<LeagueLobbyProps> = ({
   );
 };
 
-const Metric = ({ label, value }: { label: string; value: string }) => <div className="bg-[var(--canvas)] p-3"><div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--text-muted)]">{label}</div><div className="mt-1 text-sm font-black text-white">{value}</div></div>;
+const Metric = ({ label, value }: { label: string; value: string }) => <div className="bg-[var(--canvas)] p-3"><div className="text-[11px] font-bold normal-case tracking-normal text-[var(--text-muted)]">{label}</div><div className="mt-1 text-sm font-bold text-white">{value}</div></div>;

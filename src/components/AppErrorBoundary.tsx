@@ -18,14 +18,14 @@ export class AppErrorBoundary extends React.Component<React.PropsWithChildren, S
     if (this.state.hasError) {
       return (
         <main className="min-h-screen bg-[#0b1118] px-4 py-16 text-white">
-          <div className="mx-auto max-w-xl border border-slate-700 bg-slate-900 p-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.14em] text-blue-400">Application error</div>
-            <h1 className="mt-2 text-3xl font-black">Something went wrong</h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-400">AuctionVerse could not render this screen safely. Reload once, or open the Help Center if the problem continues.</p>
+          <div className="mx-auto max-w-xl border border-[#17305e] bg-[#03122f] p-6">
+            <div className="text-[11px] font-bold normal-case tracking-normal text-[#29d39c]">Application error</div>
+            <h1 className="mt-2 av-page-title">Something went wrong</h1>
+            <p className="mt-3 text-[#a8b4ca] text-[13px] leading-6">AuctionVerse could not render this screen safely. Reload once, or open the Help Center if the problem continues.</p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <button type="button" onClick={() => window.location.reload()} className="min-h-[42px] bg-blue-600 px-4 text-xs font-black uppercase tracking-[0.08em] text-white">Reload</button>
-              <a href="/help/" className="inline-flex min-h-[42px] items-center border border-slate-700 px-4 text-xs font-bold text-slate-200">Help Center</a>
-              <a href="/500/" className="inline-flex min-h-[42px] items-center border border-slate-700 px-4 text-xs font-bold text-slate-200">Error page</a>
+              <button type="button" onClick={() => window.location.reload()} className="min-h-[42px] bg-[#29d39c] px-4 text-xs normal-case tracking-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c] text-[#06253c] font-black hover:bg-[#36dcaa]">Reload</button>
+              <a href="/help/" className="inline-flex min-h-[42px] items-center border border-[#17305e] px-4 text-xs font-bold text-[#f5f8ff]">Help Center</a>
+              <a href="/500/" className="inline-flex min-h-[42px] items-center border border-[#17305e] px-4 text-xs font-bold text-[#f5f8ff]">Error page</a>
             </div>
           </div>
         </main>

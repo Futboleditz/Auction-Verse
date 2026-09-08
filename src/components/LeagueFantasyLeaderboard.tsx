@@ -165,16 +165,16 @@ export const LeagueFantasyLeaderboard: React.FC<{ leagueId: string }> = ({ leagu
 
   const leaderPoints = useMemo(() => rows[0]?.totalPoints ?? 0, [rows]);
 
-  if (loading) return <div className="h-44 animate-pulse border border-[var(--border)] bg-[var(--main-surface)]" />;
+  if (loading) return <div className="h-44 animate-pulse border border-[var(--border)] bg-[var(--main-surface)] shadow-[0_18px_35px_rgba(0,0,0,.22)]" />;
 
   return (
     <div className="space-y-3">
-      {error && <p role="alert" className="text-sm text-amber-300">Points could not refresh: {error}. Retrying automatically.</p>}
+      {error && <p role="alert" className="text-amber-300 text-[13px] leading-6">Points could not refresh: {error}. Retrying automatically.</p>}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">Matchday standings</div>
-          <h2 className="mt-1 text-2xl font-black text-white">Points Table</h2>
-          <p className="mt-1 max-w-2xl text-xs text-[var(--text-muted)]">
+          <div className="text-[11px] font-bold normal-case tracking-normal text-[var(--accent)]">Matchday standings</div>
+          <h2 className="mt-1 text-white av-card-title">Points Table</h2>
+          <p className="mt-1 max-w-2xl text-[var(--text-muted)] text-[13px] leading-6">
             {rosterType === 'TOP_11' ? 'The league Top 11 selection is applied when points are generated.' : 'Every eligible squad player counts.'} Captain and Vice-Captain multipliers are snapshotted per match, so later changes cannot rewrite an already-scored fixture.
           </p>
         </div>
@@ -183,7 +183,7 @@ export const LeagueFantasyLeaderboard: React.FC<{ leagueId: string }> = ({ leagu
             <select
               value={selectedGameweek ?? ''}
               onChange={(e) => setSelectedGameweek(e.target.value ? Number(e.target.value) : null)}
-              className="min-h-[38px] border border-[var(--border)] bg-[var(--secondary-surface)] px-3 text-xs font-bold text-white"
+              className="min-h-[38px] border border-[var(--border)] bg-[var(--secondary-surface)] px-3 text-xs font-bold text-white focus:border-[#29d39c]"
             >
               {gameweeks.map((gw) => <option key={gw} value={gw}>GW {gw}</option>)}
             </select>
@@ -194,20 +194,20 @@ export const LeagueFantasyLeaderboard: React.FC<{ leagueId: string }> = ({ leagu
 
       {!hasPointRows && <div className="border border-[var(--border)] bg-[var(--secondary-surface)] p-3 text-xs text-[var(--text-muted)]">No football fantasy points have been generated yet. Teams remain at 0 until a completed stats sync produces scoring rows.</div>}
 
-      <div className="overflow-x-auto border border-[var(--border)] bg-[var(--main-surface)]">
+      <div className="overflow-x-auto border border-[var(--border)] bg-[var(--main-surface)] shadow-[0_18px_35px_rgba(0,0,0,.22)]">
         <div className="min-w-[620px]">
-          <div className="grid grid-cols-[54px_1fr_110px_110px_74px] gap-3 border-b border-[var(--border)] px-4 py-2 text-[9px] font-black uppercase tracking-[0.1em] text-[var(--text-muted)]">
+          <div className="grid grid-cols-[54px_1fr_110px_110px_74px] gap-3 border-b border-[var(--border)] px-4 py-2 text-[11px] font-bold normal-case tracking-normal text-[var(--text-muted)]">
             <span>Rank</span><span>Team</span><span className="text-right">GW Pts</span><span className="text-right">Total</span><span className="text-right">Move</span>
           </div>
           <div className="divide-y divide-[var(--border)]">
             {rows.map((row) => (
               <div key={row.teamId} className="grid grid-cols-[54px_1fr_110px_110px_74px] items-center gap-3 px-4 py-3">
-                <span className={`text-sm font-black ${row.rank === 1 && leaderPoints > 0 ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>#{row.rank}</span>
-                <div className="min-w-0"><div className="truncate text-sm font-extrabold text-white">{row.teamName}</div><div className="mt-0.5 text-[10px] text-[var(--text-muted)]">@{row.manager} · {row.countedPlayers} scoring players</div></div>
-                <span className="text-right text-sm font-black tabular-nums text-white">{row.gwPoints}</span>
-                <span className="text-right text-sm font-black tabular-nums text-[var(--accent)]">{row.totalPoints}</span>
+                <span className={`text-sm font-bold ${row.rank === 1 && leaderPoints > 0 ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>#{row.rank}</span>
+                <div className="min-w-0"><div className="truncate text-sm font-bold text-white">{row.teamName}</div><div className="mt-0.5 text-[11px] text-[var(--text-muted)]">@{row.manager} · {row.countedPlayers} scoring players</div></div>
+                <span className="text-right text-sm font-bold tabular-nums text-white">{row.gwPoints}</span>
+                <span className="text-right text-sm font-bold tabular-nums text-[var(--accent)]">{row.totalPoints}</span>
                 <span className="flex justify-end">
-                  {row.movement == null || row.movement === 0 ? <Minus className="h-4 w-4 text-[var(--text-muted)]" /> : row.movement > 0 ? <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-400"><ArrowUp className="h-4 w-4" />{row.movement}</span> : <span className="inline-flex items-center gap-1 text-xs font-black text-red-400"><ArrowDown className="h-4 w-4" />{Math.abs(row.movement)}</span>}
+                  {row.movement == null || row.movement === 0 ? <Minus className="h-4 w-4 text-[var(--text-muted)]" /> : row.movement > 0 ? <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400"><ArrowUp className="h-4 w-4" />{row.movement}</span> : <span className="inline-flex items-center gap-1 text-xs font-bold text-red-400"><ArrowDown className="h-4 w-4" />{Math.abs(row.movement)}</span>}
                 </span>
               </div>
             ))}

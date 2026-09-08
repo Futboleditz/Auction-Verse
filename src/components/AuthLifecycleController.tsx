@@ -78,24 +78,24 @@ export const AuthLifecycleController: React.FC = () => {
       )}
 
       {recoveryOpen && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="reset-password-title">
-          <form onSubmit={submit} className="w-full max-w-md border border-slate-700 bg-slate-900 p-6 shadow-2xl">
-            <div className="text-[10px] font-black uppercase tracking-[0.14em] text-blue-400">Account recovery</div>
-            <h2 id="reset-password-title" className="mt-2 text-2xl font-black text-white">Reset password</h2>
-            <p className="mt-2 text-xs leading-relaxed text-slate-400">Your recovery link was accepted. Choose a new password for this AuctionVerse account.</p>
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#03122f]/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="reset-password-title">
+          <form onSubmit={submit} className="w-full max-w-md border border-[#17305e] bg-[#03122f] p-6 shadow-2xl">
+            <div className="text-[11px] font-bold normal-case tracking-normal text-[#29d39c]">Account recovery</div>
+            <h2 id="reset-password-title" className="mt-2 text-white av-card-title">Reset password</h2>
+            <p className="mt-2 text-[#a8b4ca] text-[13px] leading-6">Your recovery link was accepted. Choose a new password for this AuctionVerse account.</p>
 
             {error && <div className="mt-4 border border-red-500/25 bg-red-500/10 p-3 text-xs font-semibold text-red-200">{error}</div>}
             {success && <div className="mt-4 border border-emerald-500/25 bg-emerald-500/10 p-3 text-xs font-semibold text-emerald-200">{success}</div>}
 
-            <label className="mt-5 block text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">New password</label>
-            <input type="password" autoComplete="new-password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500" required />
+            <label className="mt-5 block text-[11px] font-bold normal-case tracking-normal text-[#a8b4ca]">New password</label>
+            <input type="password" autoComplete="new-password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full border border-[#17305e] bg-[#03122f] px-3 py-2.5 text-sm text-white outline-none focus:border-[#29d39c]" required />
 
-            <label className="mt-4 block text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">Confirm password</label>
-            <input type="password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-1 w-full border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500" required />
+            <label className="mt-4 block text-[11px] font-bold normal-case tracking-normal text-[#a8b4ca]">Confirm password</label>
+            <input type="password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-1 w-full border border-[#17305e] bg-[#03122f] px-3 py-2.5 text-sm text-white outline-none focus:border-[#29d39c]" required />
 
             <div className="mt-5 flex gap-2">
-              <button type="submit" disabled={busy} className="min-h-[42px] flex-1 bg-blue-600 px-4 text-xs font-black uppercase tracking-[0.08em] text-white disabled:opacity-60">{busy ? 'Updating…' : 'Update password'}</button>
-              <button type="button" onClick={() => setRecoveryOpen(false)} disabled={busy} className="min-h-[42px] border border-slate-700 px-4 text-xs font-bold text-slate-300">Cancel</button>
+              <button type="submit" disabled={busy} className="min-h-[42px] flex-1 bg-[#29d39c] px-4 text-xs normal-case tracking-normal disabled:opacity-60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c] text-[#06253c] font-black hover:bg-[#36dcaa]">{busy ? 'Updating…' : 'Update password'}</button>
+              <button type="button" onClick={() => setRecoveryOpen(false)} disabled={busy} className="min-h-[42px] border border-[#17305e] px-4 text-xs font-bold text-[#a8b4ca] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">Cancel</button>
             </div>
           </form>
         </div>

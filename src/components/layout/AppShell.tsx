@@ -106,7 +106,7 @@ export const AppShell = ({
   }, [activeLeague?.id]);
 
   return (
-    <div className="av-app-shell min-h-screen bg-[var(--canvas)] text-[var(--text-primary)]">
+    <div className="av-app-shell flex min-h-screen flex-col bg-[var(--canvas)] text-[var(--text-primary)]">
       <Navbar
         currentTab={activeTab}
         setCurrentTab={setCurrentTab}
@@ -120,7 +120,7 @@ export const AppShell = ({
         profile={profile}
         onOpenAuthModal={onOpenAuthModal}
       />
-      <main className="relative mx-auto w-full max-w-[1512px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+      <main className="relative mx-auto w-full flex-1 max-w-[1512px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
         <div className="pointer-events-none absolute inset-x-4 top-0 -z-0 h-56 bg-[radial-gradient(circle_at_50%_0%,rgba(21,158,244,.07),transparent_68%)] sm:inset-x-6 lg:inset-x-8" />
         <div className="relative z-10">{children}</div>
       </main>

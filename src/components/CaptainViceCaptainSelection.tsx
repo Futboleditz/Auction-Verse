@@ -158,16 +158,16 @@ export const CaptainViceCaptainSelection: React.FC<CaptainViceCaptainSelectionPr
       <section className="border border-[var(--border)] bg-[var(--primary-bg)] p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+            <div className="flex items-center gap-2 text-[11px] font-semibold normal-case tracking-normal text-[var(--accent)]">
               <ShieldCheck className="h-4 w-4" /> Final step
             </div>
-            <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">Choose your Captain & Vice-Captain</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+            <h1 className="mt-2 av-page-title">Choose your Captain & Vice-Captain</h1>
+            <p className="mt-2 max-w-2xl text-[var(--text-secondary)] text-[13px] leading-6">
               The auction stays unfinished until every team confirms leadership. Captain scores 2× and Vice-Captain scores 1.5×.
             </p>
           </div>
           <div className="border border-[var(--border)] bg-[var(--canvas)] px-4 py-3 text-right">
-            <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Teams confirmed</div>
+            <div className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">Teams confirmed</div>
             <div className="mt-1 text-lg font-semibold tabular-nums">{completedCount}/{teams.length}</div>
           </div>
         </div>
@@ -180,10 +180,10 @@ export const CaptainViceCaptainSelection: React.FC<CaptainViceCaptainSelectionPr
         <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
           <div>
             <div className="text-xs font-semibold">{myTeam.team_name}</div>
-            <div className="mt-1 text-[10px] text-[var(--text-muted)]">@{profile?.username || user.email?.split('@')[0] || 'manager'}</div>
+            <div className="mt-1 text-[11px] text-[var(--text-muted)]">@{profile?.username || user.email?.split('@')[0] || 'manager'}</div>
           </div>
           {alreadyConfirmed && (
-            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-400">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold normal-case tracking-normal text-emerald-400">
               <CheckCircle2 className="h-4 w-4" /> Confirmed
             </div>
           )}
@@ -199,7 +199,7 @@ export const CaptainViceCaptainSelection: React.FC<CaptainViceCaptainSelectionPr
               value={captainId}
               onChange={(e) => setCaptainId(e.target.value)}
               disabled={alreadyConfirmed}
-              className="w-full border border-[var(--border)] bg-[var(--canvas)] px-3 py-3 text-sm text-white outline-none disabled:opacity-60"
+              className="w-full border border-[var(--border)] bg-[var(--canvas)] px-3 py-3 text-sm text-white outline-none disabled:opacity-60 focus:border-[#29d39c]"
             >
               <option value="">Select Captain</option>
               {squad.map((member) => (
@@ -219,7 +219,7 @@ export const CaptainViceCaptainSelection: React.FC<CaptainViceCaptainSelectionPr
               value={viceCaptainId}
               onChange={(e) => setViceCaptainId(e.target.value)}
               disabled={alreadyConfirmed}
-              className="w-full border border-[var(--border)] bg-[var(--canvas)] px-3 py-3 text-sm text-white outline-none disabled:opacity-60"
+              className="w-full border border-[var(--border)] bg-[var(--canvas)] px-3 py-3 text-sm text-white outline-none disabled:opacity-60 focus:border-[#29d39c]"
             >
               <option value="">Select Vice-Captain</option>
               {squad.map((member) => (
@@ -232,7 +232,7 @@ export const CaptainViceCaptainSelection: React.FC<CaptainViceCaptainSelectionPr
         </div>
 
         <div className="flex flex-col gap-3 border-t border-[var(--border)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <p className="text-xs text-[var(--text-muted)]">
+          <p className="text-[var(--text-muted)] text-[13px] leading-6">
             {alreadyConfirmed ? 'Your selections are locked. The league will complete automatically when every team confirms.' : 'You cannot choose the same player for both roles.'}
           </p>
           {!alreadyConfirmed && (

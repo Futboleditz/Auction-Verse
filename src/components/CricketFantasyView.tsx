@@ -437,16 +437,16 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
   if (isLoading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
-        <RefreshCw className="w-8 h-8 text-amber-400 animate-spin mb-3" />
-        <p className="text-xs font-bold text-slate-300">Loading Cricket Fantasy Scoring Engine...</p>
+        <RefreshCw className="w-8 h-8 text-[#29d39c] animate-spin mb-3" />
+        <p className="font-bold text-[#a8b4ca] text-[13px] leading-6">Loading Cricket Fantasy Scoring Engine...</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 space-y-6 text-slate-100">
+    <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 space-y-6 text-[#f5f8ff]">
       {/* HEADER BANNER */}
-      <div className="bg-gradient-to-br from-amber-950/80 via-slate-900 to-amber-900/60 border border-amber-500/30 rounded-2xl p-4 sm:p-6 shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-br from-amber-950/80 via-[#03122f] to-amber-900/60 border border-amber-500/30 rounded-none p-4 sm:p-6 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
           <Trophy className="w-48 h-48 text-amber-400" />
         </div>
@@ -456,17 +456,17 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
               <span>🏏</span>
               <span>CRICKET FANTASY ENGINE</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+            <h1 className="text-white av-page-title">
               {activeLeague.name} — Fantasy Hub
             </h1>
-            <p className="text-xs text-slate-300 mt-1">
+            <p className="text-[#a8b4ca] mt-1 text-[13px] leading-6">
               Official Auction Verse Cricket Scoring • Playing XI, Milestones, SR, Economy & Fielding Rules
             </p>
           </div>
 
           <button
             onClick={() => setCurrentTab('league-lobby')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none bg-[#071a3a] hover:bg-[#0a1f45] text-[#f5f8ff] text-xs font-semibold border border-[#17305e] transition transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
           >
             <ChevronLeft className="w-4 h-4" />
             Back to League
@@ -476,26 +476,26 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
 
       {/* MESSAGES */}
       {successMsg && (
-        <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fadeIn">
+        <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold rounded-none flex items-center gap-2 animate-fadeIn">
           <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-emerald-400" />
           <span>{successMsg}</span>
         </div>
       )}
       {errorMsg && (
-        <div className="p-3 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fadeIn">
+        <div className="p-3 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold rounded-none flex items-center gap-2 animate-fadeIn">
           <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-400" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {/* SUB-TAB NAVIGATION */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none border-b border-slate-800">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none border-b border-[#17305e]">
         <button
           onClick={() => setActiveSubTab('MY_POINTS')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-none text-xs font-bold transition whitespace-nowrap ${
             activeSubTab === 'MY_POINTS'
-              ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20'
-              : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/50'
+              ? 'bg-[#29d39c] text-[#06253c] shadow-lg shadow-[#29d39c]/20'
+              : 'bg-[#071a3a]/80 text-[#a8b4ca] hover:bg-[#071a3a] hover:text-white border border-[#17305e]/50'
           }`}
         >
           <Crown className="w-4 h-4" />
@@ -504,10 +504,10 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
 
         <button
           onClick={() => setActiveSubTab('STANDINGS')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-none text-xs font-bold transition whitespace-nowrap ${
             activeSubTab === 'STANDINGS'
-              ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20'
-              : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/50'
+              ? 'bg-[#29d39c] text-[#06253c] shadow-lg shadow-[#29d39c]/20'
+              : 'bg-[#071a3a]/80 text-[#a8b4ca] hover:bg-[#071a3a] hover:text-white border border-[#17305e]/50'
           }`}
         >
           <Trophy className="w-4 h-4" />
@@ -516,10 +516,10 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
 
         <button
           onClick={() => setActiveSubTab('RESULTS')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-none text-xs font-bold transition whitespace-nowrap ${
             activeSubTab === 'RESULTS'
-              ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20'
-              : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/50'
+              ? 'bg-[#29d39c] text-[#06253c] shadow-lg shadow-[#29d39c]/20'
+              : 'bg-[#071a3a]/80 text-[#a8b4ca] hover:bg-[#071a3a] hover:text-white border border-[#17305e]/50'
           }`}
         >
           <Activity className="w-4 h-4" />
@@ -529,9 +529,9 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
         {isCommissioner && (
           <button
             onClick={() => setActiveSubTab('COMMISSIONER')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-none text-xs font-bold transition whitespace-nowrap ${
               activeSubTab === 'COMMISSIONER'
-                ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20'
+                ? 'bg-[#29d39c] text-[#06253c] shadow-lg shadow-[#29d39c]/20'
                 : 'bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 border border-amber-500/30'
             }`}
           >
@@ -547,22 +547,22 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
       {activeSubTab === 'MY_POINTS' && (
         <div className="space-y-6">
           {!myTeam ? (
-            <div className="p-8 text-center bg-slate-900/60 border border-slate-800 rounded-2xl">
-              <Users className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-              <p className="text-sm font-bold text-slate-300">You do not own a team in this league.</p>
-              <p className="text-xs text-slate-400 mt-1">Join or create a team to manage your Cricket squad.</p>
+            <div className="p-8 text-center bg-[#03122f]/60 border border-[#17305e] rounded-none">
+              <Users className="w-12 h-12 text-[#8795b2] mx-auto mb-3" />
+              <p className="font-bold text-[#a8b4ca] text-[13px] leading-6">You do not own a team in this league.</p>
+              <p className="text-[#a8b4ca] mt-1 text-[13px] leading-6">Join or create a team to manage your Cricket squad.</p>
             </div>
           ) : (
             <>
               {/* LEADERSHIP SELECTION SECTION */}
-              <div className="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div className="bg-[#03122f]/80 border border-amber-500/30 rounded-none p-4 sm:p-5 shadow-lg space-y-4">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#17305e] pb-3">
                   <div>
-                    <h2 className="text-sm font-extrabold text-amber-300 flex items-center gap-2">
+                    <h2 className="text-[#2de1aa] flex items-center gap-2 av-card-title">
                       <Crown className="w-4 h-4 text-amber-400" />
                       Captain & Vice-Captain Leadership
                     </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-[#a8b4ca] mt-0.5 text-[13px] leading-6">
                       Captain receives <span className="text-amber-400 font-bold">2.0x</span> points. Vice-Captain receives <span className="text-amber-400 font-bold">1.5x</span> points.
                     </p>
                   </div>
@@ -570,7 +570,7 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                   <button
                     onClick={handleSaveLeadership}
                     disabled={isSavingLeadership}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md transition disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-none bg-[#29d39c] hover:bg-[#36dcaa] text-[#06253c] font-bold text-xs shadow-md transition disabled:opacity-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                   >
                     <Save className="w-4 h-4" />
                     {isSavingLeadership ? 'Saving...' : 'Save Leadership'}
@@ -587,7 +587,7 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                     <select
                       value={selectedCaptainId}
                       onChange={(e) => setSelectedCaptainId(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-medium text-slate-100 focus:outline-none focus:border-amber-500"
+                      className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-3 py-2 text-xs font-medium text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                     >
                       <option value="">-- Select Captain --</option>
                       {squadMembers.map((sm) => (
@@ -607,7 +607,7 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                     <select
                       value={selectedViceCaptainId}
                       onChange={(e) => setSelectedViceCaptainId(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-medium text-slate-100 focus:outline-none focus:border-amber-500"
+                      className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-3 py-2 text-xs font-medium text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                     >
                       <option value="">-- Select Vice-Captain --</option>
                       {squadMembers.map((sm) => (
@@ -621,13 +621,13 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
               </div>
 
               {/* SQUAD BREAKDOWN TABLE */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                  <h3 className="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+              <div className="bg-[#03122f]/80 border border-[#17305e] rounded-none p-4 sm:p-5 shadow-lg space-y-4">
+                <div className="flex items-center justify-between border-b border-[#17305e] pb-3">
+                  <h3 className="text-[#f5f8ff] flex items-center gap-2 av-card-title">
                     <Users className="w-4 h-4 text-amber-400" />
                     My Roster ({squadMembers.length} Players)
                   </h3>
-                  <span className="text-xs text-slate-400 font-semibold">
+                  <span className="text-xs text-[#a8b4ca] font-semibold">
                     Auction Price is separate from Scoring
                   </span>
                 </div>
@@ -635,7 +635,7 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-800 text-slate-400 font-bold uppercase tracking-wider">
+                      <tr className="border-b border-[#17305e] text-[#a8b4ca] font-bold normal-case tracking-normal">
                         <th className="py-2.5 px-3">Player</th>
                         <th className="py-2.5 px-3">Role</th>
                         <th className="py-2.5 px-3">Auction Price</th>
@@ -645,7 +645,7 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                         <th className="py-2.5 px-3 text-right">Total Points</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60 font-medium">
+                    <tbody className="divide-y divide-[#17305e]/60 font-medium">
                       {squadMembers.map((sm) => {
                         const pStatData = playerStatsMap[sm.player_id] || { totalPoints: 0, matchCount: 0 };
                         const isCap = sm.player_id === selectedCaptainId || sm.leadership_role === 'CAPTAIN';
@@ -654,30 +654,30 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                         const finalPts = Math.round(pStatData.totalPoints * mult * 10) / 10;
 
                         return (
-                          <tr key={`squad_row_${sm.id}`} className="hover:bg-slate-800/40 transition">
+                          <tr key={`squad_row_${sm.id}`} className="hover:bg-[#071a3a]/40 transition">
                             <td className="py-3 px-3">
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-slate-100">{sm.player_name}</span>
+                                <span className="font-bold text-[#f5f8ff]">{sm.player_name}</span>
                                 {isCap && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-500 text-slate-950">
+                                  <span className="px-1.5 py-0.5 rounded-none text-[11px] font-bold bg-[#29d39c] text-[#06253c]">
                                     C (2x)
                                   </span>
                                 )}
                                 {isVc && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                  <span className="px-1.5 py-0.5 rounded-none text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
                                     VC (1.5x)
                                   </span>
                                 )}
                               </div>
                             </td>
-                            <td className="py-3 px-3 text-slate-300">{sm.role || 'ALL_ROUNDER'}</td>
+                            <td className="py-3 px-3 text-[#a8b4ca]">{sm.role || 'ALL_ROUNDER'}</td>
                             <td className="py-3 px-3 text-amber-300 font-bold">
                               ₹{sm.purchase_price ? sm.purchase_price.toLocaleString() : '0'} Cr
                             </td>
-                            <td className="py-3 px-3 text-slate-300">{pStatData.matchCount}</td>
-                            <td className="py-3 px-3 text-slate-200 font-bold">{pStatData.totalPoints}</td>
-                            <td className="py-3 px-3 text-slate-300 font-bold">{mult}x</td>
-                            <td className="py-3 px-3 text-right text-emerald-400 font-black text-sm">
+                            <td className="py-3 px-3 text-[#a8b4ca]">{pStatData.matchCount}</td>
+                            <td className="py-3 px-3 text-[#f5f8ff] font-bold">{pStatData.totalPoints}</td>
+                            <td className="py-3 px-3 text-[#a8b4ca] font-bold">{mult}x</td>
+                            <td className="py-3 px-3 text-right text-emerald-400 font-bold text-sm">
                               {finalPts}
                             </td>
                           </tr>
@@ -696,20 +696,20 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
       {/* SUB-TAB 2: LEAGUE STANDINGS */}
       {/* ------------------------------------------------------------------ */}
       {activeSubTab === 'STANDINGS' && (
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="bg-[#03122f]/80 border border-[#17305e] rounded-none p-4 sm:p-5 shadow-lg space-y-4">
+          <div className="flex items-center justify-between border-b border-[#17305e] pb-3">
             <div>
-              <h2 className="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+              <h2 className="text-[#f5f8ff] flex items-center gap-2 av-card-title">
                 <Trophy className="w-4 h-4 text-amber-400" />
                 Cricket Fantasy Standings
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-[#a8b4ca] mt-0.5 text-[13px] leading-6">
                 Official leaderboard updated in real-time based on finalized player performance
               </p>
             </div>
             <button
               onClick={() => fetchCricketStandingsFromDb(leagueId).then(setStandings)}
-              className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+              className="p-2 rounded-none bg-[#071a3a] hover:bg-[#0a1f45] text-[#a8b4ca] transition transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
               title="Refresh Standings"
             >
               <RefreshCw className="w-4 h-4" />
@@ -719,7 +719,7 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400 font-bold uppercase tracking-wider">
+                <tr className="border-b border-[#17305e] text-[#a8b4ca] font-bold normal-case tracking-normal">
                   <th className="py-2.5 px-3 text-center">Rank</th>
                   <th className="py-2.5 px-3">Team & Manager</th>
                   <th className="py-2.5 px-3">Captain</th>
@@ -727,30 +727,30 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                   <th className="py-2.5 px-3 text-right">Total Points</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-medium">
+              <tbody className="divide-y divide-[#17305e]/60 font-medium">
                 {standings.map((st, idx) => {
                   const rank = idx + 1;
                   const isTop3 = rank <= 3;
                   return (
-                    <tr key={`st_row_${st.team_id}`} className="hover:bg-slate-800/40 transition">
+                    <tr key={`st_row_${st.team_id}`} className="hover:bg-[#071a3a]/40 transition">
                       <td className="py-3 px-3 text-center">
                         <span
-                          className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-black ${
+                          className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
                             rank === 1
-                              ? 'bg-amber-400 text-slate-950'
+                              ? 'bg-amber-400 text-[#06253c]'
                               : rank === 2
-                              ? 'bg-slate-300 text-slate-950'
+                              ? 'bg-slate-300 text-[#06253c]'
                               : rank === 3
                               ? 'bg-amber-700 text-white'
-                              : 'bg-slate-800 text-slate-300'
+                              : 'bg-[#071a3a] text-[#a8b4ca]'
                           }`}
                         >
                           {rank}
                         </span>
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-bold text-slate-100">{st.team_name}</div>
-                        <div className="text-[11px] text-slate-400">@{st.manager_username}</div>
+                        <div className="font-bold text-[#f5f8ff]">{st.team_name}</div>
+                        <div className="text-[11px] text-[#a8b4ca]">@{st.manager_username}</div>
                       </td>
                       <td className="py-3 px-3 text-amber-300 font-semibold">
                         {st.captain_name ? `👑 ${st.captain_name}` : '—'}
@@ -758,7 +758,7 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                       <td className="py-3 px-3 text-amber-300/80 font-semibold">
                         {st.vice_captain_name ? `⭐ ${st.vice_captain_name}` : '—'}
                       </td>
-                      <td className="py-3 px-3 text-right font-black text-sm text-emerald-400">
+                      <td className="py-3 px-3 text-right font-bold text-sm text-emerald-400">
                         {st.total_fantasy_points}
                       </td>
                     </tr>
@@ -775,14 +775,14 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
       {/* ------------------------------------------------------------------ */}
       {activeSubTab === 'RESULTS' && (
         <div className="space-y-6">
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-            <h2 className="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+          <div className="bg-[#03122f]/80 border border-[#17305e] rounded-none p-4 sm:p-5 shadow-lg space-y-4">
+            <h2 className="text-[#f5f8ff] flex items-center gap-2 av-card-title">
               <Activity className="w-4 h-4 text-amber-400" />
               Match Fixtures & Recorded Performances
             </h2>
 
             {matches.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-6">
+              <p className="text-[#a8b4ca] text-center py-6 text-[13px] leading-6">
                 No matches have been recorded yet by the commissioner.
               </p>
             ) : (
@@ -792,15 +792,15 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                   return (
                     <div
                       key={`match_card_${m.id}`}
-                      className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3"
+                      className="bg-[#03122f]/60 border border-[#17305e] rounded-none p-4 space-y-3"
                     >
-                      <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
+                      <div className="flex items-center justify-between border-b border-[#17305e]/80 pb-2">
                         <div>
                           <div className="text-xs font-bold text-amber-400">Match #{m.gameweek}</div>
-                          <div className="text-xs font-extrabold text-slate-100">{m.opponent}</div>
+                          <div className="text-xs font-bold text-[#f5f8ff]">{m.opponent}</div>
                         </div>
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded-none text-[11px] font-bold ${
                             m.is_finalized
                               ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                               : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
@@ -810,8 +810,8 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                         </span>
                       </div>
 
-                      <div className="text-xs text-slate-400">
-                        Recorded Players: <span className="font-bold text-slate-200">{mStats.length}</span>
+                      <div className="text-xs text-[#a8b4ca]">
+                        Recorded Players: <span className="font-bold text-[#f5f8ff]">{mStats.length}</span>
                       </div>
 
                       {mStats.length > 0 && (
@@ -821,9 +821,9 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                             return (
                               <div
                                 key={`m_st_${st.id}`}
-                                className="flex items-center justify-between py-1 px-2 rounded bg-slate-900/60 text-[11px]"
+                                className="flex items-center justify-between py-1 px-2 rounded-none bg-[#03122f]/60 text-[11px]"
                               >
-                                <span className="font-medium text-slate-200">{pName}</span>
+                                <span className="font-medium text-[#f5f8ff]">{pName}</span>
                                 <span className="font-bold text-amber-400">
                                   {st.total_match_points} pts
                                 </span>
@@ -847,20 +847,20 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
       {activeSubTab === 'COMMISSIONER' && isCommissioner && (
         <div className="space-y-6">
           {/* CREATE MATCH MODAL / BUTTON */}
-          <div className="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-4 sm:p-5 shadow-lg flex items-center justify-between gap-4">
+          <div className="bg-[#03122f]/80 border border-amber-500/30 rounded-none p-4 sm:p-5 shadow-lg flex items-center justify-between gap-4">
             <div>
-              <h2 className="text-sm font-extrabold text-amber-300 flex items-center gap-2">
+              <h2 className="text-[#2de1aa] flex items-center gap-2 av-card-title">
                 <Shield className="w-4 h-4 text-amber-400" />
                 Commissioner Cricket Match Control
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-[#a8b4ca] mt-0.5 text-[13px] leading-6">
                 Create match fixtures, enter player performance stats, preview point calculations, and finalize results.
               </p>
             </div>
 
             <button
               onClick={() => setShowCreateMatchModal(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none bg-[#29d39c] hover:bg-[#36dcaa] text-[#06253c] font-bold text-xs shadow transition whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
             >
               <Plus className="w-4 h-4" />
               New Match
@@ -869,30 +869,30 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
 
           {/* CREATE MATCH MODAL OVERLAY */}
           {showCreateMatchModal && (
-            <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-              <div className="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 max-w-md w-full space-y-4 shadow-2xl">
-                <h3 className="text-sm font-extrabold text-amber-300">Create New Cricket Match Fixture</h3>
+            <div className="fixed inset-0 z-50 bg-[#03122f]/80 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-[#03122f] border border-amber-500/30 rounded-none p-5 max-w-md w-full space-y-4 shadow-2xl">
+                <h3 className="text-[#2de1aa] av-card-title">Create New Cricket Match Fixture</h3>
 
                 <div className="space-y-3">
                   <div>
-                    <label className="text-xs font-bold text-slate-300 block mb-1">Match # / Gameweek</label>
+                    <label className="text-xs font-bold text-[#a8b4ca] block mb-1">Match # / Gameweek</label>
                     <input
                       type="number"
                       min={1}
                       value={newGameweek}
                       onChange={(e) => setNewGameweek(parseInt(e.target.value) || 1)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                      className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-3 py-2 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-300 block mb-1">Match Description / Opponent</label>
+                    <label className="text-xs font-bold text-[#a8b4ca] block mb-1">Match Description / Opponent</label>
                     <input
                       type="text"
                       placeholder="e.g., Match 1 vs Mumbai Champions"
                       value={newOpponent}
                       onChange={(e) => setNewOpponent(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                      className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-3 py-2 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                     />
                   </div>
                 </div>
@@ -900,13 +900,13 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                 <div className="flex items-center justify-end gap-2 pt-2">
                   <button
                     onClick={() => setShowCreateMatchModal(false)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                    className="px-3 py-1.5 rounded-none bg-[#071a3a] hover:bg-[#0a1f45] text-[#a8b4ca] text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleCreateMatch}
-                    className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow"
+                    className="px-4 py-1.5 rounded-none bg-[#29d39c] hover:bg-[#36dcaa] text-[#06253c] text-xs font-bold shadow transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                   >
                     Create Fixture
                   </button>
@@ -916,14 +916,14 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
           )}
 
           {/* MATCH SELECTOR & FINALIZATION BAR */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+          <div className="bg-[#03122f]/80 border border-[#17305e] rounded-none p-4 sm:p-5 shadow-lg space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">Select Active Match Fixture</label>
+                <label className="text-xs font-bold text-[#a8b4ca] block mb-1">Select Active Match Fixture</label>
                 <select
                   value={selectedMatchId}
                   onChange={(e) => setSelectedMatchId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-medium text-slate-100 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-3 py-2 text-xs font-medium text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                 >
                   <option value="">-- Select Match --</option>
                   {matches.map((m) => (
@@ -937,7 +937,7 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
               {activeMatch && (
                 <div className="flex items-center justify-end gap-3">
                   <span
-                    className={`px-3 py-1.5 rounded-xl text-xs font-extrabold ${
+                    className={`px-3 py-1.5 rounded-none text-xs font-bold ${
                       activeMatch.is_finalized
                         ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                         : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
@@ -949,7 +949,7 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                   {!activeMatch.is_finalized && (
                     <button
                       onClick={handleFinalizeMatch}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow transition"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-none bg-emerald-500 hover:bg-emerald-400 text-[#06253c] font-bold text-xs shadow transition transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       Finalize Match
@@ -964,9 +964,9 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
           {selectedMatchId && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* FORM (2 COLS) */}
-              <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-5">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                  <h3 className="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+              <div className="lg:col-span-2 bg-[#03122f]/80 border border-[#17305e] rounded-none p-4 sm:p-5 shadow-lg space-y-5">
+                <div className="flex items-center justify-between border-b border-[#17305e] pb-3">
+                  <h3 className="text-[#f5f8ff] flex items-center gap-2 av-card-title">
                     <Edit3 className="w-4 h-4 text-amber-400" />
                     Enter Player Performance Stats
                   </h3>
@@ -979,12 +979,12 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
 
                 {/* SELECT PLAYER */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300">Select Player</label>
+                  <label className="text-xs font-bold text-[#a8b4ca]">Select Player</label>
                   <select
                     value={selectedPlayerIdForStat}
                     onChange={(e) => setSelectedPlayerIdForStat(e.target.value)}
                     disabled={activeMatch?.is_finalized}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-medium text-slate-100 focus:outline-none focus:border-amber-500 disabled:opacity-50"
+                    className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-3 py-2 text-xs font-medium text-[#f5f8ff] focus:outline-none focus:border-amber-500 disabled:opacity-50 focus:border-[#29d39c]"
                   >
                     <option value="">-- Choose Player --</option>
                     {masterPlayers.map((p) => (
@@ -998,66 +998,66 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                 {/* STATS INPUT FIELDS */}
                 <div className="space-y-4">
                   {/* PLAYING XI */}
-                  <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800 flex items-center justify-between">
-                    <label className="text-xs font-bold text-slate-200">Playing XI (Named in Starting XI: +4 pts)</label>
+                  <div className="p-3 bg-[#03122f]/60 rounded-none border border-[#17305e] flex items-center justify-between">
+                    <label className="text-xs font-bold text-[#f5f8ff]">Playing XI (Named in Starting XI: +4 pts)</label>
                     <input
                       type="checkbox"
                       checked={statInput.starting_xi}
                       onChange={(e) => setStatInput((prev) => ({ ...prev, starting_xi: e.target.checked }))}
                       disabled={activeMatch?.is_finalized}
-                      className="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 bg-slate-900 border-slate-700"
+                      className="w-4 h-4 rounded-none text-amber-500 focus:ring-amber-500 bg-[#03122f] border-[#17305e] focus:border-[#29d39c]"
                     />
                   </div>
 
                   {/* BATTING STATS */}
-                  <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800 space-y-3">
-                    <h4 className="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Batting Performance</h4>
+                  <div className="p-3 bg-[#03122f]/60 rounded-none border border-[#17305e] space-y-3">
+                    <h4 className="text-[#2de1aa] normal-case av-card-title">Batting Performance</h4>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Runs Scored</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Runs Scored</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.runs}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, runs: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Balls Faced</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Balls Faced</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.balls_faced}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, balls_faced: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Fours (Boundary Bonus)</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Fours (Boundary Bonus)</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.fours}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, fours: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Sixes (Boundary Bonus)</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Sixes (Boundary Bonus)</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.sixes}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, sixes: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
                     </div>
@@ -1070,9 +1070,9 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                           checked={statInput.dismissed}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, dismissed: e.target.checked }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 bg-slate-900 border-slate-700"
+                          className="w-4 h-4 rounded-none text-amber-500 focus:ring-amber-500 bg-[#03122f] border-[#17305e] focus:border-[#29d39c]"
                         />
-                        <label htmlFor="chk_dismissed" className="text-xs font-bold text-slate-300">
+                        <label htmlFor="chk_dismissed" className="text-xs font-bold text-[#a8b4ca]">
                           Player was Dismissed
                         </label>
                       </div>
@@ -1084,9 +1084,9 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                           checked={statInput.is_batter ?? true}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, is_batter: e.target.checked }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 bg-slate-900 border-slate-700"
+                          className="w-4 h-4 rounded-none text-amber-500 focus:ring-amber-500 bg-[#03122f] border-[#17305e] focus:border-[#29d39c]"
                         />
-                        <label htmlFor="chk_is_batter" className="text-xs font-medium text-slate-400">
+                        <label htmlFor="chk_is_batter" className="text-xs font-medium text-[#a8b4ca]">
                           Is Batter (Duck Penalty applies if 0 runs)
                         </label>
                       </div>
@@ -1094,132 +1094,132 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                   </div>
 
                   {/* BOWLING STATS */}
-                  <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800 space-y-3">
-                    <h4 className="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Bowling Performance</h4>
+                  <div className="p-3 bg-[#03122f]/60 rounded-none border border-[#17305e] space-y-3">
+                    <h4 className="text-[#2de1aa] normal-case av-card-title">Bowling Performance</h4>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Balls Bowled</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Balls Bowled</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.balls_bowled}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, balls_bowled: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Runs Conceded</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Runs Conceded</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.runs_conceded}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, runs_conceded: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Dot Balls (+2 pts each)</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Dot Balls (+2 pts each)</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.dot_balls}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, dot_balls: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Wickets (Excl. Run Out)</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Wickets (Excl. Run Out)</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.wickets}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, wickets: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">LBW/Bowled Portion (+8 bonus)</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">LBW/Bowled Portion (+8 bonus)</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.lbw_bowled_wickets}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, lbw_bowled_wickets: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Maiden 5-Ball Sets (+12 pts)</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Maiden 5-Ball Sets (+12 pts)</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.maiden_5_ball_sets}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, maiden_5_ball_sets: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* FIELDING STATS */}
-                  <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800 space-y-3">
-                    <h4 className="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Fielding Performance</h4>
+                  <div className="p-3 bg-[#03122f]/60 rounded-none border border-[#17305e] space-y-3">
+                    <h4 className="text-[#2de1aa] normal-case av-card-title">Fielding Performance</h4>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Catches (+8 pts each)</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Catches (+8 pts each)</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.catches}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, catches: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Direct Hit Run Outs (+10 pts)</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Direct Hit Run Outs (+10 pts)</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.direct_hit_runouts}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, direct_hit_runouts: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Shared Run Outs (+5 pts)</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Shared Run Outs (+5 pts)</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.shared_runouts}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, shared_runouts: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-400 block mb-1">Stumpings (+12 pts)</label>
+                        <label className="text-[11px] font-bold text-[#a8b4ca] block mb-1">Stumpings (+12 pts)</label>
                         <input
                           type="number"
                           min={0}
                           value={statInput.stumpings}
                           onChange={(e) => setStatInput((prev) => ({ ...prev, stumpings: parseInt(e.target.value) || 0 }))}
                           disabled={activeMatch?.is_finalized}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2.5 py-1.5 text-xs text-[#f5f8ff] focus:outline-none focus:border-amber-500 focus:border-[#29d39c]"
                         />
                       </div>
                     </div>
@@ -1231,9 +1231,9 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                         checked={statInput.is_substitute_fielder}
                         onChange={(e) => setStatInput((prev) => ({ ...prev, is_substitute_fielder: e.target.checked }))}
                         disabled={activeMatch?.is_finalized}
-                        className="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 bg-slate-900 border-slate-700"
+                        className="w-4 h-4 rounded-none text-amber-500 focus:ring-amber-500 bg-[#03122f] border-[#17305e] focus:border-[#29d39c]"
                       />
-                      <label htmlFor="chk_sub" className="text-xs font-medium text-slate-400">
+                      <label htmlFor="chk_sub" className="text-xs font-medium text-[#a8b4ca]">
                         Is Substitute Fielder (Substitute catches earn 0 pts)
                       </label>
                     </div>
@@ -1243,7 +1243,7 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
                 {!activeMatch?.is_finalized && (
                   <button
                     onClick={handleSavePlayerStat}
-                    className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg transition flex items-center justify-center gap-2"
+                    className="w-full py-2.5 rounded-none bg-[#29d39c] hover:bg-[#36dcaa] text-[#06253c] font-bold text-xs shadow-lg transition flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                   >
                     <Save className="w-4 h-4" />
                     Save Player Match Performance
@@ -1252,102 +1252,102 @@ export const CricketFantasyView: React.FC<CricketFantasyViewProps> = ({
               </div>
 
               {/* LIVE BREAKDOWN PREVIEW (1 COL) */}
-              <div className="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4 h-fit sticky top-4">
-                <div className="border-b border-slate-800 pb-3">
-                  <h3 className="text-sm font-extrabold text-amber-300 flex items-center gap-2">
+              <div className="bg-[#03122f]/80 border border-amber-500/30 rounded-none p-4 sm:p-5 shadow-lg space-y-4 h-fit sticky top-4">
+                <div className="border-b border-[#17305e] pb-3">
+                  <h3 className="text-[#2de1aa] flex items-center gap-2 av-card-title">
                     <Zap className="w-4 h-4 text-amber-400" />
                     Live Point Breakdown Preview
                   </h3>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[#a8b4ca] mt-0.5 text-[13px] leading-6">
                     Real-time official Cricket points breakdown calculation
                   </p>
                 </div>
 
                 <div className="space-y-2 text-xs font-medium">
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Playing XI</span>
-                    <span className="font-bold text-slate-200">+{livePreviewBreakdown.playing_xi_points}</span>
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Playing XI</span>
+                    <span className="font-bold text-[#f5f8ff]">+{livePreviewBreakdown.playing_xi_points}</span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Batting Runs</span>
-                    <span className="font-bold text-slate-200">+{livePreviewBreakdown.batting_run_points}</span>
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Batting Runs</span>
+                    <span className="font-bold text-[#f5f8ff]">+{livePreviewBreakdown.batting_run_points}</span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Boundaries (4s & 6s)</span>
-                    <span className="font-bold text-slate-200">+{livePreviewBreakdown.boundary_points}</span>
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Boundaries (4s & 6s)</span>
+                    <span className="font-bold text-[#f5f8ff]">+{livePreviewBreakdown.boundary_points}</span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Batting Milestone</span>
-                    <span className="font-bold text-slate-200">+{livePreviewBreakdown.batting_milestone_points}</span>
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Batting Milestone</span>
+                    <span className="font-bold text-[#f5f8ff]">+{livePreviewBreakdown.batting_milestone_points}</span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Strike Rate Points</span>
-                    <span className="font-bold text-slate-200">
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Strike Rate Points</span>
+                    <span className="font-bold text-[#f5f8ff]">
                       {livePreviewBreakdown.strike_rate_points >= 0 ? `+${livePreviewBreakdown.strike_rate_points}` : livePreviewBreakdown.strike_rate_points}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Bowling Dot Balls</span>
-                    <span className="font-bold text-slate-200">+{livePreviewBreakdown.bowling_dot_ball_points}</span>
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Bowling Dot Balls</span>
+                    <span className="font-bold text-[#f5f8ff]">+{livePreviewBreakdown.bowling_dot_ball_points}</span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Wickets (+30 pts each)</span>
-                    <span className="font-bold text-slate-200">+{livePreviewBreakdown.wicket_points}</span>
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Wickets (+30 pts each)</span>
+                    <span className="font-bold text-[#f5f8ff]">+{livePreviewBreakdown.wicket_points}</span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">LBW / Bowled Bonus</span>
-                    <span className="font-bold text-slate-200">+{livePreviewBreakdown.lbw_bowled_points}</span>
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">LBW / Bowled Bonus</span>
+                    <span className="font-bold text-[#f5f8ff]">+{livePreviewBreakdown.lbw_bowled_points}</span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Maiden 5-Ball Sets</span>
-                    <span className="font-bold text-slate-200">+{livePreviewBreakdown.maiden_points}</span>
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Maiden 5-Ball Sets</span>
+                    <span className="font-bold text-[#f5f8ff]">+{livePreviewBreakdown.maiden_points}</span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Bowling Milestone</span>
-                    <span className="font-bold text-slate-200">+{livePreviewBreakdown.bowling_milestone_points}</span>
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Bowling Milestone</span>
+                    <span className="font-bold text-[#f5f8ff]">+{livePreviewBreakdown.bowling_milestone_points}</span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Economy Rate Points</span>
-                    <span className="font-bold text-slate-200">
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Economy Rate Points</span>
+                    <span className="font-bold text-[#f5f8ff]">
                       {livePreviewBreakdown.economy_rate_points >= 0 ? `+${livePreviewBreakdown.economy_rate_points}` : livePreviewBreakdown.economy_rate_points}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Catches & 3+ Catch Bonus</span>
-                    <span className="font-bold text-slate-200">
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Catches & 3+ Catch Bonus</span>
+                    <span className="font-bold text-[#f5f8ff]">
                       +{livePreviewBreakdown.catch_points + livePreviewBreakdown.catch_bonus_points}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Run Outs (Solo / Shared)</span>
-                    <span className="font-bold text-slate-200">+{livePreviewBreakdown.run_out_points}</span>
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Run Outs (Solo / Shared)</span>
+                    <span className="font-bold text-[#f5f8ff]">+{livePreviewBreakdown.run_out_points}</span>
                   </div>
 
-                  <div className="flex items-center justify-between py-1 border-b border-slate-800/60">
-                    <span className="text-slate-400">Stumpings</span>
-                    <span className="font-bold text-slate-200">+{livePreviewBreakdown.stumping_points}</span>
+                  <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60">
+                    <span className="text-[#a8b4ca]">Stumpings</span>
+                    <span className="font-bold text-[#f5f8ff]">+{livePreviewBreakdown.stumping_points}</span>
                   </div>
 
                   {livePreviewBreakdown.duck_points !== 0 && (
-                    <div className="flex items-center justify-between py-1 border-b border-slate-800/60 text-rose-400">
+                    <div className="flex items-center justify-between py-1 border-b border-[#17305e]/60 text-rose-400">
                       <span>Duck Penalty</span>
                       <span className="font-bold">{livePreviewBreakdown.duck_points}</span>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between pt-3 text-sm font-black text-emerald-400 border-t-2 border-slate-800">
+                  <div className="flex items-center justify-between pt-3 text-sm font-bold text-emerald-400 border-t-2 border-[#17305e]">
                     <span>TOTAL MATCH POINTS</span>
                     <span className="text-base">{livePreviewBreakdown.total_match_points}</span>
                   </div>

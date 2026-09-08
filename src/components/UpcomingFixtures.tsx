@@ -54,18 +54,18 @@ export const UpcomingFixtures: React.FC<UpcomingFixturesProps> = ({ league }) =>
     <section aria-labelledby="upcoming-fixtures-heading" className="space-y-3">
       <div className="flex items-end justify-between gap-3 border-b border-[var(--border)] pb-3">
         <div>
-          <h2 id="upcoming-fixtures-heading" className="text-sm font-semibold text-[var(--text-primary)]">Upcoming Fixtures</h2>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">{league.name} · {league.sport}</p>
+          <h2 id="upcoming-fixtures-heading" className="text-[var(--text-primary)] av-card-title">Upcoming Fixtures</h2>
+          <p className="mt-1 text-[var(--text-muted)] text-[13px] leading-6">{league.name} · {league.sport}</p>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--main-surface)]">
+      <div className="overflow-hidden rounded-none border border-[var(--border)] bg-[var(--main-surface)] shadow-[0_18px_35px_rgba(0,0,0,.22)]">
         {isLoading ? (
           <div className="p-8 text-center text-sm text-[var(--text-muted)]">Loading fixtures…</div>
         ) : fixtures.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-8 text-center">
             <CalendarDays className="h-5 w-5 text-[var(--text-muted)]" />
-            <p className="text-sm text-[var(--text-secondary)]">Fixtures will appear when the tournament schedule is available.</p>
+            <p className="text-[var(--text-secondary)] text-[13px] leading-6">Fixtures will appear when the tournament schedule is available.</p>
           </div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
@@ -76,7 +76,7 @@ export const UpcomingFixtures: React.FC<UpcomingFixturesProps> = ({ league }) =>
               return (
                 <article key={fixture.id} className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
                   <div className="min-w-0">
-                    <p className="truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">{fixture.competitionName}</p>
+                    <p className="truncate font-semibold normal-case tracking-normal text-[var(--text-muted)] text-[13px] leading-6">{fixture.competitionName}</p>
                     <div className="mt-1 flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
                       <span className="truncate">{fixture.homeTeam}</span>
                       <span className="text-xs font-normal text-[var(--text-muted)]">vs</span>
@@ -95,7 +95,7 @@ export const UpcomingFixtures: React.FC<UpcomingFixturesProps> = ({ league }) =>
                     </span>
                   </div>
 
-                  <span className={`w-fit rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] ${statusClasses[fixture.status]}`}>
+                  <span className={`w-fit rounded-full border px-2 py-1 text-[11px] font-semibold normal-case tracking-normal ${statusClasses[fixture.status]}`}>
                     {fixture.status}
                   </span>
                 </article>

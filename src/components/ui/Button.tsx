@@ -17,23 +17,22 @@ export const Button: React.FC<ButtonProps> = ({
   ...props 
 }) => {
   const variants = {
-    primary: "bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900",
-    secondary: "bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-50",
-    outline: "border border-slate-200 bg-transparent hover:bg-slate-100 dark:border-slate-800 dark:hover:bg-slate-800",
-    ghost: "bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800",
+    primary: "bg-[#29d39c] text-[#06253c] font-black hover:bg-[#36dcaa] shadow-[0_10px_35px_rgba(39,211,155,.18)]",
+    secondary: "border border-[#2bcaa1] bg-[#082442]/70 text-[#dffbf4] font-black hover:bg-[#0a1f45]",
+    outline: "border border-[#17305e] text-[#d9e4ff] hover:border-[#29d39c]",
+    ghost: "text-[#a8b4ca] hover:bg-[#0a1f45] hover:text-white",
     danger: "bg-rose-600 text-white hover:bg-rose-700",
   };
-
   const sizes = {
-    sm: "h-8 px-3 text-xs",
-    md: "h-10 px-4 py-2",
-    lg: "h-12 px-6 text-lg",
+    sm: "min-h-10 px-4 text-[12px]",
+    md: "min-h-[46px] px-5 py-3 text-[12px]",
+    lg: "min-h-12 px-6 py-3 text-[13px]",
   };
 
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:opacity-50 disabled:pointer-events-none",
+        "inline-flex items-center justify-center gap-2 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c] disabled:opacity-50 disabled:pointer-events-none",
         variants[variant],
         sizes[size],
         className

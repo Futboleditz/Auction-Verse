@@ -149,7 +149,7 @@ export const AuctionPreviousButton: React.FC<AuctionPreviousButtonProps> = ({ ac
         type="button"
         onClick={handlePrevious}
         disabled={loading}
-        className="inline-flex min-h-[40px] items-center justify-center gap-2 border border-[var(--border)] bg-[var(--secondary-surface)] px-4 py-2 text-xs font-bold text-[var(--text-primary)] transition hover:border-[var(--accent)]/45 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-[40px] items-center justify-center gap-2 border border-[var(--border)] bg-[var(--secondary-surface)] px-4 py-2 text-xs font-bold text-[var(--text-primary)] transition hover:border-[var(--accent)]/45 disabled:cursor-not-allowed disabled:opacity-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
         aria-label="Restore previous unsold player"
       >
         <RotateCcw className="h-3.5 w-3.5" />

@@ -180,33 +180,33 @@ export const PlayerPoolSetup: React.FC<PlayerPoolSetupProps> = ({
   };
 
   if (loading) {
-    return <div className="h-44 animate-pulse rounded-2xl border border-slate-800 bg-slate-950/70" />;
+    return <div className="h-44 animate-pulse rounded-none border border-[#17305e] bg-[#03122f]/70" />;
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+    <section className="space-y-4 rounded-none border border-[#17305e] bg-[#03122f]/70 p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-amber-400">
+          <div className="flex items-center gap-2 text-xs font-bold normal-case tracking-normal text-[#29d39c]">
             <Users className="h-4 w-4" /> Player Pool Setup
           </div>
-          <h3 className="mt-1 text-lg font-black text-white">Choose who can enter this auction</h3>
-          <p className="mt-1 max-w-xl text-xs leading-5 text-slate-400">Select entire clubs in one tap, then fine-tune individual players. Only this saved list can appear in the auction.</p>
+          <h3 className="mt-1 text-white av-card-title">Choose who can enter this auction</h3>
+          <p className="mt-1 max-w-xl text-[#a8b4ca] text-[13px] leading-6">Select entire clubs in one tap, then fine-tune individual players. Only this saved list can appear in the auction.</p>
         </div>
-        <div className={`w-fit rounded-lg border px-3 py-2 text-xs font-black ${savedCount > 0 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-amber-500/30 bg-amber-500/10 text-amber-300'}`}>
+        <div className={`w-fit rounded-none border px-3 py-2 text-xs font-bold ${savedCount > 0 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-[#29d39c]/30 bg-[#29d39c]/10 text-[#29d39c]'}`}>
           {savedCount > 0 ? `${savedCount} saved` : 'Not saved yet'}
         </div>
       </div>
 
-      {error && <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">{error}</div>}
-      {message && <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300">{message}</div>}
+      {error && <div className="rounded-none border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">{error}</div>}
+      {message && <div className="rounded-none border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300">{message}</div>}
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <span className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">Select clubs</span>
-          <div className="flex gap-2 text-[10px] font-bold">
-            <button type="button" onClick={selectAll} disabled={locked} className="text-amber-400 disabled:opacity-40">Select all</button>
-            <button type="button" onClick={clearAll} disabled={locked} className="text-slate-400 disabled:opacity-40">Clear</button>
+          <span className="text-[11px] font-bold normal-case tracking-normal text-[#a8b4ca]">Select clubs</span>
+          <div className="flex gap-2 text-[11px] font-bold">
+            <button type="button" onClick={selectAll} disabled={locked} className="text-[#29d39c] disabled:opacity-40 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">Select all</button>
+            <button type="button" onClick={clearAll} disabled={locked} className="text-[#a8b4ca] disabled:opacity-40 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">Clear</button>
           </div>
         </div>
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
@@ -220,10 +220,10 @@ export const PlayerPoolSetup: React.FC<PlayerPoolSetupProps> = ({
                 type="button"
                 disabled={locked || clubPlayers.length === 0}
                 onClick={() => setClubSelected(team.id, !allSelected)}
-                className={`min-w-max rounded-xl border px-3 py-2 text-left transition ${allSelected ? 'border-amber-500 bg-amber-500/10 text-amber-300' : selectedCount > 0 ? 'border-slate-600 bg-slate-900 text-white' : 'border-slate-800 bg-slate-900 text-slate-500'} disabled:opacity-50`}
+                className={`min-w-max rounded-none border px-3 py-2 text-left transition ${allSelected ? 'border-[#29d39c] bg-[#29d39c]/10 text-[#29d39c]' : selectedCount > 0 ? 'border-[#17305e] bg-[#03122f] text-white' : 'border-[#17305e] bg-[#03122f] text-[#8795b2]'} disabled:opacity-50`}
               >
-                <div className="text-xs font-extrabold">{team.name}</div>
-                <div className="mt-0.5 text-[10px]">{selectedCount}/{clubPlayers.length} players</div>
+                <div className="text-xs font-bold">{team.name}</div>
+                <div className="mt-0.5 text-[11px]">{selectedCount}/{clubPlayers.length} players</div>
               </button>
             );
           })}
@@ -232,41 +232,41 @@ export const PlayerPoolSetup: React.FC<PlayerPoolSetupProps> = ({
 
       <div className="grid gap-2 sm:grid-cols-[1fr_160px_180px]">
         <div className="relative">
-          <Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-500" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search player..." className="w-full rounded-xl border border-slate-800 bg-slate-900 py-3 pl-9 pr-3 text-xs font-semibold text-white outline-none focus:border-amber-500" />
+          <Search className="absolute left-3 top-3.5 h-4 w-4 text-[#8795b2]" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search player..." className="w-full rounded-none border border-[#17305e] bg-[#03122f] py-3 pl-9 pr-3 text-xs font-semibold text-white outline-none focus:border-[#29d39c] focus:border-[#29d39c]" />
         </div>
-        <select value={position} onChange={(e) => setPosition(e.target.value)} className="rounded-xl border border-slate-800 bg-slate-900 px-3 py-3 text-xs font-bold text-white outline-none">
+        <select value={position} onChange={(e) => setPosition(e.target.value)} className="rounded-none border border-[#17305e] bg-[#03122f] px-3 py-3 text-xs font-bold text-white outline-none focus:border-[#29d39c]">
           <option value="ALL">All positions</option>
           {positions.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
-        <select value={clubFilter} onChange={(e) => setClubFilter(e.target.value)} className="rounded-xl border border-slate-800 bg-slate-900 px-3 py-3 text-xs font-bold text-white outline-none">
+        <select value={clubFilter} onChange={(e) => setClubFilter(e.target.value)} className="rounded-none border border-[#17305e] bg-[#03122f] px-3 py-3 text-xs font-bold text-white outline-none focus:border-[#29d39c]">
           <option value="ALL">All clubs</option>
           {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
         </select>
       </div>
 
-      <div className="max-h-[300px] overflow-y-auto rounded-xl border border-slate-800 bg-slate-900/60">
+      <div className="max-h-[300px] overflow-y-auto rounded-none border border-[#17305e] bg-[#03122f]/60">
         {visiblePlayers.map((player) => {
           const isSelected = selected.has(player.id);
           return (
-            <button key={player.id} type="button" disabled={locked} onClick={() => togglePlayer(player.id)} className="grid w-full grid-cols-[28px_1fr_auto] items-center gap-3 border-b border-slate-800 px-3 py-3 text-left last:border-b-0 disabled:cursor-default">
-              <span className={`flex h-6 w-6 items-center justify-center rounded-md border ${isSelected ? 'border-amber-500 bg-amber-500 text-slate-950' : 'border-slate-700 bg-slate-950 text-transparent'}`}><Check className="h-4 w-4" /></span>
-              <span className="min-w-0"><span className="block truncate text-sm font-extrabold text-white">{player.name}</span><span className="block truncate text-[10px] text-slate-500">{teamName.get(player.team_id || '') || 'Unknown club'}</span></span>
-              <span className="text-[10px] font-black uppercase text-slate-400">{player.position || 'N/A'}</span>
+            <button key={player.id} type="button" disabled={locked} onClick={() => togglePlayer(player.id)} className="grid w-full grid-cols-[28px_1fr_auto] items-center gap-3 border-b border-[#17305e] px-3 py-3 text-left last:border-b-0 disabled:cursor-default transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">
+              <span className={`flex h-6 w-6 items-center justify-center rounded-none border ${isSelected ? 'border-[#29d39c] bg-[#29d39c] text-[#06253c]' : 'border-[#17305e] bg-[#03122f] text-transparent'}`}><Check className="h-4 w-4" /></span>
+              <span className="min-w-0"><span className="block truncate text-sm font-bold text-white">{player.name}</span><span className="block truncate text-[11px] text-[#8795b2]">{teamName.get(player.team_id || '') || 'Unknown club'}</span></span>
+              <span className="text-[11px] font-bold normal-case text-[#a8b4ca]">{player.position || 'N/A'}</span>
             </button>
           );
         })}
-        {visiblePlayers.length === 0 && <div className="p-6 text-center text-xs text-slate-500">No players match these filters.</div>}
+        {visiblePlayers.length === 0 && <div className="p-6 text-center text-xs text-[#8795b2]">No players match these filters.</div>}
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900 p-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-xs text-slate-400"><strong className="text-white">{selected.size}</strong> players selected · <strong className="text-white">{selectedClubCount}</strong> full clubs selected</div>
-        <button type="button" onClick={savePool} disabled={locked || saving || selected.size === 0} className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 text-xs font-black text-slate-950 disabled:opacity-40">
+      <div className="flex flex-col gap-3 rounded-none border border-[#17305e] bg-[#03122f] p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="text-xs text-[#a8b4ca]"><strong className="text-white">{selected.size}</strong> players selected · <strong className="text-white">{selectedClubCount}</strong> full clubs selected</div>
+        <button type="button" onClick={savePool} disabled={locked || saving || selected.size === 0} className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-none bg-[#29d39c] px-4 text-xs font-bold text-[#06253c] disabled:opacity-40 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">
           <ShieldCheck className="h-4 w-4" /> {saving ? 'Saving...' : savedCount > 0 ? 'Update Player Pool' : 'Save Player Pool'}
         </button>
       </div>
 
-      {locked && <div className="text-[11px] text-slate-500">The player pool is locked because this auction has already started.</div>}
+      {locked && <div className="text-[11px] text-[#8795b2]">The player pool is locked because this auction has already started.</div>}
     </section>
   );
 };

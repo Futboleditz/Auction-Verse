@@ -108,33 +108,33 @@ export const AllTeamsSquadBoard = ({ teams, leagueId }: { teams: JoinedTeamWithM
     return diff || a.team_name.localeCompare(b.team_name);
   }), [teams, teamPoints]);
 
-  if (!teams.length) return <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)]">No teams are available to compare yet.</div>;
-  if (loading) return <div className="h-56 animate-pulse border border-[var(--border)] bg-[var(--main-surface)]" />;
+  if (!teams.length) return <div className="border border-[var(--border)] bg-[var(--main-surface)] p-6 text-sm text-[var(--text-muted)] shadow-[0_18px_35px_rgba(0,0,0,.22)]">No teams are available to compare yet.</div>;
+  if (loading) return <div className="h-56 animate-pulse border border-[var(--border)] bg-[var(--main-surface)] shadow-[0_18px_35px_rgba(0,0,0,.22)]" />;
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-6">
       <div>
-        <div className="text-[9px] font-black uppercase tracking-[0.12em] text-[var(--accent)]">All teams</div>
-        <h3 className="mt-1 text-xl font-black text-white">Squad Board</h3>
-        <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">Team totals, player points, clubs, positions and Captain/Vice-Captain markers are all shown together.</p>
+        <div className="text-[11px] font-bold normal-case tracking-normal text-[var(--accent)]">All teams</div>
+        <h3 className="mt-1 text-white av-card-title">Squad Board</h3>
+        <p className="mt-1 text-[var(--text-muted)] text-[13px] leading-6">Team totals, player points, clubs, positions and Captain/Vice-Captain markers are all shown together.</p>
       </div>
 
       <div className="overflow-x-auto pb-2 scrollbar-none">
-        <div className="flex min-w-max gap-3">
+        <div className="flex min-w-max gap-6">
           {rankedTeams.map((team, index) => {
             const squad = squads[team.id] || [];
             const total = teamPoints.get(team.id) || 0;
 
             return (
-              <div key={team.id} className="w-[270px] shrink-0 overflow-hidden border border-[var(--border)] bg-[var(--main-surface)]">
-                <div className="border-b border-[var(--border)] bg-[var(--secondary-surface)] p-3">
+              <div key={team.id} className="w-[300px] shrink-0 overflow-hidden border border-[var(--border)] bg-[var(--main-surface)] shadow-[0_18px_35px_rgba(0,0,0,.22)]">
+                <div className="border-b border-[var(--border)] bg-[var(--secondary-surface)] p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-black text-white">{team.team_name}</div>
-                      <div className="mt-1 truncate text-[9px] text-[var(--text-muted)]">@{team.manager_username || 'manager'}</div>
-                      <div className="mt-2 text-lg font-black tabular-nums text-[var(--accent)]">{fmt(total)} <span className="text-[9px] uppercase tracking-[0.08em] text-[var(--text-muted)]">pts</span></div>
+                      <div className="truncate text-sm font-bold text-white">{team.team_name}</div>
+                      <div className="mt-1 truncate text-[11px] text-[var(--text-muted)]">@{team.manager_username || 'manager'}</div>
+                      <div className="mt-2 text-lg font-bold tabular-nums text-[var(--accent)]">{fmt(total)} <span className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">pts</span></div>
                     </div>
-                    <span className="text-[9px] font-black text-[var(--accent)]">#{index + 1}</span>
+                    <span className="text-[11px] font-bold text-[var(--accent)]">#{index + 1}</span>
                   </div>
                 </div>
 
@@ -145,19 +145,19 @@ export const AllTeamsSquadBoard = ({ teams, leagueId }: { teams: JoinedTeamWithM
                     const club = playerClubs[player.player_id] || 'Club unavailable';
 
                     return (
-                      <div key={player.id} className="grid grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5">
+                      <div key={player.id} className="grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-4">
                         <div className="min-w-0">
                           <div className="flex min-w-0 items-center gap-1.5">
-                            <div className="truncate text-xs font-extrabold text-white">{player.player_name}</div>
-                            {marker && <span className="shrink-0 text-[8px] font-black text-[var(--accent)]">{marker}</span>}
+                            <div className="truncate text-xs font-bold text-white">{player.player_name}</div>
+                            {marker && <span className="shrink-0 text-[11px] font-bold text-[var(--accent)]">{marker}</span>}
                           </div>
-                          <div className="mt-0.5 flex min-w-0 items-center gap-1 text-[8px] font-bold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                          <div className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] font-bold normal-case tracking-normal text-[var(--text-muted)]">
                             <span className="shrink-0">{player.player_role}</span>
                             <span className="opacity-50">•</span>
                             <span className="truncate normal-case tracking-normal">{club}</span>
                           </div>
                         </div>
-                        <div className="min-w-[42px] text-right text-xs font-black tabular-nums text-white">{fmt(pts)}</div>
+                        <div className="min-w-[42px] text-right text-xs font-bold tabular-nums text-white">{fmt(pts)}</div>
                       </div>
                     );
                   })}

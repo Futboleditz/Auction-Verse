@@ -114,80 +114,25 @@
   }
 }
 
-/* Authenticated product typography follows the landing page:
- * Inter for UI/body, Lexend only for display headings, title-case navigation/actions,
- * and the same tight heading rhythm instead of the previous all-caps product UI.
- */
+/* These component classes copy LandingPage's hierarchy and surfaces. The public
+   landing retains its own utilities and is intentionally outside this scope. */
 @layer components {
-  .av-app-shell {
-    font-family: var(--font-body);
-  }
-
-  .av-app-shell h1,
-  .av-app-shell h2,
-  .av-app-shell h3,
-  .av-app-shell h4,
-  .av-app-shell h5,
-  .av-app-shell h6 {
-    font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-  }
-
-  .av-app-shell button,
-  .av-app-shell select,
-  .av-app-shell input,
-  .av-app-shell textarea {
-    font-family: var(--font-body);
-  }
-
-  .av-app-shell button {
-    text-transform: none !important;
-    letter-spacing: -0.01em !important;
-  }
-}
-
-/*
- * Compatibility bridge for older hard-coded palette classes.
- * This lets the whole authenticated app inherit the landing-page colors
- * without touching data flow, routing, Supabase logic, auctions, scoring,
- * trades, waivers, or realtime behavior.
- */
-@layer utilities {
-  [class~="bg-[#0F141A]"] { background-color: var(--canvas) !important; }
-  [class~="bg-[#0f141a]"] { background-color: var(--canvas) !important; }
-  [class~="bg-[#090F15]"] { background-color: var(--primary-bg) !important; }
-  [class~="bg-[#090f15]"] { background-color: var(--primary-bg) !important; }
-  [class~="bg-[#07090b]"] { background-color: var(--primary-bg) !important; }
-  [class~="bg-[#080b10]"] { background-color: #041126 !important; }
-  [class~="bg-[#0a0d10]"] { background-color: #041126 !important; }
-  [class~="bg-[#0b0e12]"] { background-color: var(--canvas) !important; }
-  [class~="bg-[#0d1117]"] { background-color: var(--main-surface) !important; }
-  [class~="bg-[#0B1119]"] { background-color: var(--main-surface) !important; }
-  [class~="bg-[#171C23]"] { background-color: var(--main-surface) !important; }
-  [class~="bg-[#1B2027]"] { background-color: var(--main-surface) !important; }
-  [class~="bg-[#252A32]"] { background-color: var(--secondary-surface) !important; }
-  [class~="bg-[#30353D]"] { background-color: var(--raised-surface) !important; }
-
-  [class~="text-[#056CED]"] { color: var(--accent) !important; }
-  [class~="text-[#10B981]"] { color: var(--accent) !important; }
-  [class~="text-[#AFC6FF]"] { color: #D9E4FF !important; }
-  [class~="text-[#C6C6CB]"] { color: var(--text-secondary) !important; }
-  [class~="text-[#878C94]"] { color: var(--text-muted) !important; }
-  [class~="text-[#909095]"] { color: var(--text-muted) !important; }
-  [class~="text-[#080a08]"] { color: var(--accent-ink) !important; }
-
-  [class~="bg-[#056CED]"] { background-color: var(--accent) !important; }
-  [class~="bg-[#10B981]"] { background-color: var(--accent) !important; }
-  [class~="border-[#056CED]"] { border-color: var(--accent) !important; }
-  [class~="border-[#45474B]"] { border-color: var(--border) !important; }
-
-  [class~="border-white/10"] { border-color: rgba(23, 48, 94, 0.95) !important; }
-  [class~="border-white/5"] { border-color: rgba(23, 48, 94, 0.65) !important; }
-
-  [class~="hover:border-[#056CED]/50"]:hover,
-  [class~="hover:border-[var(--accent)]/45"]:hover,
-  [class~="hover:border-[var(--accent)]/40"]:hover {
-    border-color: rgba(41, 211, 156, 0.55) !important;
+  .av-app-shell { font-family: var(--font-body); font-size: 13px; line-height: 1.5; }
+  .av-page-title { font-family: var(--font-display); font-size: 30px; font-weight: 900; line-height: 1.15; letter-spacing: -.02em; }
+  .av-card-title { font-family: var(--font-display); font-size: 18px; font-weight: 900; line-height: 1.3; letter-spacing: -.02em; }
+  .av-page-header { border: 1px solid #12396f; border-radius: 22px; background: #0a1d3c; padding: 28px 20px; }
+  .av-eyebrow { display: inline-flex; align-items: center; gap: 8px; width: fit-content; border: 1px solid #214575; border-radius: 999px; padding: 8px 16px; color: #4bc8be; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; }
+  .av-panel { border: 1px solid #17305e; background: #071a3a; box-shadow: 0 18px 35px rgba(0,0,0,.22); }
+  .av-panel-header { border-bottom: 1px solid #17305e; padding: 20px; }
+  .av-primary { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 8px; background: #29d39c; padding: 0 24px; color: #06253c; font-size: 12px; font-weight: 900; transition: background-color .15s; }
+  .av-primary:hover { background: #36dcaa; }
+  .av-secondary { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #2bcaa1; background: #082442b3; padding: 0 24px; color: #dffbf4; font-size: 12px; font-weight: 900; transition: border-color .15s, background-color .15s; }
+  .av-secondary:hover { background: #0a1f45; border-color: #36dcaa; }
+  .av-field, .input-select { width: 100%; min-height: 46px; border: 1px solid #17305e; background: #03122f; padding: 10px 12px; color: #f5f8ff; font-family: var(--font-body); font-size: 13px; line-height: 1.5; }
+  .av-field:focus, .input-select:focus { border-color: #29d39c; }
+  .av-tab { min-height: 44px; padding: 12px 16px; font-size: 12px; font-weight: 600; }
+  @media (min-width: 640px) {
+    .av-page-title { font-size: 40px; }
+    .av-page-header { padding: 32px; }
   }
 }

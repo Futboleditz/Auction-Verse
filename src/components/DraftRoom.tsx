@@ -43,7 +43,7 @@ const PlayerAvatar: React.FC<{ player?: DraftPlayer; className: string; textClas
     : '';
 
   return (
-    <div className={`${className} ${textClassName} flex shrink-0 items-center justify-center overflow-hidden border border-[var(--border)] bg-[var(--canvas)] font-semibold uppercase text-[var(--text-secondary)]`}>
+    <div className={`${className} ${textClassName} flex shrink-0 items-center justify-center overflow-hidden border border-[var(--border)] bg-[var(--canvas)] font-semibold normal-case text-[var(--text-secondary)]`}>
       {player?.photo_url ? (
         <img src={player.photo_url} alt={player.name} className="h-full w-full object-cover" />
       ) : initials ? (
@@ -270,30 +270,30 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
   }
 
   return (
-    <div className="mx-auto max-w-[1480px] space-y-4 text-[var(--text-primary)]">
+    <div className="mx-auto max-w-[1512px] space-y-4 text-[var(--text-primary)]">
       <header className="border border-[var(--border)] bg-[var(--primary-bg)]">
         <div className="flex flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+            <div className="flex items-center gap-2 text-[11px] font-semibold normal-case tracking-normal text-[var(--text-muted)]">
               <Shield className="h-3.5 w-3.5" />
               Snake draft
               <span>•</span>
               <span>{session?.status === 'COMPLETED' ? 'Completed' : session?.status === 'IN_PROGRESS' ? 'In progress' : 'Upcoming'}</span>
             </div>
-            <h1 className="mt-1 truncate text-xl font-semibold tracking-[-0.025em] sm:text-2xl">{activeLeague.name}</h1>
+            <h1 className="mt-1 truncate av-card-title">{activeLeague.name}</h1>
           </div>
 
           <div className="grid grid-cols-3 border border-[var(--border)] bg-[var(--canvas)] sm:flex sm:items-stretch">
             <div className="px-3 py-2.5 sm:min-w-[120px] sm:border-r sm:border-[var(--border)]">
-              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Teams</div>
+              <div className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">Teams</div>
               <div className="mt-1 text-sm font-semibold tabular-nums">{teams.length}</div>
             </div>
             <div className="border-x border-[var(--border)] px-3 py-2.5 sm:min-w-[120px] sm:border-l-0">
-              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Rounds</div>
+              <div className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">Rounds</div>
               <div className="mt-1 text-sm font-semibold tabular-nums">{activeLeague.max_squad_size}</div>
             </div>
             <div className="px-3 py-2.5 sm:min-w-[120px]">
-              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Progress</div>
+              <div className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">Progress</div>
               <div className="mt-1 text-sm font-semibold tabular-nums">{progressPct}%</div>
             </div>
           </div>
@@ -312,15 +312,15 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
         <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
           <div className="grid gap-px bg-[var(--border)] lg:grid-cols-[1fr_320px]">
             <div className="bg-[var(--primary-bg)] p-6 sm:p-8">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">Draft lobby</div>
-              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">Ready for the snake draft</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+              <div className="text-[11px] font-semibold normal-case tracking-normal text-[var(--text-muted)]">Draft lobby</div>
+              <h2 className="mt-2 av-card-title">Ready for the snake draft</h2>
+              <p className="mt-2 max-w-2xl text-[var(--text-secondary)] text-[13px] leading-6">
                 {isCommissioner ? 'Start when every manager is ready. The existing draft order, timer and automatic timeout logic will run as configured.' : 'Waiting for the commissioner to start the draft.'}
               </p>
             </div>
             <div className="flex items-center justify-center bg-[var(--canvas)] p-6">
               {isCommissioner ? (
-                <button onClick={startDraft} disabled={isSubmitting || teams.length < 2} className="inline-flex w-full items-center justify-center gap-2 bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-black transition disabled:opacity-50">
+                <button onClick={startDraft} disabled={isSubmitting || teams.length < 2} className="inline-flex w-full items-center justify-center gap-2 bg-[var(--accent)] px-5 py-3 text-sm transition disabled:opacity-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c] text-[#06253c] font-black hover:bg-[#36dcaa]">
                   <Play className="h-4 w-4" /> Start Draft
                 </button>
               ) : (
@@ -337,7 +337,7 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
             <div className="text-sm font-semibold text-emerald-300">Draft complete</div>
             <div className="mt-1 text-xs text-[var(--text-secondary)]">All picks are finalised.</div>
           </div>
-          <button onClick={() => setCurrentTab('roster')} className="border border-[var(--border-strong)] px-4 py-2 text-xs font-semibold text-white hover:bg-white/[0.03]">View Rosters</button>
+          <button onClick={() => setCurrentTab('roster')} className="border border-[var(--border-strong)] px-4 py-2 text-xs font-semibold text-white hover:bg-white/[0.03] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">View Rosters</button>
         </section>
       )}
 
@@ -348,18 +348,18 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
               <div className="bg-[var(--primary-bg)] p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">Round {session.current_round} · Pick {session.current_pick_number}</div>
+                    <div className="text-[11px] font-semibold normal-case tracking-normal text-[var(--text-muted)]">Round {session.current_round} · Pick {session.current_pick_number}</div>
                     <div className="mt-1 truncate text-2xl font-semibold tracking-[-0.03em]">{currentTeam?.team_name || 'Loading...'}</div>
                     <div className={`mt-2 text-xs font-medium ${isMyTurn ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`}>
                       {session.is_paused ? 'Draft paused' : isMyTurn ? 'Your turn to pick' : 'Waiting for this manager to pick'}
                     </div>
                   </div>
-                  <div className="grid h-11 w-11 shrink-0 place-items-center border border-[var(--border)] bg-[var(--canvas)] font-mono text-sm font-semibold text-[var(--text-secondary)]">#{session.current_pick_number}</div>
+                  <div className="grid h-11 w-11 shrink-0 place-items-center border border-[var(--border)] bg-[var(--canvas)] [font-family:var(--font-body)] tabular-nums text-sm font-semibold text-[var(--text-secondary)]">#{session.current_pick_number}</div>
                 </div>
               </div>
               <div className="flex items-center justify-between bg-[var(--canvas)] px-5 py-4 lg:flex-col lg:justify-center lg:text-center">
-                <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]"><Clock className="h-3.5 w-3.5" /> Remaining</div>
-                <div className={`font-mono text-4xl font-semibold tabular-nums ${remainingSeconds <= 10 ? 'text-[var(--critical)]' : 'text-white'}`}>{remainingSeconds}s</div>
+                <div className="flex items-center gap-2 text-[11px] normal-case tracking-normal text-[var(--text-muted)]"><Clock className="h-3.5 w-3.5" /> Remaining</div>
+                <div className={`[font-family:var(--font-body)] tabular-nums text-4xl font-semibold tabular-nums ${remainingSeconds <= 10 ? 'text-[var(--critical)]' : 'text-white'}`}>{remainingSeconds}s</div>
               </div>
             </div>
           </section>
@@ -368,11 +368,11 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
             <section className="flex flex-col gap-3 border border-[var(--border)] bg-[var(--primary-bg)] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold"><Shield className="h-4 w-4 text-[var(--text-secondary)]" /> Host controls</div>
               <div className="grid grid-cols-2 gap-2 sm:flex">
-                <button onClick={() => controlDraft(session.is_paused ? 'resume_draft_session' : 'pause_draft_session')} disabled={isSubmitting} className="inline-flex items-center justify-center gap-2 border border-[var(--border)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                <button onClick={() => controlDraft(session.is_paused ? 'resume_draft_session' : 'pause_draft_session')} disabled={isSubmitting} className="inline-flex items-center justify-center gap-2 border border-[var(--border)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">
                   {session.is_paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
                   {session.is_paused ? 'Resume Draft' : 'Pause Draft'}
                 </button>
-                <button onClick={() => controlDraft('skip_draft_pick')} disabled={isSubmitting || !!session.is_paused} className="inline-flex items-center justify-center gap-2 border border-[var(--border)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                <button onClick={() => controlDraft('skip_draft_pick')} disabled={isSubmitting || !!session.is_paused} className="inline-flex items-center justify-center gap-2 border border-[var(--border)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">
                   <SkipForward className="h-3.5 w-3.5" /> Skip Pick
                 </button>
               </div>
@@ -384,11 +384,11 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
               <div className="flex flex-col gap-3 border-b border-[var(--border)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div>
                   <div className="text-xs font-semibold">Available players</div>
-                  <div className="mt-1 text-[10px] text-[var(--text-muted)]">{filteredPlayers.length} available</div>
+                  <div className="mt-1 text-[11px] text-[var(--text-muted)]">{filteredPlayers.length} available</div>
                 </div>
                 <div className="relative w-full sm:w-[320px]">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-                  <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search player, role or club" className="w-full border border-[var(--border)] bg-[var(--canvas)] py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-[var(--border-strong)]" />
+                  <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search player, role or club" className="w-full border border-[var(--border)] bg-[var(--canvas)] py-2.5 pl-9 pr-3 text-xs text-white outline-none focus:border-[var(--border-strong)] focus:border-[#29d39c]" />
                 </div>
               </div>
 
@@ -399,15 +399,15 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
                       <PlayerAvatar player={player} className="h-11 w-11" />
                       <div className="min-w-0">
                         <div className="truncate text-sm font-medium text-white">{player.name}</div>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-[var(--text-muted)]">
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
                           <span>{player.role}</span><span>•</span><span>{player.club_name || player.real_team}</span>
                         </div>
                       </div>
                     </div>
                     {isMyTurn ? (
-                      <button onClick={() => setSelectedPlayerId(player.id)} className="shrink-0 border border-[var(--border-strong)] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-white hover:bg-white/[0.03]">Select</button>
+                      <button onClick={() => setSelectedPlayerId(player.id)} className="shrink-0 border border-[var(--border-strong)] px-3 py-2 text-[11px] font-semibold normal-case tracking-normal text-white hover:bg-white/[0.03] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">Select</button>
                     ) : (
-                      <span className="shrink-0 text-[10px] text-[var(--text-muted)]">Unavailable now</span>
+                      <span className="shrink-0 text-[11px] text-[var(--text-muted)]">Unavailable now</span>
                     )}
                   </div>
                 ))}
@@ -419,7 +419,7 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
               <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
                 <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
                   <div className="text-xs font-semibold">Round order</div>
-                  <div className="text-[10px] text-[var(--text-muted)]">Round {session.current_round}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">Round {session.current_round}</div>
                 </div>
                 <div>
                   {session.draft_order.map((_, idx) => {
@@ -430,7 +430,7 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
                     const isCurrent = teamId === session.current_team_id;
                     return (
                       <div key={teamId} className={`flex items-center gap-3 border-b border-[var(--border)] px-4 py-3 last:border-b-0 ${isCurrent ? 'bg-white/[0.025]' : ''}`}>
-                        <div className="w-5 text-right font-mono text-[9px] text-[var(--text-muted)]">{idx + 1}</div>
+                        <div className="w-5 text-right [font-family:var(--font-body)] tabular-nums text-[11px] text-[var(--text-muted)]">{idx + 1}</div>
                         <div className={`min-w-0 flex-1 truncate text-xs ${isCurrent ? 'font-semibold text-white' : 'text-[var(--text-secondary)]'}`}>{team?.team_name}</div>
                         {isCurrent && <ChevronRight className="h-4 w-4 text-[var(--accent)]" />}
                       </div>
@@ -442,7 +442,7 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
               <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
                 <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
                   <div className="text-xs font-semibold">Recent picks</div>
-                  <div className="text-[10px] text-[var(--text-muted)]">{picks.length}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">{picks.length}</div>
                 </div>
                 <div className="max-h-[390px] overflow-y-auto">
                   {[...picks].reverse().slice(0, 10).map((pick) => {
@@ -452,12 +452,12 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
                       <div key={pick.id} className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3 last:border-b-0">
                         <PlayerAvatar player={player} className="h-9 w-9" textClassName="text-xs" />
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2 text-[9px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                          <div className="flex items-center justify-between gap-2 text-[11px] normal-case tracking-normal text-[var(--text-muted)]">
                             <span className="truncate">#{pick.pick_number} · {team?.team_name}</span>
                             {pick.selection_method === 'AUTO_TIMEOUT' && <span className="text-[var(--critical)]">Auto</span>}
                           </div>
                           <div className="mt-1 truncate text-xs font-medium text-white">{player?.name || 'Player'}</div>
-                          <div className="mt-0.5 truncate text-[9px] text-[var(--text-muted)]">{player?.club_name || player?.real_team || ''}</div>
+                          <div className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">{player?.club_name || player?.real_team || ''}</div>
                         </div>
                       </div>
                     );
@@ -473,19 +473,19 @@ export const DraftRoom: React.FC<DraftRoomProps> = ({ activeLeague, user, setCur
       {selectedPlayerId && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md border border-[var(--border-strong)] bg-[var(--primary-bg)] p-5">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">Confirm pick</div>
-            <h2 className="mt-1 text-xl font-semibold tracking-[-0.02em]">Draft this player?</h2>
+            <div className="text-[11px] font-semibold normal-case tracking-normal text-[var(--text-muted)]">Confirm pick</div>
+            <h2 className="mt-1 av-card-title">Draft this player?</h2>
             <div className="my-5 flex items-center gap-4 border border-[var(--border)] bg-[var(--canvas)] p-4">
               <PlayerAvatar player={selectedPlayer} className="h-14 w-14" textClassName="text-base" />
               <div className="min-w-0">
                 <div className="truncate text-base font-semibold text-white">{selectedPlayer?.name}</div>
                 <div className="mt-1 text-xs text-[var(--text-secondary)]">{selectedPlayer?.club_name || selectedPlayer?.real_team}</div>
-                <div className="mt-1 text-[10px] uppercase tracking-[0.1em] text-[var(--text-muted)]">{selectedPlayer?.role}</div>
+                <div className="mt-1 text-[11px] normal-case tracking-normal text-[var(--text-muted)]">{selectedPlayer?.role}</div>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => setSelectedPlayerId(null)} disabled={isSubmitting} className="border border-[var(--border)] bg-[var(--canvas)] px-4 py-3 text-xs font-semibold text-white disabled:opacity-50">Cancel</button>
-              <button onClick={confirmPick} disabled={isSubmitting} className="bg-[var(--accent)] px-4 py-3 text-xs font-semibold text-black disabled:opacity-50">{isSubmitting ? 'Picking...' : 'Confirm Pick'}</button>
+              <button onClick={() => setSelectedPlayerId(null)} disabled={isSubmitting} className="border border-[var(--border)] bg-[var(--canvas)] px-4 py-3 text-xs font-semibold text-white disabled:opacity-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">Cancel</button>
+              <button onClick={confirmPick} disabled={isSubmitting} className="bg-[var(--accent)] px-4 py-3 text-xs disabled:opacity-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c] text-[#06253c] font-black hover:bg-[#36dcaa]">{isSubmitting ? 'Picking...' : 'Confirm Pick'}</button>
             </div>
           </div>
         </div>

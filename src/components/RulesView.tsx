@@ -179,18 +179,18 @@ export const RulesView: React.FC<RulesViewProps> = ({ activeLeague }) => {
       <section className="border border-[var(--border)] bg-[var(--primary-bg)] p-5 sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[var(--border)] bg-[var(--main-surface)] text-[var(--accent)]">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-none border border-[var(--border)] bg-[var(--main-surface)] text-[var(--accent)] shadow-[0_18px_35px_rgba(0,0,0,.22)]">
               <BookOpen className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-2xl font-bold text-[var(--text-primary)]">Rules</h1>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              <h1 className="text-[var(--text-primary)] av-page-title">Rules</h1>
+              <p className="mt-1 text-[var(--text-secondary)] text-[13px] leading-6">
                 {activeLeague ? `${activeLeague.name} · ${modeLabel} rules` : `${modeLabel} rules`}
               </p>
             </div>
           </div>
 
-          <div className="inline-flex w-fit border border-[var(--border)] bg-[var(--main-surface)] p-1">
+          <div className="inline-flex w-fit border border-[var(--border)] bg-[var(--main-surface)] p-1 shadow-[0_18px_35px_rgba(0,0,0,.22)]">
             <button
               onClick={() => setMode('general')}
               className={`px-4 py-2 text-xs font-semibold transition ${mode === 'general' ? 'bg-[var(--text-primary)] text-[var(--canvas)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
@@ -213,15 +213,15 @@ export const RulesView: React.FC<RulesViewProps> = ({ activeLeague }) => {
         </div>
       </section>
 
-      <section className="border border-[var(--border)] bg-[var(--main-surface)]">
+      <section className="border border-[var(--border)] bg-[var(--main-surface)] shadow-[0_18px_35px_rgba(0,0,0,.22)]">
         <div className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-4">
           <ModeIcon className="h-4 w-4 text-[var(--accent)]" />
           <div>
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h2 className="text-[var(--text-primary)] av-card-title">
               {mode === 'general' ? 'General Rules' : mode === 'auction' ? 'Auction Mode' : 'Draft Mode'}
             </h2>
-            {mode === 'general' && <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">Applies to all modes</p>}
-            {mode === 'draft' && <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">Snake draft · pick in turns</p>}
+            {mode === 'general' && <p className="mt-0.5 text-[var(--text-muted)] text-[13px] leading-6">Applies to all modes</p>}
+            {mode === 'draft' && <p className="mt-0.5 text-[var(--text-muted)] text-[13px] leading-6">Snake draft · pick in turns</p>}
           </div>
         </div>
 
@@ -229,8 +229,8 @@ export const RulesView: React.FC<RulesViewProps> = ({ activeLeague }) => {
           {sections.map((section, sectionIndex) => (
             <article key={section.title} className="p-5 sm:p-6">
               <div className="flex items-baseline gap-3">
-                <span className="font-mono text-[10px] text-[var(--text-muted)]">{String(sectionIndex + 1).padStart(2, '0')}</span>
-                <h3 className="text-base font-semibold text-[var(--text-primary)]">{section.title}</h3>
+                <span className="[font-family:var(--font-body)] tabular-nums text-[11px] text-[var(--text-muted)]">{String(sectionIndex + 1).padStart(2, '0')}</span>
+                <h3 className="text-[var(--text-primary)] av-card-title">{section.title}</h3>
               </div>
 
               <ul className="mt-4 space-y-3 pl-8">

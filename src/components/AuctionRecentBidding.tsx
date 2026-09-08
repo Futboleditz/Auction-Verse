@@ -76,9 +76,9 @@ export const AuctionRecentBidding: React.FC<AuctionRecentBiddingProps> = ({ leag
       <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
         <div>
           <div className="text-xs font-semibold">Recent bidding</div>
-          <div className="mt-0.5 text-[10px] text-[var(--text-muted)]">Latest live bids across all teams</div>
+          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">Latest live bids across all teams</div>
         </div>
-        <span className="text-[10px] tabular-nums text-[var(--text-muted)]">{bids.length}</span>
+        <span className="text-[11px] tabular-nums text-[var(--text-muted)]">{bids.length}</span>
       </div>
 
       {bids.length === 0 ? (
@@ -89,7 +89,7 @@ export const AuctionRecentBidding: React.FC<AuctionRecentBiddingProps> = ({ leag
             <div key={bid.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-5">
               <div className="min-w-0">
                 <div className="truncate text-xs font-semibold text-white">{bid.player_name}</div>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-[var(--text-muted)]">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
                   <span>{bid.team_name}</span><span>•</span>
                   <span>{new Date(bid.bid_timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
                 </div>

@@ -44,17 +44,17 @@ function ensurePanel(): HTMLDivElement | null {
 
   panel = document.createElement('div');
   panel.id = PANEL_ID;
-  panel.className = 'mb-6 border border-slate-800 bg-slate-900 p-4 sm:p-5';
+  panel.className = 'mb-6 border border-[#17305e] bg-[#071a3a] p-4 sm:p-5';
   panel.innerHTML = `
     <div class="mb-3 flex items-center justify-between gap-3">
       <div>
-        <div class="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Coming Up</div>
-        <h2 class="mt-1 text-base font-black uppercase text-slate-100">Upcoming 4 Players</h2>
+        <div class="text-[11px] font-bold normal-case tracking-normal text-[#29d39c]">Coming Up</div>
+        <h2 class="mt-1 text-base font-bold normal-case text-[#f5f8ff]">Upcoming 4 Players</h2>
       </div>
-      <div class="text-[10px] font-bold uppercase text-slate-500">Random queue locked for this auction</div>
+      <div class="text-[11px] font-bold normal-case text-[#8795b2]">Random queue locked for this auction</div>
     </div>
     <div data-upcoming-list class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="col-span-full py-3 text-center text-xs font-bold text-slate-500">Loading upcoming players...</div>
+      <div class="col-span-full py-3 text-center text-xs font-bold text-[#8795b2]">Loading upcoming players...</div>
     </div>
   `;
 
@@ -93,21 +93,21 @@ async function refreshPanel() {
 
   const players = (data || []) as UpcomingPlayer[];
   if (!players.length) {
-    list.innerHTML = '<div class="col-span-full py-3 text-center text-xs font-bold text-slate-500">No upcoming players in the queue.</div>';
+    list.innerHTML = '<div class="col-span-full py-3 text-center text-xs font-bold text-[#8795b2]">No upcoming players in the queue.</div>';
     return;
   }
 
   list.innerHTML = players.map((player, index) => `
-    <div class="flex min-w-0 items-center gap-3 border border-slate-800 bg-slate-950 p-3">
-      <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-700 bg-slate-800 text-xs font-black text-amber-400">
+    <div class="flex min-w-0 items-center gap-3 border border-[#17305e] bg-[#03122f] p-3">
+      <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#214575] bg-[#0a1f45] text-xs font-bold text-[#29d39c]">
         ${player.photo_url
           ? `<img src="${player.photo_url}" alt="" class="h-full w-full object-cover" onerror="this.style.display='none';this.parentElement.textContent='${initials(player.player_name)}'" />`
           : initials(player.player_name)}
       </div>
       <div class="min-w-0 flex-1">
-        <div class="text-[9px] font-black uppercase tracking-wider text-amber-400">Next ${index + 1}</div>
-        <div class="truncate text-sm font-black text-slate-100">${player.player_name}</div>
-        <div class="mt-0.5 truncate text-[10px] font-bold text-slate-500">${player.player_role || 'Player'}${player.club_name ? ` • ${player.club_name}` : ''}</div>
+        <div class="text-[11px] font-bold normal-case tracking-normal text-[#29d39c]">Next ${index + 1}</div>
+        <div class="truncate text-sm font-bold text-[#f5f8ff]">${player.player_name}</div>
+        <div class="mt-0.5 truncate text-[11px] font-bold text-[#8795b2]">${player.player_role || 'Player'}${player.club_name ? ` • ${player.club_name}` : ''}</div>
       </div>
     </div>
   `).join('');

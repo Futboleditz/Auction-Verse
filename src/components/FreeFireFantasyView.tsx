@@ -410,40 +410,40 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
   return (
     <div className="space-y-6 pb-12">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-950 via-slate-900 to-amber-950 p-6 md:p-8 border border-orange-500/20 shadow-2xl">
+      <div className="relative overflow-hidden rounded-none bg-gradient-to-br from-orange-950 via-[#03122f] to-amber-950 p-6 md:p-8 border border-orange-500/20 shadow-2xl">
         <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-semibold tracking-wide uppercase">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-semibold tracking-normal normal-case">
               <Flame className="w-3.5 h-3.5" />
               <span>Free Fire Fantasy Engine</span>
             </div>
-            <h1 className="text-3xl md:text-4xl font-black text-white tracking-tight flex items-center gap-3">
+            <h1 className="text-white flex items-center gap-3 av-page-title">
               <span>{activeLeague.name}</span>
               <span className="text-orange-400 text-xl md:text-2xl font-semibold">| FF Arena</span>
             </h1>
-            <p className="text-slate-400 text-sm max-w-xl">
+            <p className="text-[#a8b4ca] max-w-xl text-[13px] leading-6">
               Track Booyah placement points, kills, damage, vending machine recalls, tower recalls, revives & IGL 2.0x multipliers in real-time.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 bg-slate-900/80 backdrop-blur-md p-4 rounded-xl border border-slate-800">
+          <div className="flex items-center gap-3 bg-[#03122f]/80 backdrop-blur-md p-4 rounded-none border border-[#17305e]">
             <Trophy className="w-8 h-8 text-orange-400" />
             <div>
-              <p className="text-xs text-slate-400 uppercase font-semibold">Total Matches</p>
-              <p className="text-2xl font-bold text-white">{matches.length}</p>
+              <p className="text-[#a8b4ca] normal-case font-semibold text-[13px] leading-6">Total Matches</p>
+              <p className="font-bold text-white text-[13px] leading-6">{matches.length}</p>
             </div>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex flex-wrap gap-2 mt-6 pt-6 border-t border-slate-800/80">
+        <div className="flex flex-wrap gap-2 mt-6 pt-6 border-t border-[#17305e]/80">
           <button
             onClick={() => setActiveTab('standings')}
-            className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${
+            className={`px-4 py-2 rounded-none text-sm font-bold flex items-center gap-2 transition-all ${
               activeTab === 'standings'
-                ? 'bg-orange-500 text-slate-950 shadow-lg shadow-orange-500/20'
-                : 'bg-slate-800/60 text-slate-300 hover:bg-slate-800 hover:text-white'
+                ? 'bg-orange-500 text-[#06253c] shadow-lg shadow-orange-500/20'
+                : 'bg-[#071a3a]/60 text-[#a8b4ca] hover:bg-[#071a3a] hover:text-white'
             }`}
           >
             <Trophy className="w-4 h-4" />
@@ -452,10 +452,10 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
 
           <button
             onClick={() => setActiveTab('matches')}
-            className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${
+            className={`px-4 py-2 rounded-none text-sm font-bold flex items-center gap-2 transition-all ${
               activeTab === 'matches'
-                ? 'bg-orange-500 text-slate-950 shadow-lg shadow-orange-500/20'
-                : 'bg-slate-800/60 text-slate-300 hover:bg-slate-800 hover:text-white'
+                ? 'bg-orange-500 text-[#06253c] shadow-lg shadow-orange-500/20'
+                : 'bg-[#071a3a]/60 text-[#a8b4ca] hover:bg-[#071a3a] hover:text-white'
             }`}
           >
             <Swords className="w-4 h-4" />
@@ -464,10 +464,10 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
 
           <button
             onClick={() => setActiveTab('lineup')}
-            className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${
+            className={`px-4 py-2 rounded-none text-sm font-bold flex items-center gap-2 transition-all ${
               activeTab === 'lineup'
-                ? 'bg-orange-500 text-slate-950 shadow-lg shadow-orange-500/20'
-                : 'bg-slate-800/60 text-slate-300 hover:bg-slate-800 hover:text-white'
+                ? 'bg-orange-500 text-[#06253c] shadow-lg shadow-orange-500/20'
+                : 'bg-[#071a3a]/60 text-[#a8b4ca] hover:bg-[#071a3a] hover:text-white'
             }`}
           >
             <Users className="w-4 h-4" />
@@ -477,9 +477,9 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
           {isCommissioner && (
             <button
               onClick={() => setActiveTab('commissioner')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${
+              className={`px-4 py-2 rounded-none text-sm font-bold flex items-center gap-2 transition-all ${
                 activeTab === 'commissioner'
-                  ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20'
+                  ? 'bg-[#29d39c] text-[#06253c] shadow-lg shadow-[#29d39c]/20'
                   : 'bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/30'
               }`}
             >
@@ -492,24 +492,24 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
 
       {/* Success / Error Messages */}
       {successMsg && (
-        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-4 rounded-xl flex items-center justify-between text-sm">
+        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-4 rounded-none flex items-center justify-between text-sm">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
             <span>{successMsg}</span>
           </div>
-          <button onClick={() => setSuccessMsg(null)} className="text-emerald-400 hover:text-emerald-300 font-bold">
+          <button onClick={() => setSuccessMsg(null)} className="text-emerald-400 hover:text-emerald-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">
             Dismiss
           </button>
         </div>
       )}
 
       {errorMsg && (
-        <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 p-4 rounded-xl flex items-center justify-between text-sm">
+        <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 p-4 rounded-none flex items-center justify-between text-sm">
           <div className="flex items-center gap-2">
             <Lock className="w-5 h-5 flex-shrink-0" />
             <span>{errorMsg}</span>
           </div>
-          <button onClick={() => setErrorMsg(null)} className="text-rose-400 hover:text-rose-300 font-bold">
+          <button onClick={() => setErrorMsg(null)} className="text-rose-400 hover:text-rose-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">
             Dismiss
           </button>
         </div>
@@ -518,27 +518,27 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
       {/* TAB 1: STANDINGS */}
       {activeTab === 'standings' && (
         <div className="space-y-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-            <div className="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/50">
+          <div className="bg-[#03122f] border border-[#17305e] rounded-none overflow-hidden shadow-xl">
+            <div className="p-5 border-b border-[#17305e] flex items-center justify-between bg-[#03122f]/50">
               <div className="flex items-center gap-2">
                 <Trophy className="w-5 h-5 text-orange-400" />
-                <h3 className="text-lg font-bold text-white">Free Fire Championship Leaderboard</h3>
+                <h3 className="text-white av-card-title">Free Fire Championship Leaderboard</h3>
               </div>
-              <span className="text-xs text-slate-400 font-medium">{standings.length} Teams Registered</span>
+              <span className="text-xs text-[#a8b4ca] font-medium">{standings.length} Teams Registered</span>
             </div>
 
             {loading ? (
-              <div className="p-12 text-center text-slate-400">Loading standings...</div>
+              <div className="p-12 text-center text-[#a8b4ca]">Loading standings...</div>
             ) : standings.length === 0 ? (
               <div className="p-12 text-center space-y-3">
-                <Trophy className="w-12 h-12 text-slate-600 mx-auto" />
-                <p className="text-slate-400">No teams or stats recorded yet.</p>
+                <Trophy className="w-12 h-12 text-[#8795b2] mx-auto" />
+                <p className="text-[#a8b4ca] text-[13px] leading-6">No teams or stats recorded yet.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-800/50 text-slate-400 text-xs uppercase font-semibold border-b border-slate-800">
+                    <tr className="bg-[#071a3a]/50 text-[#a8b4ca] text-xs normal-case font-semibold border-b border-[#17305e]">
                       <th className="py-3 px-4">Rank</th>
                       <th className="py-3 px-4">Team Name</th>
                       <th className="py-3 px-4">Manager</th>
@@ -546,40 +546,40 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                       <th className="py-3 px-4 text-right">Total Fantasy Pts</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-sm">
+                  <tbody className="divide-y divide-[#17305e]/60 text-sm">
                     {standings.map((st, idx) => {
                       const isMe = st.manager_id === user?.id;
                       return (
                         <tr
                           key={st.team_id}
-                          className={`transition ${isMe ? 'bg-orange-500/10 hover:bg-orange-500/15' : 'hover:bg-slate-800/40'}`}
+                          className={`transition ${isMe ? 'bg-orange-500/10 hover:bg-orange-500/15' : 'hover:bg-[#071a3a]/40'}`}
                         >
                           <td className="py-3.5 px-4 font-bold">
                             {idx === 0 ? (
-                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-500/20 text-amber-400 font-black text-xs border border-amber-500/30">
+                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-500/20 text-amber-400 font-bold text-xs border border-amber-500/30">
                                 1
                               </span>
                             ) : idx === 1 ? (
-                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-300/20 text-slate-300 font-black text-xs border border-slate-300/30">
+                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-300/20 text-[#a8b4ca] font-bold text-xs border border-[#17305e]/30">
                                 2
                               </span>
                             ) : idx === 2 ? (
-                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-700/20 text-amber-600 font-black text-xs border border-amber-700/30">
+                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-700/20 text-amber-600 font-bold text-xs border border-amber-700/30">
                                 3
                               </span>
                             ) : (
-                              <span className="text-slate-400 font-semibold pl-2">#{idx + 1}</span>
+                              <span className="text-[#a8b4ca] font-semibold pl-2">#{idx + 1}</span>
                             )}
                           </td>
                           <td className="py-3.5 px-4 font-bold text-white flex items-center gap-2">
                             <span>{st.team_name}</span>
                             {isMe && (
-                              <span className="text-[10px] bg-orange-500/20 text-orange-400 border border-orange-500/30 px-1.5 py-0.5 rounded font-bold uppercase">
+                              <span className="text-[11px] bg-orange-500/20 text-orange-400 border border-orange-500/30 px-1.5 py-0.5 rounded-none font-bold normal-case">
                                 YOU
                               </span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-slate-400">{st.manager_username || 'Manager'}</td>
+                          <td className="py-3.5 px-4 text-[#a8b4ca]">{st.manager_username || 'Manager'}</td>
                           <td className="py-3.5 px-4 text-center">
                             {st.igl_name ? (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold">
@@ -587,10 +587,10 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                                 {st.igl_name}
                               </span>
                             ) : (
-                              <span className="text-slate-600 text-xs">Not Set</span>
+                              <span className="text-[#8795b2] text-xs">Not Set</span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-right font-black text-orange-400 text-base">
+                          <td className="py-3.5 px-4 text-right font-bold text-orange-400 text-base">
                             {st.total_fantasy_points} pts
                           </td>
                         </tr>
@@ -603,38 +603,38 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
           </div>
 
           {/* Scoring Rules Quick Card */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="bg-[#03122f] border border-[#17305e] rounded-none p-6 space-y-4">
             <div className="flex items-center gap-2 text-white font-bold text-base">
               <Info className="w-5 h-5 text-orange-400" />
               <h3>Free Fire Official Fantasy Scoring Rules</h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs text-slate-300">
-              <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-800 space-y-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs text-[#a8b4ca]">
+              <div className="p-3 bg-[#071a3a]/40 rounded-none border border-[#17305e] space-y-1">
                 <span className="font-bold text-orange-400">Kills & Assists</span>
                 <p>Kills: +20 pts each</p>
                 <p>Assists: +15 pts each</p>
               </div>
-              <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-800 space-y-1">
+              <div className="p-3 bg-[#071a3a]/40 rounded-none border border-[#17305e] space-y-1">
                 <span className="font-bold text-orange-400">Damage & Milestones</span>
                 <p>Damage: +10 pts per 1,000 (Proportional)</p>
                 <p>3 Kills: +20 | 5 Kills: +30 | 8 Kills: +45 | 10 Kills: +60</p>
               </div>
-              <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-800 space-y-1">
+              <div className="p-3 bg-[#071a3a]/40 rounded-none border border-[#17305e] space-y-1">
                 <span className="font-bold text-orange-400">Recalls & Revives</span>
                 <p>Vending Machine Recall: +3 pts</p>
                 <p>Recall Tower: +5 pts | Revives: +10 pts</p>
               </div>
-              <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-800 space-y-1">
+              <div className="p-3 bg-[#071a3a]/40 rounded-none border border-[#17305e] space-y-1">
                 <span className="font-bold text-orange-400">Placement & Survival</span>
                 <p>#1 (Booyah!): +120 | #2: +100 | #3: +90 | #4: +80</p>
                 <p>Survival Time: +1 pt per minute survived</p>
               </div>
-              <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-800 space-y-1">
+              <div className="p-3 bg-[#071a3a]/40 rounded-none border border-[#17305e] space-y-1">
                 <span className="font-bold text-orange-400">MVP & IGL Multipliers</span>
                 <p>MVP Bonus: +50 pts</p>
                 <p>Designated IGL: 2.0× Multiplier on Base Score</p>
               </div>
-              <div className="p-3 bg-slate-800/40 rounded-xl border border-slate-800 space-y-1">
+              <div className="p-3 bg-[#071a3a]/40 rounded-none border border-[#17305e] space-y-1">
                 <span className="font-bold text-orange-400">Active Lineup</span>
                 <p>5 Active Players per match. Inactive bench players receive 0 pts.</p>
               </div>
@@ -648,13 +648,13 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Matches Sidebar */}
           <div className="space-y-4">
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            <h3 className="text-white flex items-center gap-2 av-card-title">
               <Swords className="w-5 h-5 text-orange-400" />
               <span>Matches List</span>
             </h3>
 
             {matches.length === 0 ? (
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-slate-400 text-sm">
+              <div className="bg-[#03122f] border border-[#17305e] rounded-none p-6 text-center text-[#a8b4ca] text-sm">
                 No matches created yet.
               </div>
             ) : (
@@ -665,20 +665,20 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                     <button
                       key={m.id}
                       onClick={() => setSelectedMatch(m)}
-                      className={`w-full p-4 rounded-xl text-left border transition-all cursor-pointer flex items-center justify-between ${
+                      className={`w-full p-4 rounded-none text-left border transition-all cursor-pointer flex items-center justify-between ${
                         isSelected
                           ? 'bg-orange-500/10 border-orange-500/50 text-white shadow-lg'
-                          : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                          : 'bg-[#03122f] border-[#17305e] text-[#a8b4ca] hover:border-[#17305e]'
                       }`}
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-black text-orange-400">Match #{m.match_number}</span>
-                          <span className="text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-300 font-medium">
+                          <span className="font-bold text-orange-400">Match #{m.match_number}</span>
+                          <span className="text-xs bg-[#071a3a] px-2 py-0.5 rounded-none text-[#a8b4ca] font-medium">
                             {m.map_name}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-[#a8b4ca] text-[13px] leading-6">
                           {new Date(m.match_date).toLocaleDateString()}
                         </p>
                       </div>
@@ -705,16 +705,16 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
           {/* Selected Match Details & Player Stats */}
           <div className="lg:col-span-2 space-y-6">
             {selectedMatch ? (
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+              <div className="bg-[#03122f] border border-[#17305e] rounded-none p-6 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#17305e] pb-4">
                   <div>
-                    <h3 className="text-xl font-black text-white flex items-center gap-2">
+                    <h3 className="text-white flex items-center gap-2 av-card-title">
                       <span>Match #{selectedMatch.match_number} Scorecard</span>
-                      <span className="text-xs bg-orange-500/20 text-orange-400 border border-orange-500/30 px-2 py-0.5 rounded">
+                      <span className="text-xs bg-orange-500/20 text-orange-400 border border-orange-500/30 px-2 py-0.5 rounded-none">
                         {selectedMatch.map_name}
                       </span>
                     </h3>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-[#a8b4ca] mt-1 text-[13px] leading-6">
                       {selectedMatch.is_finalized
                         ? 'Match statistics are finalized and verified.'
                         : 'Match statistics are currently being updated.'}
@@ -725,7 +725,7 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                     <button
                       onClick={handleFinalizeMatch}
                       disabled={saving}
-                      className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20"
+                      className="bg-emerald-500 hover:bg-emerald-400 text-[#06253c] font-bold px-4 py-2 rounded-none text-xs transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Finalize Match</span>
@@ -734,14 +734,14 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                 </div>
 
                 {matchStats.length === 0 ? (
-                  <div className="text-center py-12 text-slate-400 text-sm">
+                  <div className="text-center py-12 text-[#a8b4ca] text-sm">
                     No stats recorded for this match yet.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="bg-slate-800/50 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                        <tr className="bg-[#071a3a]/50 text-[#a8b4ca] normal-case font-semibold border-b border-[#17305e]">
                           <th className="py-3 px-3">Player ID</th>
                           <th className="py-3 px-3 text-center">Active</th>
                           <th className="py-3 px-3 text-center">Kills</th>
@@ -754,9 +754,9 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                           <th className="py-3 px-3 text-right">Points</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                      <tbody className="divide-y divide-[#17305e]/60 text-[#a8b4ca]">
                         {matchStats.map((st) => (
-                          <tr key={st.id} className="hover:bg-slate-800/30 transition">
+                          <tr key={st.id} className="hover:bg-[#071a3a]/30 transition">
                             <td className="py-3 px-3 font-semibold text-white">
                               {st.player_id.substring(0, 8)}...
                             </td>
@@ -764,12 +764,12 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                               {st.is_active_player ? (
                                 <span className="text-emerald-400 font-bold">YES</span>
                               ) : (
-                                <span className="text-slate-500">NO</span>
+                                <span className="text-[#8795b2]">NO</span>
                               )}
                             </td>
                             <td className="py-3 px-3 text-center font-bold text-orange-400">{st.kills}</td>
                             <td className="py-3 px-3 text-center">{st.assists}</td>
-                            <td className="py-3 px-3 text-center font-mono">{st.damage}</td>
+                            <td className="py-3 px-3 text-center [font-family:var(--font-body)] tabular-nums">{st.damage}</td>
                             <td className="py-3 px-3 text-center">
                               V:{st.vending_recalls} T:{st.recall_tower_recalls}
                             </td>
@@ -778,18 +778,18 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                             <td className="py-3 px-3 text-center">
                               <div className="flex items-center justify-center gap-1">
                                 {st.is_mvp && (
-                                  <span className="bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded text-[10px] font-bold">
+                                  <span className="bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded-none text-[11px] font-bold">
                                     MVP
                                   </span>
                                 )}
                                 {st.is_igl && (
-                                  <span className="bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded text-[10px] font-bold">
+                                  <span className="bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded-none text-[11px] font-bold">
                                     IGL (2x)
                                   </span>
                                 )}
                               </div>
                             </td>
-                            <td className="py-3 px-3 text-right font-black text-orange-400 text-sm">
+                            <td className="py-3 px-3 text-right font-bold text-orange-400 text-sm">
                               {st.total_match_points} pts
                             </td>
                           </tr>
@@ -800,7 +800,7 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                 )}
               </div>
             ) : (
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center text-slate-400">
+              <div className="bg-[#03122f] border border-[#17305e] rounded-none p-12 text-center text-[#a8b4ca]">
                 Select a match from the list to view detailed scorecards.
               </div>
             )}
@@ -811,38 +811,38 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
       {/* TAB 3: MY ACTIVE 5 LINEUP */}
       {activeTab === 'lineup' && (
         <div className="space-y-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div className="bg-[#03122f] border border-[#17305e] rounded-none p-6 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#17305e] pb-4">
               <div>
-                <h3 className="text-xl font-black text-white flex items-center gap-2">
+                <h3 className="text-white flex items-center gap-2 av-card-title">
                   <Users className="w-5 h-5 text-orange-400" />
                   <span>Manage Free Fire Active Lineup</span>
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-[#a8b4ca] mt-1 text-[13px] leading-6">
                   Select your Starting 5 active players & designate 1 IGL for the 2.0x multiplier.
                 </p>
               </div>
 
-              <div className="flex items-center gap-3 bg-slate-800/80 px-4 py-2 rounded-xl border border-orange-500/30 shadow-md">
-                <span className="text-xs text-slate-300 font-semibold uppercase tracking-wide">
-                  ACTIVE <span className="text-orange-400 font-extrabold text-sm">{activePlayerIds.size}</span> / REQUIRED <span className="text-white font-extrabold text-sm">5</span>
+              <div className="flex items-center gap-3 bg-[#071a3a]/80 px-4 py-2 rounded-none border border-orange-500/30 shadow-md">
+                <span className="text-xs text-[#a8b4ca] font-semibold normal-case tracking-normal">
+                  ACTIVE <span className="text-orange-400 font-bold text-sm">{activePlayerIds.size}</span> / REQUIRED <span className="text-white font-bold text-sm">5</span>
                 </span>
               </div>
             </div>
 
             {!myTeam ? (
-              <div className="text-center py-12 text-slate-400 text-sm">
+              <div className="text-center py-12 text-[#a8b4ca] text-sm">
                 You do not own a team in this league yet.
               </div>
             ) : mySquad.length === 0 ? (
-              <div className="text-center py-12 text-slate-400 text-sm">
+              <div className="text-center py-12 text-[#a8b4ca] text-sm">
                 Your squad is currently empty. Acquire players in the auction first!
               </div>
             ) : (
               <div className="space-y-8">
                 {/* ACTIVE PLAYERS SECTION */}
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-sm font-bold text-orange-400 uppercase tracking-wider">
+                  <div className="flex items-center gap-2 text-sm font-bold text-orange-400 normal-case tracking-normal">
                     <Zap className="w-4 h-4 text-orange-400" />
                     <span>Active Starting 5 ({mySquad.filter((sm) => activePlayerIds.has(sm.player_id)).length})</span>
                   </div>
@@ -858,25 +858,25 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                         return (
                           <div
                             key={sm.id}
-                            className="p-5 rounded-2xl border bg-slate-800/90 border-orange-500/50 shadow-lg space-y-4"
+                            className="p-5 rounded-none border bg-[#071a3a]/90 border-orange-500/50 shadow-lg space-y-4"
                           >
                             <div className="flex items-start justify-between">
                               <div>
-                                <h4 className="font-bold text-white text-base">{pName}</h4>
-                                <p className="text-xs text-slate-400">{role}</p>
+                                <h4 className="text-white av-card-title">{pName}</h4>
+                                <p className="text-[#a8b4ca] text-[13px] leading-6">{role}</p>
                               </div>
                               {isIgl && (
-                                <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1 shadow-sm">
+                                <span className="bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
                                   <Zap className="w-3.5 h-3.5 fill-purple-400 text-purple-400" />
                                   IGL (2x)
                                 </span>
                               )}
                             </div>
 
-                            <div className="flex items-center gap-2 pt-2 border-t border-slate-700/50">
+                            <div className="flex items-center gap-2 pt-2 border-t border-[#17305e]/50">
                               <button
                                 onClick={() => handleToggleActivePlayer(sm.player_id)}
-                                className="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer bg-orange-500 text-slate-950 hover:bg-orange-400 shadow-md shadow-orange-500/20"
+                                className="flex-1 py-2 px-3 rounded-none text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer bg-orange-500 text-[#06253c] hover:bg-orange-400 shadow-md shadow-orange-500/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                               >
                                 Move to Bench
                               </button>
@@ -884,10 +884,10 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                               <button
                                 onClick={() => handleSelectIgl(sm.player_id)}
                                 disabled={isIgl}
-                                className={`py-2 px-3 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
+                                className={`py-2 px-3 rounded-none text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
                                   isIgl
                                     ? 'bg-purple-600 text-white shadow-md'
-                                    : 'bg-slate-800/80 text-purple-400 hover:bg-purple-500/20 border border-purple-500/30'
+                                    : 'bg-[#071a3a]/80 text-purple-400 hover:bg-purple-500/20 border border-purple-500/30'
                                 }`}
                               >
                                 <Zap className="w-3 h-3" />
@@ -901,14 +901,14 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                 </div>
 
                 {/* BENCH PLAYERS SECTION */}
-                <div className="space-y-3 pt-4 border-t border-slate-800">
-                  <div className="flex items-center gap-2 text-sm font-bold text-slate-400 uppercase tracking-wider">
-                    <Users className="w-4 h-4 text-slate-500" />
+                <div className="space-y-3 pt-4 border-t border-[#17305e]">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#a8b4ca] normal-case tracking-normal">
+                    <Users className="w-4 h-4 text-[#8795b2]" />
                     <span>Bench Players ({mySquad.filter((sm) => !activePlayerIds.has(sm.player_id)).length})</span>
                   </div>
 
                   {mySquad.filter((sm) => !activePlayerIds.has(sm.player_id)).length === 0 ? (
-                    <p className="text-xs text-slate-500 italic">No players on the bench.</p>
+                    <p className="text-[#8795b2] normal-case text-[13px] leading-6">No players on the bench.</p>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {mySquad
@@ -920,22 +920,22 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                           return (
                             <div
                               key={sm.id}
-                              className="p-5 rounded-2xl border bg-slate-900/60 border-slate-800 opacity-75 hover:opacity-100 transition space-y-4"
+                              className="p-5 rounded-none border bg-[#03122f]/60 border-[#17305e] opacity-75 hover:opacity-100 transition space-y-4"
                             >
                               <div className="flex items-start justify-between">
                                 <div>
-                                  <h4 className="font-bold text-slate-300 text-base">{pName}</h4>
-                                  <p className="text-xs text-slate-500">{role}</p>
+                                  <h4 className="text-[#a8b4ca] av-card-title">{pName}</h4>
+                                  <p className="text-[#8795b2] text-[13px] leading-6">{role}</p>
                                 </div>
-                                <span className="bg-slate-800 text-slate-400 border border-slate-700 px-2 py-0.5 rounded text-[10px] font-bold uppercase">
+                                <span className="bg-[#071a3a] text-[#a8b4ca] border border-[#17305e] px-2 py-0.5 rounded-none text-[11px] font-bold normal-case">
                                   Bench
                                 </span>
                               </div>
 
-                              <div className="pt-2 border-t border-slate-800">
+                              <div className="pt-2 border-t border-[#17305e]">
                                 <button
                                   onClick={() => handleToggleActivePlayer(sm.player_id)}
-                                  className="w-full py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white"
+                                  className="w-full py-2 px-3 rounded-none text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer bg-[#071a3a] text-[#f5f8ff] hover:bg-[#0a1f45] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                                 >
                                   Make Active
                                 </button>
@@ -956,29 +956,29 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
       {activeTab === 'commissioner' && isCommissioner && (
         <div className="space-y-6">
           {/* Create Match Panel */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+          <div className="bg-[#03122f] border border-[#17305e] rounded-none p-6 space-y-4">
+            <h3 className="text-white flex items-center gap-2 av-card-title">
               <Plus className="w-5 h-5 text-amber-400" />
               <span>Create New Free Fire Match</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">Match Number</label>
+                <label className="block text-xs font-medium text-[#a8b4ca] mb-1">Match Number</label>
                 <input
                   type="number"
                   value={newMatchNumber}
                   onChange={(e) => setNewMatchNumber(parseInt(e.target.value) || 1)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white text-sm"
+                  className="w-full bg-[#071a3a] border border-[#17305e] rounded-none px-3 py-2 text-white text-sm focus:border-[#29d39c]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">Map Name</label>
+                <label className="block text-xs font-medium text-[#a8b4ca] mb-1">Map Name</label>
                 <select
                   value={newMapName}
                   onChange={(e) => setNewMapName(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white text-sm"
+                  className="w-full bg-[#071a3a] border border-[#17305e] rounded-none px-3 py-2 text-white text-sm focus:border-[#29d39c]"
                 >
                   <option value="Bermuda">Bermuda</option>
                   <option value="Purgatory">Purgatory</option>
@@ -992,7 +992,7 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                 <button
                   onClick={handleCreateMatch}
                   disabled={saving}
-                  className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 px-4 rounded-xl text-sm transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full bg-[#29d39c] hover:bg-[#36dcaa] text-[#06253c] font-bold py-2 px-4 rounded-none text-sm transition shadow-lg shadow-[#29d39c]/20 flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Create Match</span>
@@ -1003,13 +1003,13 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
 
           {/* Stats Input Section */}
           {selectedMatch && (
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div className="bg-[#03122f] border border-[#17305e] rounded-none p-6 space-y-6">
+              <div className="flex items-center justify-between border-b border-[#17305e] pb-4">
                 <div>
-                  <h3 className="text-lg font-bold text-white">
+                  <h3 className="text-white av-card-title">
                     Enter Player Stats for Match #{selectedMatch.match_number} ({selectedMatch.map_name})
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-[#a8b4ca] text-[13px] leading-6">
                     {selectedMatch.is_finalized
                       ? 'Match is finalized. Statistics are read-only.'
                       : 'Input match stats below for each player and save.'}
@@ -1018,7 +1018,7 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
               </div>
 
               {allSquadMembers.length === 0 ? (
-                <div className="text-center py-8 text-slate-400 text-sm">
+                <div className="text-center py-8 text-[#a8b4ca] text-sm">
                   No players found in any league team.
                 </div>
               ) : (
@@ -1052,19 +1052,19 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                     return (
                       <div
                         key={sm.id}
-                        className="bg-slate-800/40 border border-slate-800 rounded-xl p-4 space-y-3"
+                        className="bg-[#071a3a]/40 border border-[#17305e] rounded-none p-4 space-y-3"
                       >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/50 pb-2">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#17305e]/50 pb-2">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-white text-sm">{pName}</span>
-                            <span className="text-xs text-slate-400">({sm.team_name})</span>
+                            <span className="text-xs text-[#a8b4ca]">({sm.team_name})</span>
                           </div>
 
                           {!selectedMatch.is_finalized && (
                             <button
                               onClick={() => handleSavePlayerStat(sm.player_id)}
                               disabled={saving}
-                              className="bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition cursor-pointer"
+                              className="bg-orange-500 hover:bg-orange-400 text-[#06253c] font-bold px-3 py-1.5 rounded-none text-xs transition cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                             >
                               Save Stats
                             </button>
@@ -1073,7 +1073,7 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
 
                         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-11 gap-2 text-xs">
                           <div>
-                            <label className="block text-slate-400 mb-0.5">Active</label>
+                            <label className="block text-[#a8b4ca] mb-0.5">Active</label>
                             <input
                               type="checkbox"
                               checked={cur.is_active_player}
@@ -1084,89 +1084,89 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                           </div>
 
                           <div>
-                            <label className="block text-slate-400 mb-0.5">Kills</label>
+                            <label className="block text-[#a8b4ca] mb-0.5">Kills</label>
                             <input
                               type="number"
                               value={cur.kills}
                               onChange={(e) => updateCur('kills', parseInt(e.target.value) || 0)}
                               disabled={selectedMatch.is_finalized}
-                              className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                              className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2 py-1 text-white focus:border-[#29d39c]"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-slate-400 mb-0.5">Assists</label>
+                            <label className="block text-[#a8b4ca] mb-0.5">Assists</label>
                             <input
                               type="number"
                               value={cur.assists}
                               onChange={(e) => updateCur('assists', parseInt(e.target.value) || 0)}
                               disabled={selectedMatch.is_finalized}
-                              className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                              className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2 py-1 text-white focus:border-[#29d39c]"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-slate-400 mb-0.5">Damage</label>
+                            <label className="block text-[#a8b4ca] mb-0.5">Damage</label>
                             <input
                               type="number"
                               value={cur.damage}
                               onChange={(e) => updateCur('damage', parseInt(e.target.value) || 0)}
                               disabled={selectedMatch.is_finalized}
-                              className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                              className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2 py-1 text-white focus:border-[#29d39c]"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-slate-400 mb-0.5">Vending Rec</label>
+                            <label className="block text-[#a8b4ca] mb-0.5">Vending Rec</label>
                             <input
                               type="number"
                               value={cur.vending_recalls}
                               onChange={(e) => updateCur('vending_recalls', parseInt(e.target.value) || 0)}
                               disabled={selectedMatch.is_finalized}
-                              className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                              className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2 py-1 text-white focus:border-[#29d39c]"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-slate-400 mb-0.5">Tower Rec</label>
+                            <label className="block text-[#a8b4ca] mb-0.5">Tower Rec</label>
                             <input
                               type="number"
                               value={cur.recall_tower_recalls}
                               onChange={(e) => updateCur('recall_tower_recalls', parseInt(e.target.value) || 0)}
                               disabled={selectedMatch.is_finalized}
-                              className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                              className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2 py-1 text-white focus:border-[#29d39c]"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-slate-400 mb-0.5">Revives</label>
+                            <label className="block text-[#a8b4ca] mb-0.5">Revives</label>
                             <input
                               type="number"
                               value={cur.revives}
                               onChange={(e) => updateCur('revives', parseInt(e.target.value) || 0)}
                               disabled={selectedMatch.is_finalized}
-                              className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                              className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2 py-1 text-white focus:border-[#29d39c]"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-slate-400 mb-0.5">Survival Mins</label>
+                            <label className="block text-[#a8b4ca] mb-0.5">Survival Mins</label>
                             <input
                               type="number"
                               value={cur.survival_minutes}
                               onChange={(e) => updateCur('survival_minutes', parseInt(e.target.value) || 0)}
                               disabled={selectedMatch.is_finalized}
-                              className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                              className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-2 py-1 text-white focus:border-[#29d39c]"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-slate-400 mb-0.5">Placement</label>
+                            <label className="block text-[#a8b4ca] mb-0.5">Placement</label>
                             <select
                               value={cur.placement}
                               onChange={(e) => updateCur('placement', parseInt(e.target.value) || 12)}
                               disabled={selectedMatch.is_finalized}
-                              className="w-full bg-slate-900 border border-slate-700 rounded px-1 py-1 text-white"
+                              className="w-full bg-[#03122f] border border-[#17305e] rounded-none px-1 py-1 text-white focus:border-[#29d39c]"
                             >
                               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((p) => (
                                 <option key={p} value={p}>
@@ -1177,7 +1177,7 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                           </div>
 
                           <div>
-                            <label className="block text-slate-400 mb-0.5">MVP</label>
+                            <label className="block text-[#a8b4ca] mb-0.5">MVP</label>
                             <input
                               type="checkbox"
                               checked={cur.is_mvp}
@@ -1188,7 +1188,7 @@ export const FreeFireFantasyView: React.FC<FreeFireFantasyViewProps> = ({
                           </div>
 
                           <div>
-                            <label className="block text-slate-400 mb-0.5">IGL (2x)</label>
+                            <label className="block text-[#a8b4ca] mb-0.5">IGL (2x)</label>
                             <input
                               type="checkbox"
                               checked={cur.is_igl}

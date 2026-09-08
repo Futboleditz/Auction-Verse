@@ -263,17 +263,17 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03122f]/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="bg-[#03122f] border border-[#17305e] rounded-none max-w-lg w-full overflow-hidden shadow-2xl relative">
         {/* Top Header */}
-        <div className="bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 p-5 border-b border-slate-800 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#03122f] via-slate-850 to-[#03122f] p-5 border-b border-[#17305e] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-none bg-[#29d39c]/10 border border-[#29d39c]/20 text-[#29d39c] flex items-center justify-center">
               <UserPlus className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-black text-slate-100 leading-tight">Join Fantasy League</h2>
-              <p className="text-[11px] text-slate-400">
+              <h2 className="text-[#f5f8ff] av-card-title">Join Fantasy League</h2>
+              <p className="text-[#a8b4ca] text-[13px] leading-6">
                 {step === 1 ? 'Enter your 6-character private invite code' : 'Set up your team profile'}
               </p>
             </div>
@@ -281,29 +281,29 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+            className="p-2 text-[#a8b4ca] hover:text-white bg-[#071a3a] hover:bg-[#0a1f45] rounded-none transition-colors cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Step Progress Bar */}
-        <div className="grid grid-cols-2 bg-slate-950 border-b border-slate-800 text-center text-xs font-bold">
+        <div className="grid grid-cols-2 bg-[#03122f] border-b border-[#17305e] text-center text-xs font-bold">
           <div
-            className={`py-2 flex items-center justify-center gap-1.5 border-r border-slate-800 transition-all ${
-              step === 1 ? 'text-amber-400 bg-amber-500/10 border-b-2 border-b-amber-500' : 'text-slate-500'
+            className={`py-2 flex items-center justify-center gap-1.5 border-r border-[#17305e] transition-all ${
+              step === 1 ? 'text-[#29d39c] bg-[#29d39c]/10 border-b-2 border-b-[#29d39c]' : 'text-[#8795b2]'
             }`}
           >
-            <span className="w-4 h-4 rounded-full bg-slate-800 text-[10px] flex items-center justify-center">1</span>
+            <span className="w-4 h-4 rounded-full bg-[#071a3a] text-[11px] flex items-center justify-center">1</span>
             <span>Verify Invite Code</span>
           </div>
 
           <div
             className={`py-2 flex items-center justify-center gap-1.5 transition-all ${
-              step === 2 ? 'text-amber-400 bg-amber-500/10 border-b-2 border-b-amber-500' : 'text-slate-500'
+              step === 2 ? 'text-[#29d39c] bg-[#29d39c]/10 border-b-2 border-b-[#29d39c]' : 'text-[#8795b2]'
             }`}
           >
-            <span className="w-4 h-4 rounded-full bg-slate-800 text-[10px] flex items-center justify-center">2</span>
+            <span className="w-4 h-4 rounded-full bg-[#071a3a] text-[11px] flex items-center justify-center">2</span>
             <span>Create Team</span>
           </div>
         </div>
@@ -312,18 +312,18 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
         <div className="p-5 sm:p-6 space-y-5">
           {/* Error Banner */}
           {errorMsg && (
-            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-2.5 animate-in fade-in">
+            <div className="p-3.5 rounded-none bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-2.5 animate-in fade-in">
               <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <span className="font-extrabold block">Notice</span>
-                <p className="text-red-200 leading-relaxed">{errorMsg}</p>
+                <span className="font-bold block">Notice</span>
+                <p className="text-red-200 text-[13px] leading-6">{errorMsg}</p>
                 {!user && (
                   <button
                     onClick={() => {
                       onClose();
                       onOpenAuthModal();
                     }}
-                    className="mt-1.5 underline font-extrabold text-amber-400 hover:text-amber-300"
+                    className="mt-1.5 underline font-bold text-[#29d39c] hover:text-[#29d39c] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                   >
                     Click here to Sign In / Register
                   </button>
@@ -334,7 +334,7 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
 
           {/* Success Banner */}
           {successMsg && (
-            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2.5 animate-in fade-in">
+            <div className="p-3.5 rounded-none bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2.5 animate-in fade-in">
               <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
               <span className="font-bold">{successMsg}</span>
             </div>
@@ -344,11 +344,11 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
           {step === 1 && (
             <form onSubmit={handleVerifyCode} className="space-y-4">
               <div className="space-y-2">
-                <label className="text-xs font-extrabold text-slate-200 block uppercase tracking-wider">
-                  Invite Code <span className="text-amber-400">*</span>
+                <label className="text-xs font-bold text-[#f5f8ff] block normal-case tracking-normal">
+                  Invite Code <span className="text-[#29d39c]">*</span>
                 </label>
                 <div className="relative">
-                  <Key className="w-5 h-5 text-amber-400 absolute left-3.5 top-3.5" />
+                  <Key className="w-5 h-5 text-[#29d39c] absolute left-3.5 top-3.5" />
                   <input
                     type="text"
                     required
@@ -356,21 +356,21 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
                     placeholder="e.g. VERSE2026"
-                    className="w-full bg-slate-950 text-amber-300 font-mono tracking-widest text-lg font-black pl-11 pr-4 py-3 rounded-2xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 uppercase placeholder:text-slate-600 placeholder:font-sans placeholder:tracking-normal placeholder:text-sm"
+                    className="w-full bg-[#03122f] text-[#29d39c] [font-family:var(--font-body)] tabular-nums tracking-normal text-lg font-bold pl-11 pr-4 py-3 rounded-none border border-[#17305e] focus:outline-none focus:ring-2 focus:ring-[#29d39c] normal-case placeholder:text-[#8795b2] placeholder:font-sans placeholder:tracking-normal placeholder:text-sm focus:border-[#29d39c]"
                   />
                 </div>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[#a8b4ca] text-[13px] leading-6">
                   Invite codes are 6-character private identifiers generated by league commissioners.
                 </p>
               </div>
 
               {!user && (
-                <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-300 flex items-center justify-between">
+                <div className="p-3 bg-[#29d39c]/10 border border-[#29d39c]/20 rounded-none text-xs text-[#29d39c] flex items-center justify-between">
                   <span>Sign in required to create team</span>
                   <button
                     type="button"
                     onClick={onOpenAuthModal}
-                    className="px-3 py-1 bg-amber-500 text-slate-950 rounded-lg font-black hover:bg-amber-400 text-[11px]"
+                    className="px-3 py-1 bg-[#29d39c] text-[#06253c] rounded-none font-bold hover:bg-[#29d39c] text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                   >
                     Sign In
                   </button>
@@ -381,7 +381,7 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs border border-slate-700 transition-colors min-h-[42px]"
+                  className="px-4 py-2.5 bg-[#071a3a] hover:bg-[#0a1f45] text-[#a8b4ca] font-bold rounded-none text-xs border border-[#17305e] transition-colors min-h-[42px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                 >
                   Cancel
                 </button>
@@ -389,11 +389,11 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSearching || !inviteCode.trim()}
-                  className="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black py-2.5 px-5 rounded-xl shadow-lg shadow-amber-500/20 cursor-pointer disabled:opacity-50 transition-all text-xs flex items-center justify-center gap-2 min-h-[42px]"
+                  className="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-[#06253c] font-bold py-2.5 px-5 rounded-none shadow-lg shadow-[#29d39c]/20 cursor-pointer disabled:opacity-50 transition-all text-xs flex items-center justify-center gap-2 min-h-[42px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                 >
                   {isSearching ? (
                     <>
-                      <RefreshCw className="w-4 h-4 animate-spin text-slate-950" />
+                      <RefreshCw className="w-4 h-4 animate-spin text-[#06253c]" />
                       <span>Verifying Code...</span>
                     </>
                   ) : (
@@ -411,36 +411,36 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
           {step === 2 && foundLeague && (
             <form onSubmit={handleCreateTeamSubmit} className="space-y-4">
               {/* League Info Badge */}
-              <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+              <div className="p-3.5 rounded-none bg-[#03122f] border border-[#17305e] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                  <span className="text-[11px] font-bold normal-case px-2 py-0.5 rounded-none bg-[#29d39c]/10 text-[#29d39c] border border-[#29d39c]/20">
                     {foundLeague.sport}
                   </span>
-                  <span className="text-xs text-slate-400 font-medium">
-                    Joined: <strong className="text-amber-400 font-extrabold">{joinedTeamsCount} / {foundLeague.max_teams}</strong> Teams
+                  <span className="text-xs text-[#a8b4ca] font-medium">
+                    Joined: <strong className="text-[#29d39c] font-bold">{joinedTeamsCount} / {foundLeague.max_teams}</strong> Teams
                   </span>
                 </div>
-                <h3 className="text-sm font-black text-slate-100">{foundLeague.name}</h3>
-                <div className="grid grid-cols-3 gap-2 text-[10px] text-slate-400 pt-1 border-t border-slate-900">
+                <h3 className="text-[#f5f8ff] av-card-title">{foundLeague.name}</h3>
+                <div className="grid grid-cols-3 gap-2 text-[11px] text-[#a8b4ca] pt-1 border-t border-[#17305e]">
                   <div>
-                    Purse: <strong className="text-emerald-400 font-extrabold">${foundLeague.total_budget_per_team}M</strong>
+                    Purse: <strong className="text-emerald-400 font-bold">${foundLeague.total_budget_per_team}M</strong>
                   </div>
                   <div>
-                    Squad Limit: <strong className="text-slate-200 font-extrabold">{foundLeague.max_squad_size}</strong>
+                    Squad Limit: <strong className="text-[#f5f8ff] font-bold">{foundLeague.max_squad_size}</strong>
                   </div>
                   <div>
-                    Mode: <strong className="text-amber-400 font-extrabold">{foundLeague.auction_mode}</strong>
+                    Mode: <strong className="text-[#29d39c] font-bold">{foundLeague.auction_mode}</strong>
                   </div>
                 </div>
               </div>
 
               {/* Team Name Input */}
               <div className="space-y-1.5">
-                <label className="text-xs font-extrabold text-slate-200 block">
-                  Your Team Name <span className="text-amber-400">*</span>
+                <label className="text-xs font-bold text-[#f5f8ff] block">
+                  Your Team Name <span className="text-[#29d39c]">*</span>
                 </label>
                 <div className="relative">
-                  <Shield className="w-4 h-4 text-amber-400 absolute left-3.5 top-3.5" />
+                  <Shield className="w-4 h-4 text-[#29d39c] absolute left-3.5 top-3.5" />
                   <input
                     type="text"
                     required
@@ -448,7 +448,7 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
                     value={teamName}
                     onChange={(e) => setTeamName(e.target.value)}
                     placeholder="e.g. Royal Strikers XI"
-                    className="w-full bg-slate-950 text-slate-100 font-extrabold text-sm pl-10 pr-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 min-h-[44px]"
+                    className="w-full bg-[#03122f] text-[#f5f8ff] font-bold text-sm pl-10 pr-4 py-3 rounded-none border border-[#17305e] focus:outline-none focus:ring-2 focus:ring-[#29d39c] min-h-[44px] focus:border-[#29d39c]"
                   />
                 </div>
               </div>
@@ -456,13 +456,13 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
               {/* Preset Logo Selection */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-extrabold text-slate-200 block">
+                  <label className="text-xs font-bold text-[#f5f8ff] block">
                     Select Team Logo Preset
                   </label>
                   <button
                     type="button"
                     onClick={() => setUseCustomLogo(!useCustomLogo)}
-                    className="text-[11px] font-bold text-amber-400 hover:underline"
+                    className="text-[11px] font-bold text-[#29d39c] hover:underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                   >
                     {useCustomLogo ? 'Use Presets' : 'Custom Image URL'}
                   </button>
@@ -477,18 +477,18 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
                           key={logo.id}
                           type="button"
                           onClick={() => setSelectedLogo(logo.url)}
-                          className={`p-1.5 rounded-xl border transition-all flex flex-col items-center gap-1 cursor-pointer relative overflow-hidden ${
+                          className={`p-1.5 rounded-none border transition-all flex flex-col items-center gap-1 cursor-pointer relative overflow-hidden ${
                             isSelected
-                              ? 'bg-amber-500/10 border-amber-500 ring-2 ring-amber-500/30'
-                              : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                              ? 'bg-[#29d39c]/10 border-[#29d39c] ring-2 ring-[#29d39c]/30'
+                              : 'bg-[#03122f] border-[#17305e] hover:border-[#17305e]'
                           }`}
                         >
                           <img
                             src={logo.url}
                             alt={logo.name}
-                            className="w-10 h-10 rounded-lg object-cover"
+                            className="w-10 h-10 rounded-none object-cover"
                           />
-                          <span className="text-[9px] font-bold text-slate-300 truncate w-full text-center">
+                          <span className="text-[11px] font-bold text-[#a8b4ca] truncate w-full text-center">
                             {logo.name.split(' ')[0]}
                           </span>
                         </button>
@@ -501,7 +501,7 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
                     value={customLogoUrl}
                     onChange={(e) => setCustomLogoUrl(e.target.value)}
                     placeholder="https://example.com/logo.png"
-                    className="w-full bg-slate-950 text-slate-100 text-xs px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full bg-[#03122f] text-[#f5f8ff] text-xs px-3 py-2.5 rounded-none border border-[#17305e] focus:outline-none focus:ring-1 focus:ring-[#29d39c] focus:border-[#29d39c]"
                   />
                 )}
               </div>
@@ -511,7 +511,7 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs border border-slate-700 transition-colors min-h-[42px]"
+                  className="px-4 py-2.5 bg-[#071a3a] hover:bg-[#0a1f45] text-[#a8b4ca] font-bold rounded-none text-xs border border-[#17305e] transition-colors min-h-[42px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                 >
                   Back
                 </button>
@@ -519,11 +519,11 @@ export const JoinLeagueModal: React.FC<JoinLeagueModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting || !teamName.trim()}
-                  className="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black py-2.5 px-5 rounded-xl shadow-lg shadow-amber-500/20 cursor-pointer disabled:opacity-50 transition-all text-xs flex items-center justify-center gap-2 min-h-[42px]"
+                  className="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-[#06253c] font-bold py-2.5 px-5 rounded-none shadow-lg shadow-[#29d39c]/20 cursor-pointer disabled:opacity-50 transition-all text-xs flex items-center justify-center gap-2 min-h-[42px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
                 >
                   {isSubmitting ? (
                     <>
-                      <RefreshCw className="w-4 h-4 animate-spin text-slate-950" />
+                      <RefreshCw className="w-4 h-4 animate-spin text-[#06253c]" />
                       <span>Creating Team...</span>
                     </>
                   ) : (

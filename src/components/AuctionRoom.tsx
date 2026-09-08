@@ -481,19 +481,19 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
   }
 
   return (
-    <div className="mx-auto max-w-[1480px] space-y-4 text-[var(--text-primary)]">
-      <header className="border border-[var(--border)] bg-[var(--primary-bg)]">
+    <div className="mx-auto max-w-[1512px] space-y-6 text-[var(--text-primary)]">
+      <header className="av-panel">
         <div className="flex flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setCurrentTab('dashboard')}
-              className="grid h-9 w-9 shrink-0 place-items-center border border-[var(--border)] text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-white"
+              className="grid h-9 w-9 shrink-0 place-items-center border border-[var(--border)] text-[var(--text-secondary)] transition hover:border-[#29d39c] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"
               aria-label="Back to dashboard"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold normal-case tracking-normal">
                 <span className="text-[var(--text-muted)]">{sportName}</span>
                 <span className="text-[var(--text-muted)]">•</span>
                 <span className={session?.is_paused ? 'text-[var(--warning)]' : 'text-[var(--text-secondary)]'}>
@@ -505,23 +505,23 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                   </span>
                 )}
               </div>
-              <h1 className="mt-1 truncate text-lg font-semibold tracking-[-0.02em] sm:text-xl">
+              <h1 className="mt-1 truncate av-card-title">
                 {dbLeague?.name || activeLeague.name}
               </h1>
             </div>
           </div>
 
           <div className="grid grid-cols-3 border border-[var(--border)] bg-[var(--canvas)] sm:flex sm:items-stretch">
-            <div className="min-w-[108px] px-3 py-2.5 sm:min-w-[128px] sm:border-r sm:border-[var(--border)]">
-              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Pool left</div>
+            <div className="min-w-0 px-3 py-2.5 sm:min-w-[128px] sm:border-r sm:border-[var(--border)]">
+              <div className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">Pool left</div>
               <div className="mt-1 text-sm font-semibold tabular-nums">{poolRemaining} / {poolTotal}</div>
             </div>
-            <div className="min-w-[108px] border-x border-[var(--border)] px-3 py-2.5 sm:min-w-[128px] sm:border-l-0">
-              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Teams</div>
+            <div className="min-w-0 border-x border-[var(--border)] px-3 py-2.5 sm:min-w-[128px] sm:border-l-0">
+              <div className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">Teams</div>
               <div className="mt-1 text-sm font-semibold tabular-nums">{teams.length}</div>
             </div>
-            <div className="min-w-[108px] px-3 py-2.5 sm:min-w-[128px]">
-              <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Progress</div>
+            <div className="min-w-0 px-3 py-2.5 sm:min-w-[128px]">
+              <div className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">Progress</div>
               <div className="mt-1 text-sm font-semibold tabular-nums">{auctionProgress}%</div>
             </div>
           </div>
@@ -535,7 +535,7 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
         <div className="flex items-start gap-3 border border-red-500/25 bg-red-500/[0.05] p-3 text-xs text-red-300">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span className="flex-1">{errorMsg}</span>
-          <button onClick={() => setErrorMsg(null)} className="text-red-300/70 hover:text-red-200"><X className="h-4 w-4" /></button>
+          <button onClick={() => setErrorMsg(null)} className="text-red-300/70 hover:text-red-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"><X className="h-4 w-4" /></button>
         </div>
       )}
 
@@ -543,18 +543,18 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
         <div className="flex items-start gap-3 border border-emerald-500/25 bg-emerald-500/[0.05] p-3 text-xs text-emerald-300">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span className="flex-1">{successMsg}</span>
-          <button onClick={() => setSuccessMsg(null)} className="text-emerald-300/70 hover:text-emerald-200"><X className="h-4 w-4" /></button>
+          <button onClick={() => setSuccessMsg(null)} className="text-emerald-300/70 hover:text-emerald-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]"><X className="h-4 w-4" /></button>
         </div>
       )}
 
       {showCompleteModal && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md border border-[var(--border-strong)] bg-[var(--primary-bg)] p-5 shadow-2xl">
-            <h3 className="text-base font-semibold">End auction?</h3>
-            <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
+            <h3 className="av-card-title">End auction?</h3>
+            <p className="mt-2 text-[var(--text-secondary)] text-[13px] leading-6">
               This ends bidding and moves everyone to Captain & Vice-Captain selection before the league becomes Season Active.
             </p>
-            {completeValidationErr && <p className="mt-3 text-xs text-red-400">{completeValidationErr}</p>}
+            {completeValidationErr && <p className="mt-3 text-red-400 text-[13px] leading-6">{completeValidationErr}</p>}
             <div className="mt-5 flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setShowCompleteModal(false)}>Cancel</Button>
               <Button onClick={handleConfirmCompleteAuction} disabled={isSubmitting}>End Auction</Button>
@@ -566,8 +566,8 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
       {editingTeam && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm border border-[var(--border-strong)] bg-[var(--primary-bg)] p-5 shadow-2xl">
-            <h3 className="text-base font-semibold">Edit team purse</h3>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">{editingTeam.team_name}</p>
+            <h3 className="av-card-title">Edit team purse</h3>
+            <p className="mt-1 text-[var(--text-muted)] text-[13px] leading-6">{editingTeam.team_name}</p>
             <label className="mt-4 block text-xs text-[var(--text-secondary)]">
               Remaining purse (CR)
               <input
@@ -577,7 +577,7 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                 step="0.5"
                 value={purseInput}
                 onChange={(e) => setPurseInput(e.target.value)}
-                className="mt-2 w-full border border-[var(--border)] bg-[var(--canvas)] px-3 py-2.5 text-sm text-white outline-none focus:border-[var(--border-strong)]"
+                className="mt-2 w-full border border-[var(--border)] bg-[var(--canvas)] px-3 py-2.5 text-sm text-white outline-none focus:border-[var(--border-strong)] focus:border-[#29d39c]"
               />
             </label>
             <div className="mt-5 flex justify-end gap-2">
@@ -591,8 +591,8 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
       {revertingMember && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm border border-[var(--border-strong)] bg-[var(--primary-bg)] p-5 shadow-2xl">
-            <h3 className="text-base font-semibold">Revert to unsold?</h3>
-            <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
+            <h3 className="av-card-title">Revert to unsold?</h3>
+            <p className="mt-2 text-[var(--text-secondary)] text-[13px] leading-6">
               {revertingMember.player_name || 'This player'} will be removed from the team and {Number(revertingMember.acquired_price || 0).toFixed(1)} CR will be refunded.
             </p>
             <div className="mt-5 flex justify-end gap-2">
@@ -604,18 +604,18 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
       )}
 
       <main className="space-y-4">
-        <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+        <section className="av-panel">
           <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
             <div className="flex items-center gap-2">
               <Gavel className="h-4 w-4 text-[var(--text-secondary)]" />
               <span className="text-xs font-semibold">Current player</span>
             </div>
             {session?.is_paused ? (
-              <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--warning)]">Paused</span>
+              <span className="text-[11px] font-semibold normal-case tracking-normal text-[var(--warning)]">Paused</span>
             ) : (
               <div className="flex items-center gap-2">
                 <Clock className={`h-4 w-4 ${remainingSeconds <= 3 ? 'text-[var(--critical)]' : 'text-[var(--text-muted)]'}`} />
-                <span className={`font-mono text-lg font-semibold tabular-nums ${remainingSeconds <= 3 ? 'text-[var(--critical)]' : 'text-white'}`}>
+                <span className={`[font-family:var(--font-body)] tabular-nums text-lg font-semibold tabular-nums ${remainingSeconds <= 3 ? 'text-[var(--critical)]' : 'text-white'}`}>
                   {String(remainingSeconds).padStart(2, '0')}s
                 </span>
               </div>
@@ -635,20 +635,20 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                   )}
                 </div>
                 <div className="mt-4 text-center lg:text-left">
-                  <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{currentPlayer.role}</div>
-                  <h2 className="mt-1 text-xl font-semibold tracking-[-0.025em]">{currentPlayer.name}</h2>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">{currentPlayer.football_teams?.name || currentPlayer.real_team || 'Tournament player'}</p>
+                  <div className="text-[11px] font-semibold normal-case tracking-normal text-[var(--text-muted)]">{currentPlayer.role}</div>
+                  <h2 className="mt-1 av-card-title">{currentPlayer.name}</h2>
+                  <p className="mt-1 text-[var(--text-secondary)] text-[13px] leading-6">{currentPlayer.football_teams?.name || currentPlayer.real_team || 'Tournament player'}</p>
                 </div>
               </div>
 
               <div className="p-5 sm:p-6">
                 <div className="grid grid-cols-2 gap-px border border-[var(--border)] bg-[var(--border)]">
                   <div className="bg-[var(--canvas)] p-4">
-                    <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Current bid</div>
+                    <div className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">Current bid</div>
                     <div className="mt-1 text-3xl font-semibold tracking-[-0.03em] tabular-nums">{currentBid} {terms.currencyUnit}</div>
                   </div>
                   <div className="bg-[var(--canvas)] p-4">
-                    <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Leading team</div>
+                    <div className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">Leading team</div>
                     <div className={`mt-1 truncate text-sm font-semibold ${isMyBidHighest ? 'text-[var(--accent)]' : ''}`}>
                       {highestBidderTeam ? `${highestBidderTeam.team_name}${isMyBidHighest ? ' · You' : ''}` : 'No bids yet'}
                     </div>
@@ -659,8 +659,8 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                   <div className="mt-5 space-y-4">
                     <div>
                       <div className="mb-2 flex items-center justify-between">
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Quick bid</span>
-                        <span className="text-[10px] text-[var(--text-muted)]">Min +{minIncrement} {terms.currencyUnit}</span>
+                        <span className="text-[11px] font-semibold normal-case tracking-normal text-[var(--text-muted)]">Quick bid</span>
+                        <span className="text-[11px] text-[var(--text-muted)]">Min +{minIncrement} {terms.currencyUnit}</span>
                       </div>
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                         {[0, 1, 2, 3].map((offset) => {
@@ -675,15 +675,15 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                     </div>
 
                     <form onSubmit={handleCustomBidForm} className="grid grid-cols-[40px_minmax(0,1fr)_40px_auto] gap-2">
-                      <button type="button" onClick={() => setCustomBidInput(Math.max(minNextBid, parseFloat(customBidInput || String(minNextBid)) - minIncrement).toString())} className="border border-[var(--border)] bg-[var(--canvas)] text-sm text-[var(--text-secondary)] hover:text-white">−</button>
-                      <input type="number" step={minIncrement} value={customBidInput || minNextBid} onChange={(e) => setCustomBidInput(e.target.value)} className="min-w-0 border border-[var(--border)] bg-[var(--canvas)] px-3 text-center text-sm font-semibold text-white outline-none focus:border-[var(--border-strong)]" />
-                      <button type="button" onClick={() => setCustomBidInput((parseFloat(customBidInput || String(minNextBid)) + minIncrement).toString())} className="border border-[var(--border)] bg-[var(--canvas)] text-sm text-[var(--text-secondary)] hover:text-white">+</button>
+                      <button type="button" onClick={() => setCustomBidInput(Math.max(minNextBid, parseFloat(customBidInput || String(minNextBid)) - minIncrement).toString())} className="border border-[var(--border)] bg-[var(--canvas)] text-sm text-[var(--text-secondary)] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">−</button>
+                      <input type="number" step={minIncrement} value={customBidInput || minNextBid} onChange={(e) => setCustomBidInput(e.target.value)} className="min-w-0 border border-[var(--border)] bg-[var(--canvas)] px-3 text-center text-sm font-semibold text-white outline-none focus:border-[var(--border-strong)] focus:border-[#29d39c]" />
+                      <button type="button" onClick={() => setCustomBidInput((parseFloat(customBidInput || String(minNextBid)) + minIncrement).toString())} className="border border-[var(--border)] bg-[var(--canvas)] text-sm text-[var(--text-secondary)] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">+</button>
                       <Button type="submit" size="sm" disabled={!canPlaceBid}>Place Bid</Button>
                     </form>
 
-                    {!userHasTeam && <p className="text-xs text-[var(--text-muted)]">Join with a team to place bids.</p>}
-                    {userHasTeam && !userBudgetOk && <p className="text-xs text-[var(--critical)]">Your remaining budget is below the next valid bid.</p>}
-                    {userHasTeam && !userSquadSpaceOk && <p className="text-xs text-[var(--critical)]">Your squad is full.</p>}
+                    {!userHasTeam && <p className="text-[var(--text-muted)] text-[13px] leading-6">Join with a team to place bids.</p>}
+                    {userHasTeam && !userBudgetOk && <p className="text-[var(--critical)] text-[13px] leading-6">Your remaining budget is below the next valid bid.</p>}
+                    {userHasTeam && !userSquadSpaceOk && <p className="text-[var(--critical)] text-[13px] leading-6">Your squad is full.</p>}
                   </div>
                 )}
               </div>
@@ -691,13 +691,13 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
           )}
         </section>
 
-        <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+        <section className="av-panel">
           <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
             <div>
               <div className="text-xs font-semibold">Upcoming 4 Players</div>
-              <div className="mt-0.5 text-[10px] text-[var(--text-muted)]">Persisted auction queue</div>
+              <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">Persisted auction queue</div>
             </div>
-            <span className="text-[10px] text-[var(--text-muted)]">{upcomingPlayers.length}/4</span>
+            <span className="text-[11px] text-[var(--text-muted)]">{upcomingPlayers.length}/4</span>
           </div>
           {upcomingPlayers.length === 0 ? (
             <div className="px-4 py-8 text-center text-xs text-[var(--text-muted)]">No upcoming players in the queue.</div>
@@ -707,13 +707,13 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                 <div key={player.id} className="flex min-w-0 items-center gap-3 bg-[var(--primary-bg)] p-3">
                   <div className="relative h-12 w-12 shrink-0 overflow-hidden border border-[var(--border)] bg-[var(--canvas)]">
                     {player.photo_url ? <img src={player.photo_url} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center text-xs font-semibold text-[var(--text-muted)]">{player.name.slice(0, 2).toUpperCase()}</div>}
-                    <span className="absolute left-0 top-0 bg-black/75 px-1 text-[8px] text-white">{index + 1}</span>
+                    <span className="absolute left-0 top-0 bg-black/75 px-1 text-[11px] text-white">{index + 1}</span>
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-xs font-semibold text-white">{player.name}</div>
-                    <div className="mt-0.5 truncate text-[9px] text-[var(--text-muted)]">{player.role} · {player.real_team}</div>
+                    <div className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">{player.role} · {player.real_team}</div>
                   </div>
-                  <span className="shrink-0 text-[10px] font-semibold text-[var(--accent)]">{player.base_price} CR</span>
+                  <span className="shrink-0 text-[11px] font-semibold text-[var(--accent)]">{player.base_price} CR</span>
                 </div>
               ))}
             </div>
@@ -727,7 +727,7 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                 <Shield className="h-4 w-4 text-[var(--text-secondary)]" />
                 <span className="text-xs font-semibold">Host controls</span>
               </div>
-              <span className="text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Commissioner only</span>
+              <span className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">Commissioner only</span>
             </div>
 
             <div className="p-4 sm:p-5">
@@ -735,14 +735,14 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                 <div className="mb-4 grid gap-3 border border-[var(--border)] bg-[var(--canvas)] p-3 sm:grid-cols-2">
                   <label className="text-xs text-[var(--text-secondary)]">
                     <span className="mb-1.5 block">Winning team</span>
-                    <select value={manualWinnerTeamId} onChange={(e) => setManualWinnerTeamId(e.target.value)} className="w-full border border-[var(--border)] bg-[var(--primary-bg)] px-3 py-2.5 text-xs text-white outline-none">
+                    <select value={manualWinnerTeamId} onChange={(e) => setManualWinnerTeamId(e.target.value)} className="w-full border border-[var(--border)] bg-[var(--primary-bg)] px-3 py-2.5 text-xs text-white outline-none focus:border-[#29d39c]">
                       <option value="">Select team</option>
                       {teams.map((team) => <option key={team.id} value={team.id}>{team.team_name}</option>)}
                     </select>
                   </label>
                   <label className="text-xs text-[var(--text-secondary)]">
                     <span className="mb-1.5 block">Final price</span>
-                    <input type="number" step="0.5" value={manualPriceInput} onChange={(e) => setManualPriceInput(e.target.value)} placeholder="0.0" className="w-full border border-[var(--border)] bg-[var(--primary-bg)] px-3 py-2.5 text-xs text-white outline-none" />
+                    <input type="number" step="0.5" value={manualPriceInput} onChange={(e) => setManualPriceInput(e.target.value)} placeholder="0.0" className="w-full border border-[var(--border)] bg-[var(--primary-bg)] px-3 py-2.5 text-xs text-white outline-none focus:border-[#29d39c]" />
                   </label>
                 </div>
               )}
@@ -758,13 +758,13 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
           </section>
         )}
 
-        <section className="border border-[var(--border)] bg-[var(--primary-bg)]">
+        <section className="av-panel">
           <div className="flex flex-col gap-1 border-b border-[var(--border)] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-[var(--text-secondary)]" />
               <span className="text-xs font-semibold">Team squads</span>
             </div>
-            <span className="text-[10px] text-[var(--text-muted)]">Purchased players update live</span>
+            <span className="text-[11px] text-[var(--text-muted)]">Purchased players update live</span>
           </div>
 
           <div className="grid grid-cols-1 gap-px bg-[var(--border)] md:grid-cols-2">
@@ -776,20 +776,20 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold text-white">{team.team_name}</div>
-                        <div className="mt-1 truncate text-[10px] text-[var(--text-muted)]">@{team.manager_username || 'manager'}</div>
+                        <div className="mt-1 truncate text-[11px] text-[var(--text-muted)]">@{team.manager_username || 'manager'}</div>
                       </div>
                       <div className="flex shrink-0 items-start gap-2">
                         <div className="text-right">
-                          <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--text-muted)]">Budget</div>
+                          <div className="text-[11px] normal-case tracking-normal text-[var(--text-muted)]">Budget</div>
                           <div className="mt-1 text-sm font-semibold tabular-nums">{Number(team.remaining_budget || 0).toFixed(1)} CR</div>
                         </div>
                         {isCommissioner && (
                           <div className="relative">
-                            <button aria-label={`Actions for ${team.team_name}`} onClick={() => setOpenMenu(openMenu === `team-${team.id}` ? null : `team-${team.id}`)} className="grid h-8 w-8 place-items-center border border-transparent text-[var(--text-muted)] hover:border-[var(--border)] hover:text-white">
+                            <button aria-label={`Actions for ${team.team_name}`} onClick={() => setOpenMenu(openMenu === `team-${team.id}` ? null : `team-${team.id}`)} className="grid h-8 w-8 place-items-center border border-transparent text-[var(--text-muted)] hover:border-[var(--border)] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">
                               <MoreVertical className="h-4 w-4" />
                             </button>
                             {openMenu === `team-${team.id}` && (
-                              <button className="absolute right-0 top-full z-30 mt-1 w-32 border border-[var(--border)] bg-[var(--primary-bg)] p-2 text-left text-xs font-semibold shadow-xl hover:text-[var(--accent)]" onClick={() => { setEditingTeam(team); setPurseInput(String(team.remaining_budget)); setOpenMenu(null); }}>
+                              <button className="absolute right-0 top-full z-30 mt-1 w-32 border border-[var(--border)] bg-[var(--primary-bg)] p-2 text-left text-xs font-semibold shadow-xl hover:text-[var(--accent)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]" onClick={() => { setEditingTeam(team); setPurseInput(String(team.remaining_budget)); setOpenMenu(null); }}>
                                 Edit Purse
                               </button>
                             )}
@@ -797,7 +797,7 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                         )}
                       </div>
                     </div>
-                    <div className="mt-3 flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+                    <div className="mt-3 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
                       <span>{squad.length} / {maxSquadSize} players</span>
                       <span>{Math.max(0, maxSquadSize - squad.length)} slots left</span>
                     </div>
@@ -810,21 +810,21 @@ export const AuctionRoom: React.FC<AuctionRoomProps> = ({
                       {squad.map((member, index) => (
                         <div key={member.id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
                           <div className="flex min-w-0 items-center gap-3">
-                            <span className="w-5 shrink-0 text-right font-mono text-[9px] text-[var(--text-muted)]">{index + 1}</span>
+                            <span className="w-5 shrink-0 text-right [font-family:var(--font-body)] tabular-nums text-[11px] text-[var(--text-muted)]">{index + 1}</span>
                             <div className="min-w-0">
                               <div className="truncate text-xs font-medium text-white">{member.player_name || 'Player'}</div>
-                              <div className="mt-0.5 truncate text-[9px] uppercase tracking-[0.08em] text-[var(--text-muted)]">{member.player_role || 'Player'}</div>
+                              <div className="mt-0.5 truncate text-[11px] normal-case tracking-normal text-[var(--text-muted)]">{member.player_role || 'Player'}</div>
                             </div>
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
                             <div className="text-xs font-semibold tabular-nums">{Number(member.acquired_price || 0).toFixed(1)} CR</div>
                             {isCommissioner && (
                               <div className="relative">
-                                <button aria-label={`Actions for ${member.player_name || 'player'}`} onClick={() => setOpenMenu(openMenu === `player-${member.id}` ? null : `player-${member.id}`)} className="grid h-7 w-7 place-items-center text-[var(--text-muted)] hover:text-white">
+                                <button aria-label={`Actions for ${member.player_name || 'player'}`} onClick={() => setOpenMenu(openMenu === `player-${member.id}` ? null : `player-${member.id}`)} className="grid h-7 w-7 place-items-center text-[var(--text-muted)] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]">
                                   <MoreVertical className="h-4 w-4" />
                                 </button>
                                 {openMenu === `player-${member.id}` && (
-                                  <button className="absolute right-0 top-full z-30 mt-1 w-40 border border-[var(--border)] bg-[var(--primary-bg)] p-2 text-left text-xs font-semibold text-[var(--critical)] shadow-xl" onClick={() => { setRevertingMember(member); setOpenMenu(null); }}>
+                                  <button className="absolute right-0 top-full z-30 mt-1 w-40 border border-[var(--border)] bg-[var(--primary-bg)] p-2 text-left text-xs font-semibold text-[var(--critical)] shadow-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#29d39c]" onClick={() => { setRevertingMember(member); setOpenMenu(null); }}>
                                     Revert to Unsold
                                   </button>
                                 )}

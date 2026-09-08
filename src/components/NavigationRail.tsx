@@ -16,14 +16,14 @@ const NavItem = ({ icon, label, active, onClick }: NavItemProps) => (
     }`}
   >
     <div className="w-6 h-6">{icon}</div>
-    <span className="text-[10px] font-bold uppercase tracking-wider">{label}</span>
+    <span className="text-[11px] font-bold normal-case tracking-normal">{label}</span>
   </button>
 );
 
 export const NavigationRail = ({ currentTab, onTabChange }: { currentTab: string, onTabChange: (tab: string) => void }) => {
   return (
     <nav className="fixed left-0 top-0 h-screen w-20 bg-[var(--primary-bg)] border-r border-[var(--border)] flex flex-col items-center py-6 gap-2">
-      <div className="mb-8 font-black text-xs text-[var(--accent)]">AV</div>
+      <div className="mb-8 font-bold text-xs text-[var(--accent)]">AV</div>
       <NavItem icon={<LayoutDashboard />} label="Home" active={currentTab === 'dashboard'} onClick={() => onTabChange('dashboard')} />
       <NavItem icon={<Gavel />} label="Auction" active={currentTab === 'auction'} onClick={() => onTabChange('auction')} />
       <NavItem icon={<FileText />} label="Draft" active={currentTab === 'draft'} onClick={() => onTabChange('draft')} />
