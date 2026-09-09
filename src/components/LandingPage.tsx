@@ -46,10 +46,21 @@ const WhyCard = ({ title, copy }: { title: string; copy: string }) => (
   </article>
 );
 
+const CompetitionCard = ({ href, shortName, title, copy }: { href: string; shortName: string; title: string; copy: string }) => (
+  <a href={href} className="group flex min-h-[230px] flex-col justify-between rounded-[16px] border border-[#193066] bg-[linear-gradient(180deg,#0A1A41_0%,#091736_100%)] p-6 text-left shadow-[0_8px_6px_rgba(0,0,0,.12)] hover:border-[#70D2AF] hover:text-[#F4F6FB]">
+    <div>
+      <span className="inline-flex rounded-full border border-[#334F90] px-3 py-1 font-['Outfit'] text-[13px] font-semibold tracking-[.12em] text-[#70D2AF]">{shortName}</span>
+      <h3 className="mt-5 font-['Outfit'] text-[26px] font-semibold text-[#F4F6FB]">{title}</h3>
+      <p className="mt-3 font-['Quicksand'] text-[15px] leading-[1.8] text-[#D6DEF0]">{copy}</p>
+    </div>
+    <span className="mt-6 inline-flex items-center gap-2 font-['Outfit'] text-[15px] font-medium text-[#9DE1C8]">View competition <Arrow /></span>
+  </a>
+);
+
 const faqs = [
   { question: 'Is AuctionVerse free to use?', answer: 'Ordinary league participation has no entry fee. You can create or join a private league and compete with your friends. Any optional paid features will show their price and what is included before purchase.' },
   { question: 'Do all my friends need to download an app?', answer: 'No. AuctionVerse works in a web browser on your phone, tablet or computer. Your friends can open the website, sign in and join using the invite code shared by the commissioner.' },
-  { question: 'What sports/tournaments can I create a league for?', answer: 'AuctionVerse supports Football, Cricket, BGMI and Free Fire. The tournaments available for your chosen sport are shown during league creation. Player pools and available formats depend on the tournament.' },
+  { question: 'What sports/tournaments can I create a league for?', answer: 'AuctionVerse supports Football, Cricket, BGMI and Free Fire. For football, the publicly supported competitions currently include the English Premier League (EPL), La Liga and the UEFA Champions League (UCL). The tournaments available for your chosen sport are shown during league creation.' },
   { question: 'How does live scoring work?', answer: 'Fantasy points are calculated from match statistics using your league’s scoring rules. Standings update when the relevant match data is synced. Updates can be delayed, and points may change if a data provider corrects its statistics. Check your league’s Rules page for the scoring breakdown.' },
   { question: 'Can I set custom rules for my league?', answer: 'Yes. Commissioners can configure the options offered during league setup and in Commissioner Settings, such as budget, squad size and auction or draft format. Available settings depend on the sport and league stage; some options are locked once play has started.' },
 ];
@@ -64,6 +75,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal }) => 
         <nav aria-label="Main navigation" className="hidden items-center gap-6 xl:flex">
           <div className="flex items-center gap-6 font-['Outfit'] text-[16px] font-medium tracking-[1.6px] text-white">
             <a href="#home">Home</a>
+            <a href="#competitions">Competitions</a>
             <a href="#how">How it works</a>
             <a href="#why">Why auctionverse</a>
             <a href="#faqs">FAQS</a>
@@ -72,9 +84,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal }) => 
         </nav>
         <button type="button" onClick={onOpenAuthModal} className="rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#0E6D4A_100%)] px-4 py-3 font-['Outfit'] text-[14px] font-medium text-white xl:hidden">Sign-up</button>
       </div>
-      <nav aria-label="Section navigation" className="grid grid-cols-3 gap-2 border-t border-[#193066] px-4 py-2 text-center font-['Outfit'] text-sm xl:hidden">
+      <nav aria-label="Section navigation" className="grid grid-cols-4 gap-2 border-t border-[#193066] px-2 py-2 text-center font-['Outfit'] text-[12px] sm:text-sm xl:hidden">
+        <a href="#competitions" className="rounded-lg px-1 py-3">Competitions</a>
         <a href="#how" className="rounded-lg px-1 py-3">How it works</a>
-        <a href="#why" className="rounded-lg px-1 py-3">Why AuctionVerse</a>
+        <a href="#why" className="rounded-lg px-1 py-3">Why us</a>
         <a href="#faqs" className="rounded-lg px-1 py-3">FAQs</a>
       </nav>
     </header>
@@ -89,6 +102,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal }) => 
               Fantasy <span className="text-[#70D2AF]">Sports Auctions</span> With <span className="text-[#22B882]">Your Squad</span>
             </h1>
             <p className="mt-[26px] font-['Quicksand'] text-[16px] leading-[1.8] sm:text-[20px]">Create private leagues, run live player auctions or snake drafts, build your dream squad, and battle your friends for the top spot on the leaderboard.</p>
+            <p className="mt-5 font-['Outfit'] text-[15px] font-medium tracking-[.04em] text-[#9DE1C8] sm:text-[17px]">Football competitions: English Premier League (EPL) · La Liga · UEFA Champions League (UCL)</p>
           </div>
           <div className="flex flex-col gap-6 sm:flex-row">
             <button type="button" onClick={onOpenAuthModal} className="flex items-center justify-center gap-3 rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#094832_100%)] px-5 py-4 font-['Outfit'] text-[20px] font-medium text-[#FAFAFA]">Create Your League <Arrow /></button>
@@ -106,6 +120,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal }) => 
             <p className="font-['Outfit'] text-[20px] font-medium leading-normal text-[#D6DEF0]">{a}<br />{b}</p>
           </div>
         ))}
+      </div>
+    </section>
+
+    <section id="competitions" className="bg-[#06122F] px-5 py-20 sm:px-10 xl:px-20">
+      <div className="mx-auto max-w-[1192px] text-center">
+        <SectionBadge>Football Competitions</SectionBadge>
+        <h2 className="mt-5 font-['Outfit'] text-[32px] font-semibold sm:text-[40px]">Play AuctionVerse Across Major Football Competitions</h2>
+        <p className="mx-auto mt-[26px] max-w-[860px] font-['Quicksand'] text-[16px] leading-[1.8] text-[#D6DEF0]">AuctionVerse publicly supports fantasy auction and draft leagues for the English Premier League, La Liga and the UEFA Champions League. Choose a competition, create a private league and build your squad with friends.</p>
+        <div className="mt-[55px] grid gap-6 md:grid-cols-3">
+          <CompetitionCard href="/football/premier-league/" shortName="EPL" title="English Premier League" copy="Create a private Premier League fantasy auction or draft league and compete with your friends across the season." />
+          <CompetitionCard href="/football/la-liga/" shortName="LA LIGA" title="La Liga" copy="Run a La Liga fantasy league with player auctions or drafts, squads, scoring and league standings." />
+          <CompetitionCard href="/football/champions-league/" shortName="UCL" title="UEFA Champions League" copy="Build a Champions League fantasy squad with your friends and follow the competition through your private league." />
+        </div>
+        <a href="/football/" className="mt-10 inline-flex items-center gap-3 rounded-[8px] border-2 border-[#70D2AF] px-5 py-4 font-['Outfit'] text-[18px] font-medium text-[#70D2AF]">Explore football competitions <Arrow /></a>
       </div>
     </section>
 
@@ -168,13 +196,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal }) => 
         <nav aria-label="Quick links">
           <h2 className="font-['Outfit'] text-[16px] font-medium tracking-[.15em] text-[#9DE1C8]">Quick links</h2>
           <div className="mt-4 flex flex-col items-start gap-1 font-['Outfit'] text-[16px]">
-            <a className="py-2" href="#home">Home</a><a className="py-2" href="#how">How it works</a><a className="py-2" href="#why">Why AuctionVerse</a><a className="py-2" href="#faqs">FAQs</a>
+            <a className="py-2" href="#home">Home</a><a className="py-2" href="#competitions">Football competitions</a><a className="py-2" href="#how">How it works</a><a className="py-2" href="#why">Why AuctionVerse</a><a className="py-2" href="#faqs">FAQs</a>
           </div>
         </nav>
         <nav aria-label="Help and policies">
           <h2 className="font-['Outfit'] text-[16px] font-medium tracking-[.15em] text-[#9DE1C8]">Help &amp; information</h2>
           <div className="mt-4 flex flex-col items-start gap-1 font-['Outfit'] text-[16px]">
-            <a className="py-2" href="/help/">Help center</a><a className="py-2" href="/support/">Contact support</a><a className="py-2" href="/privacy/">Privacy policy</a><a className="py-2" href="/terms/">Terms of service</a>
+            <a className="py-2" href="/football/">Supported football</a><a className="py-2" href="/help/">Help center</a><a className="py-2" href="/support/">Contact support</a><a className="py-2" href="/privacy/">Privacy policy</a><a className="py-2" href="/terms/">Terms of service</a>
           </div>
         </nav>
       </div>
