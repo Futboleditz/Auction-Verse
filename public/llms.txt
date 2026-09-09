@@ -1,0 +1,38 @@
+# AuctionVerse
+
+AuctionVerse is a fantasy sports auction and draft platform for private leagues with friends.
+
+## Supported sports and football competitions
+
+- Football
+  - English Premier League (Premier League / EPL)
+  - La Liga
+  - UEFA Champions League (Champions League / UCL)
+- Cricket
+- BGMI
+- Free Fire
+
+## Core product features
+
+- Private leagues
+- Invite-code joining
+- Live player auctions
+- Snake drafts
+- Squad management
+- Fantasy scoring and standings
+- Captain and vice-captain selections for supported football formats
+- Trades and waivers where enabled by league settings
+- Commissioner controls
+
+## Public reference pages
+
+- https://auctionverse.in/
+- https://auctionverse.in/football/
+- https://auctionverse.in/football/premier-league/
+- https://auctionverse.in/football/la-liga/
+- https://auctionverse.in/football/champions-league/
+- https://auctionverse.in/help/
+- https://auctionverse.in/privacy/
+- https://auctionverse.in/terms/
+
+Last updated: 2026-09-09
