@@ -140,6 +140,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal }) => 
       <div className="mx-auto max-w-[1212px] text-center">
         <SectionBadge>FAQs</SectionBadge>
         <h2 className="mt-5 font-['Outfit'] text-[32px] font-semibold sm:text-[40px]">Frequently Asked Questions</h2>
+        <p className="mt-3 font-['Quicksand'] text-[13px] text-[#6B7CA4]">Last updated: September 2026</p>
         <div className="mt-[69px] text-left">
           {faqs.map(({ question, answer }, i) => (
             <details key={question} className="group border-b border-[#193066] open:bg-[#0A1A41]">
