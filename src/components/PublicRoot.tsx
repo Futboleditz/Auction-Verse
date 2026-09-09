@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import App from '../App';
 import { LandingPage } from './LandingPage';
@@ -12,34 +12,34 @@ export const PublicRoot: React.FC = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [enteredApp, setEnteredApp] = useState(false);
 
+  const loginRequested = useRef(false);
+
   useEffect(() => {
     let mounted = true;
 
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (!mounted) return;
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
-      if (currentUser) {
-        const currentProfile = await ensureUserProfile(currentUser);
-        if (mounted && currentProfile) setProfile(currentProfile);
-      }
-      if (mounted) setAuthReady(true);
+    let receivedAuthEvent = false;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!mounted || receivedAuthEvent) return;
+      setUser(session?.user ?? null);
+      setAuthReady(true);
+    }).catch(() => {
+      if (mounted && !receivedAuthEvent) setAuthReady(true);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      const currentUser = session?.user ?? null;
+    // Session restoration and token refresh must not navigate away from the landing page.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
-      setUser(currentUser);
-      if (currentUser) {
-        const currentProfile = await ensureUserProfile(currentUser);
-        if (mounted && currentProfile) setProfile(currentProfile);
-        // A user who signs in from the landing page should enter the app immediately.
-        setEnteredApp(true);
-      } else {
+      receivedAuthEvent = true;
+      setUser(session?.user ?? null);
+      setAuthReady(true);
+      if (!session?.user) {
         setProfile(null);
         setEnteredApp(false);
+      } else if (event === 'SIGNED_IN' && loginRequested.current) {
+        loginRequested.current = false;
+        setIsAuthModalOpen(false);
+        setEnteredApp(true);
       }
-      setAuthReady(true);
     });
 
     return () => {
@@ -48,26 +48,40 @@ export const PublicRoot: React.FC = () => {
     };
   }, []);
 
-  if (!authReady) {
-    return <div className="min-h-screen bg-[#080A08]" aria-label="Loading AuctionVerse" />;
-  }
+  useEffect(() => {
+    let cancelled = false;
+    setProfile(null);
+    if (user) {
+      ensureUserProfile(user).then((currentProfile) => {
+        if (!cancelled && currentProfile) setProfile(currentProfile);
+      }).catch(() => {
+        // The app retries profile loading independently.
+      });
+    }
+    return () => { cancelled = true; };
+  }, [user]);
 
   if (user && enteredApp) return <App />;
 
   const handleEnter = () => {
+    if (!authReady) return;
     if (user) {
       setEnteredApp(true);
       return;
     }
+    loginRequested.current = true;
     setIsAuthModalOpen(true);
   };
 
   return (
     <>
-      <LandingPage onOpenAuthModal={handleEnter} />
+      <LandingPage onOpenAuthModal={handleEnter} isSignedIn={Boolean(user)} authReady={authReady} />
       <UserAuthModal
         isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
+        onClose={() => {
+          loginRequested.current = false;
+          setIsAuthModalOpen(false);
+        }}
         user={user}
         profile={profile}
         onProfileUpdated={(updatedProfile) => setProfile(updatedProfile)}

@@ -3,6 +3,8 @@ import { Trophy, Users, Gavel, Gamepad2 } from 'lucide-react';
 
 type LandingPageProps = {
   onOpenAuthModal: () => void;
+  isSignedIn?: boolean;
+  authReady?: boolean;
 };
 
 // Keep permanent brand assets on our own origin; Figma export URLs can expire.
@@ -65,11 +67,11 @@ const faqs = [
   { question: 'Can I set custom rules for my league?', answer: 'Yes. Commissioners can configure the options offered during league setup and in Commissioner Settings, such as budget, squad size and auction or draft format. Available settings depend on the sport and league stage; some options are locked once play has started.' },
 ];
 
-export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal }) => (
+export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal, isSignedIn = false, authReady = true }) => (
   <main className="min-h-screen bg-[#06122F] text-[#F4F6FB] [&_a]:transition-colors [&_a:hover]:text-[#9DE1C8] [&_button]:transition-colors [&_button:hover]:brightness-110">
     <header className="bg-[#06122F]">
       <div className="mx-auto flex h-[84px] max-w-[1512px] items-center justify-between px-5 sm:px-10">
-        <button type="button" onClick={onOpenAuthModal} className="shrink-0 py-2 text-left" aria-label="AuctionVerse">
+        <button type="button" onClick={onOpenAuthModal} disabled={!authReady} className="shrink-0 py-2 text-left" aria-label="AuctionVerse">
           <Logo />
         </button>
         <nav aria-label="Main navigation" className="hidden items-center gap-6 xl:flex">
@@ -80,9 +82,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal }) => 
             <a href="#why">Why auctionverse</a>
             <a href="#faqs">FAQS</a>
           </div>
-          <button type="button" onClick={onOpenAuthModal} className="rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#0E6D4A_100%)] px-5 py-4 font-['Outfit'] text-[20px] font-medium text-[#FAFAFA]">Sign-up Now</button>
+          <button type="button" onClick={onOpenAuthModal} disabled={!authReady} className="rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#0E6D4A_100%)] px-5 py-4 font-['Outfit'] text-[20px] font-medium text-[#FAFAFA]">{!authReady ? 'Checking session…' : isSignedIn ? 'Go to Dashboard' : 'Sign-up Now'}</button>
         </nav>
-        <button type="button" onClick={onOpenAuthModal} className="rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#0E6D4A_100%)] px-4 py-3 font-['Outfit'] text-[14px] font-medium text-white xl:hidden">Sign-up</button>
+        <button type="button" onClick={onOpenAuthModal} disabled={!authReady} className="rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#0E6D4A_100%)] px-4 py-3 font-['Outfit'] text-[14px] font-medium text-white xl:hidden">{!authReady ? 'Loading…' : isSignedIn ? 'Dashboard' : 'Sign-up'}</button>
       </div>
       <nav aria-label="Section navigation" className="grid grid-cols-4 gap-2 border-t border-[#193066] px-2 py-2 text-center font-['Outfit'] text-[12px] sm:text-sm xl:hidden">
         <a href="#competitions" className="rounded-lg px-1 py-3">Competitions</a>
@@ -105,7 +107,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal }) => 
             <p className="mt-5 font-['Outfit'] text-[15px] font-medium tracking-[.04em] text-[#9DE1C8] sm:text-[17px]">Football competitions: English Premier League (EPL) · La Liga · UEFA Champions League (UCL)</p>
           </div>
           <div className="flex flex-col gap-6 sm:flex-row">
-            <button type="button" onClick={onOpenAuthModal} className="flex items-center justify-center gap-3 rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#094832_100%)] px-5 py-4 font-['Outfit'] text-[20px] font-medium text-[#FAFAFA]">Create Your League <Arrow /></button>
+            <button type="button" onClick={onOpenAuthModal} disabled={!authReady} className="flex items-center justify-center gap-3 rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#094832_100%)] px-5 py-4 font-['Outfit'] text-[20px] font-medium text-[#FAFAFA]">{!authReady ? 'Checking session…' : isSignedIn ? 'Go to Dashboard' : 'Create Your League'} <Arrow /></button>
             <a href="#how" className="flex items-center justify-center rounded-[8px] border-2 border-[#17B57C] px-5 py-4 font-['Outfit'] text-[20px] font-medium text-[#17B57C]">See How It Works</a>
           </div>
         </div>
