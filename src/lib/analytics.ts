@@ -5,14 +5,16 @@ type AnalyticsConsent = 'granted' | 'denied' | null;
 
 declare global {
   interface Window {
-    dataLayer?: unknown[][];
+    dataLayer?: unknown[];
   }
 }
 
-const gtag = (...args: unknown[]) => {
+function gtag(..._args: unknown[]) {
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push(args);
-};
+  // gtag.js expects an Arguments object, not a plain array.
+  // https://developers.google.com/tag-platform/gtagjs
+  window.dataLayer.push(arguments);
+}
 
 export function getAnalyticsConsent(): AnalyticsConsent {
   if (typeof window === 'undefined') return null;
