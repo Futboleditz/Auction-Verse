@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://auctionverse.in/</loc></url>
-  <url><loc>https://auctionverse.in/privacy/</loc></url>
-  <url><loc>https://auctionverse.in/terms/</loc></url>
+  <url><loc>https://auctionverse.in/</loc><lastmod>2026-09-09</lastmod></url>
+  <url><loc>https://auctionverse.in/privacy/</loc><lastmod>2026-09-09</lastmod></url>
+  <url><loc>https://auctionverse.in/terms/</loc><lastmod>2026-09-09</lastmod></url>
   <url><loc>https://auctionverse.in/cookie-policy/</loc></url>
   <url><loc>https://auctionverse.in/cookie-preferences/</loc></url>
   <url><loc>https://auctionverse.in/accessibility/</loc></url>
@@ -11,6 +11,6 @@
   <url><loc>https://auctionverse.in/responsible-disclosure/</loc></url>
   <url><loc>https://auctionverse.in/community-guidelines/</loc></url>
   <url><loc>https://auctionverse.in/disclaimer/</loc></url>
-  <url><loc>https://auctionverse.in/help/</loc></url>
+  <url><loc>https://auctionverse.in/help/</loc><lastmod>2026-09-09</lastmod></url>
   <url><loc>https://auctionverse.in/support/</loc></url>
 </urlset>
