@@ -1,5 +1,6 @@
 import React from 'react';
 import { Trophy, Users, Gavel, Gamepad2 } from 'lucide-react';
+import TestimonialsSection from './TestimonialsSection';
 
 type LandingPageProps = {
   onOpenAuthModal: () => void;
@@ -165,6 +166,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal, isSig
         </div>
       </div>
     </section>
+
+    <TestimonialsSection />
 
     <section id="faqs" className="bg-[#06122F] px-5 py-20 sm:px-10">
       <div className="mx-auto max-w-[1212px] text-center">
