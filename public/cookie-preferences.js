@@ -16,11 +16,13 @@
 
   necessary?.addEventListener('click', () => {
     localStorage.setItem(KEY, 'denied');
+    window.dispatchEvent(new Event('auctionverse:analytics-consent'));
     render();
   });
 
   allow?.addEventListener('click', () => {
     localStorage.setItem(KEY, 'granted');
+    window.dispatchEvent(new Event('auctionverse:analytics-consent'));
     render();
   });
 
