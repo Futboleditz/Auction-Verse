@@ -68,6 +68,37 @@ const faqs = [
   { question: 'Can I set custom rules for my league?', answer: 'Yes. Commissioners can configure the options offered during league setup and in Commissioner Settings, such as budget, squad size and auction or draft format. Available settings depend on the sport and league stage; some options are locked once play has started.' },
 ];
 
+const OpeningPreview = () => {
+  const [step, setStep] = React.useState(0);
+  const price = [10, 20, 25][step];
+  return (
+    <section aria-label="Practice bid" className="relative isolate overflow-hidden rounded-2xl border border-[#356082] bg-[#0a1c36] text-left shadow-[0_25px_75px_rgba(0,0,0,.35)]">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border border-[#7ef3bc]/35 bg-[#286b68]/40 shadow-[0_0_90px_#17b57c55]" />
+      <div className="relative p-5 sm:p-7">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-extrabold uppercase tracking-[.18em] text-[#95ebbe]">Practice lot</span>
+          <span className="rounded-full border border-white/20 px-2.5 py-1 text-xs font-semibold text-white/85">No sign-in</span>
+        </div>
+        <div className="mt-5 flex items-end justify-between gap-4 sm:mt-9">
+          <div>
+            <p className="text-[clamp(1.9rem,5vw,3.1rem)] font-black leading-none tracking-[-.06em] text-white">Rafa Costa</p>
+            <p className="mt-2 text-sm text-[#b3c8dd]">Striker · Fictional player</p>
+          </div>
+          <div aria-hidden="true" className="font-['Outfit'] text-[clamp(3rem,9vw,6rem)] font-black leading-[.79] tracking-[-.1em] text-[#90efbb]/65">09</div>
+        </div>
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/15 pt-4">
+          <div><div className="text-xs text-[#b3c8dd]">Current bid</div><strong className="text-2xl tabular-nums text-white">{price} <span className="text-sm font-semibold text-[#b3c8dd]">cr</span></strong></div>
+          <div className="text-right text-sm font-semibold text-[#95ebbe]" role="status">{step === 0 ? 'Opening price' : step === 1 ? 'Northside outbid you' : 'Sold to you'}</div>
+        </div>
+        <button type="button" onClick={() => setStep((value) => (value + 1) % 3)} className="mt-4 min-h-12 w-full rounded-lg bg-[#a1f3b9] px-4 py-3 text-sm font-extrabold text-[#0b251b] transition hover:bg-[#c1ffd1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+          {step === 0 ? 'Try a bid · 15 cr' : step === 1 ? 'Bid again · 25 cr' : 'Replay practice bid'}
+        </button>
+        <p className="mt-3 text-center text-xs text-[#a9bfd5]">Simulated bids. No real league or money involved.</p>
+      </div>
+    </section>
+  );
+};
+
 export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal, isSignedIn = false, authReady = true }) => (
   <main className="min-h-screen bg-[#06122F] text-[#F4F6FB] [&_a]:transition-colors [&_a:hover]:text-[#9DE1C8] [&_button]:transition-colors [&_button:hover]:brightness-110">
     <header className="bg-[#06122F]">
@@ -83,9 +114,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal, isSig
             <a href="#why">Why auctionverse</a>
             <a href="#faqs">FAQS</a>
           </div>
-          <button type="button" onClick={onOpenAuthModal} disabled={!authReady} className="rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#0E6D4A_100%)] px-5 py-4 font-['Outfit'] text-[20px] font-medium text-[#FAFAFA]">{!authReady ? 'Checking session…' : isSignedIn ? 'Go to Dashboard' : 'Sign-up Now'}</button>
+          <button type="button" onClick={onOpenAuthModal} disabled={!authReady} className="rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#0E6D4A_100%)] px-5 py-4 font-['Outfit'] text-[20px] font-medium text-[#FAFAFA]">{!authReady ? 'Checking session…' : isSignedIn ? 'Go to Dashboard' : 'Sign in'}</button>
         </nav>
-        <button type="button" onClick={onOpenAuthModal} disabled={!authReady} className="rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#0E6D4A_100%)] px-4 py-3 font-['Outfit'] text-[14px] font-medium text-white xl:hidden">{!authReady ? 'Loading…' : isSignedIn ? 'Dashboard' : 'Sign-up'}</button>
+        <button type="button" onClick={onOpenAuthModal} disabled={!authReady} className="rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#0E6D4A_100%)] px-4 py-3 font-['Outfit'] text-[14px] font-medium text-white xl:hidden">{!authReady ? 'Loading…' : isSignedIn ? 'Dashboard' : 'Sign in'}</button>
       </div>
       <nav aria-label="Section navigation" className="grid grid-cols-4 gap-2 border-t border-[#193066] px-2 py-2 text-center font-['Outfit'] text-[12px] sm:text-sm xl:hidden">
         <a href="#competitions" className="rounded-lg px-1 py-3">Competitions</a>
@@ -95,23 +126,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuthModal, isSig
       </nav>
     </header>
 
-    <section id="home" className="bg-[#06122F] px-4 py-10 sm:px-10">
-      <div className="relative mx-auto flex min-h-[600px] lg:min-h-[760px] max-w-[1432px] items-center justify-center overflow-hidden rounded-[24px] border border-[#193066] bg-[radial-gradient(ellipse_at_top,#193066_0%,#091736_65%,#06122F_100%)] px-6 py-10 text-center">
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,18,47,.4),rgba(6,18,47,.8))]" />
-        <div className="relative z-10 flex max-w-[832px] flex-col items-center gap-10">
-          <p className="font-['Quicksand'] text-[16px] font-bold uppercase leading-[1.02] tracking-[.22em] sm:tracking-[.7em] text-[#17B57C]">Draft. Bid. Win.</p>
-          <div>
-            <h1 className="font-['Outfit'] text-[36px] font-semibold leading-[1.2] sm:text-[64px]">
-              Fantasy <span className="text-[#70D2AF]">Sports Auctions</span> With <span className="text-[#22B882]">Your Squad</span>
-            </h1>
-            <p className="mt-[26px] font-['Quicksand'] text-[16px] leading-[1.8] sm:text-[20px]">Create private leagues, run live player auctions or snake drafts, build your dream squad, and battle your friends for the top spot on the leaderboard.</p>
-            <p className="mt-5 font-['Outfit'] text-[15px] font-medium tracking-[.04em] text-[#9DE1C8] sm:text-[17px]">Football competitions: English Premier League (EPL) · La Liga · UEFA Champions League (UCL)</p>
-          </div>
-          <div className="flex flex-col gap-6 sm:flex-row">
-            <button type="button" onClick={onOpenAuthModal} disabled={!authReady} className="flex items-center justify-center gap-3 rounded-[8px] bg-[linear-gradient(90deg,#17B57C_0%,#094832_100%)] px-5 py-4 font-['Outfit'] text-[20px] font-medium text-[#FAFAFA]">{!authReady ? 'Checking session…' : isSignedIn ? 'Go to Dashboard' : 'Create Your League'} <Arrow /></button>
-            <a href="#how" className="flex items-center justify-center rounded-[8px] border-2 border-[#17B57C] px-5 py-4 font-['Outfit'] text-[20px] font-medium text-[#17B57C]">See How It Works</a>
+    <section id="home" className="relative isolate overflow-hidden bg-[#06122F] px-4 pb-7 pt-8 sm:px-10 sm:py-16">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_86%_22%,#144650_0%,#0C1C3B_41%,#06122F_75%)]" />
+      <div className="mx-auto grid max-w-[1170px] items-center gap-6 md:grid-cols-[1.12fr_1fr] md:gap-11">
+        <div className="text-left">
+          <p className="font-['Outfit'] text-xs font-bold uppercase tracking-[.21em] text-[#95ebbe] sm:text-sm">Fantasy sports with your friends</p>
+          <h1 className="mt-3 font-['Outfit'] text-[clamp(2.45rem,7.5vw,6rem)] font-black leading-[.91] tracking-[-.055em] text-[#f6f9ff]">
+            Build the squad <span className="block text-[#9cf2bb]">they couldn’t afford.</span>
+          </h1>
+          <p className="mt-4 max-w-[40ch] font-['Quicksand'] text-base font-medium leading-6 text-[#cfdded] sm:mt-6 sm:text-lg sm:leading-7">Bid against your friends, steal the picks they wanted, and see whose squad wins the season.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 sm:mt-7">
+            <button type="button" onClick={onOpenAuthModal} disabled={!authReady} className="min-h-11 rounded-lg border border-[#95ebbe]/55 px-4 py-2.5 font-['Outfit'] text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:opacity-60">
+              {!authReady ? 'Checking session…' : isSignedIn ? 'Open dashboard' : 'Sign in to start or join'}
+            </button>
+            <a href="#how" className="py-2 text-sm font-semibold text-[#b9d1e6] underline underline-offset-4 hover:text-white">How it works</a>
           </div>
         </div>
+        <OpeningPreview />
       </div>
     </section>
 
