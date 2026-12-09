@@ -130,7 +130,7 @@ const TournamentMark = ({ name }: { name: string }) => {
   return <div className="grid h-12 w-12 shrink-0 place-items-center rounded-none border border-[#17305e] bg-[#0a1f45] [font-family:var(--font-body)] tabular-nums text-sm font-bold tracking-normal text-[var(--text-primary)]">{initials || 'AV'}</div>;
 };
 
-export const Dashboard: React.FC<DashboardProps> = ({ user, onOpenTournament, setActiveLeagueId, setCurrentTab }) => {
+export const Dashboard: React.FC<DashboardProps> = ({ user, onOpenTournament, setActiveLeagueId, setCurrentTab, onOpenCreateLeague, onOpenJoinLeague }) => {
   const [tournaments, setTournaments] = useState<DashboardTournament[]>([]);
   const [userLeagues, setUserLeagues] = useState<DashboardLeague[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -255,13 +255,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onOpenTournament, se
 
   return (
     <div className="space-y-12 pb-8">
-      <section className="av-page-header relative overflow-hidden">
-        <div className="absolute inset-y-0 left-0 w-[3px] bg-[#29d39c]" />
-        <div className="max-w-3xl">
-          <div className="av-eyebrow"><Trophy className="h-3.5 w-3.5" /> Tournament Hub</div>
-          <h1 className="mt-3 text-[var(--text-primary)] av-page-title">Find your next competition.</h1>
-          <p className="mt-3 max-w-2xl text-[var(--text-secondary)] text-[13px] leading-6">Choose a tournament first. Create, join, rules, auctions, drafts, fantasy points and fixtures now live inside the tournament page instead of cluttering the dashboard.</p>
-        </div>
+      <section className="relative isolate overflow-hidden rounded-2xl border border-[#25466a] bg-[radial-gradient(ellipse_at_top_right,#174452,#0a1b36_59%)] p-5 text-white sm:p-8">
+        <div className="av-eyebrow"><Trophy className="h-3.5 w-3.5" /> AuctionVerse</div>
+        <h1 className="mt-3 font-['Outfit'] text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Get your squad together.</h1>
+        <p className="mt-2 max-w-xl text-base leading-6 text-[#c5d8ec]">Host the league or join the one your friends already started.</p>
+        {user && <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <button type="button" onClick={onOpenCreateLeague} className="group flex min-h-[72px] items-center justify-between gap-3 rounded-xl bg-[#a1f3b9] px-4 py-3 text-left text-[#102a23] transition hover:bg-[#bcffd0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+            <span><span className="block text-lg font-extrabold">Start a league</span><span className="block text-sm font-medium">Pick your sport and invite friends.</span></span><Trophy className="h-6 w-6 shrink-0" aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => onOpenJoinLeague()} className="group flex min-h-[72px] items-center justify-between gap-3 rounded-xl border border-[#6c93af] bg-[#101f3a] px-4 py-3 text-left transition hover:bg-[#193356] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+            <span><span className="block text-lg font-extrabold">Join with a code</span><span className="block text-sm font-medium text-[#c5d8ec]">Use the invite your friend shared.</span></span><Users className="h-6 w-6 shrink-0" aria-hidden="true" />
+          </button>
+        </div>}
       </section>
 
       {user && <section>
